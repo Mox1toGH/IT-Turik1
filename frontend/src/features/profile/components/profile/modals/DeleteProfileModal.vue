@@ -5,8 +5,8 @@
     </template>
 
     <p class="modal-text">
-      Permanently delete this <ui-badge variant="red">account</ui-badge> and
-      <ui-badge variant="red">ALL associated data</ui-badge>. Enter this username to confirm.
+      Deactivate and anonymize this <ui-badge variant="red">account</ui-badge>. Teams,
+      submissions, and competition results are preserved. Enter this username to confirm.
     </p>
 
     <ui-query-block :query="userQuery">
@@ -32,7 +32,7 @@
       </ui-button>
       <ui-button size="sm" variant="danger" :disabled="!canDelete" @click="handleDeleteAccount">
         <LoaderCircle class="animate-spin" v-if="isDeleting" />
-        Delete permanently
+        Deactivate account
       </ui-button>
     </template>
   </ui-modal>
