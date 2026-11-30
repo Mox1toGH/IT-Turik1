@@ -12,7 +12,7 @@
         </div>
       </template>
 
-      <template v-if="user?.role === 'admin'" #management>
+      <template v-if="canManageTournaments" #management>
         <TournamentManagement :tournament-id="id" />
       </template>
 
@@ -24,12 +24,12 @@
         <template v-if="user">
           <TournamentSubmissions v-if="user?.role === 'team'" :tournament-id="id" />
           <JuryAssign
-            v-else-if="user?.role === 'admin'"
+            v-else-if="canManageTournaments"
             :tournament-id="id"
             :tournament-status="tournament?.status ?? 'draft'"
           />
           <ui-card v-else>
-            <p>Submissions are available for team members and admins.</p>
+            <p>Submissions are available for team members and tournament managers.</p>
           </ui-card>
         </template>
         <ui-card v-else-if="userQuery.isError.value">
@@ -78,7 +78,12 @@ const { data: user } = userQuery
 const tournamentQuery = useGetTournament(id)
 const { data: tournament } = tournamentQuery
 
-const canViewSubmissions = computed(() => user.value?.role === 'admin' || user.value?.role === 'team')
+const canManageTournaments = computed(
+  () => user.value?.role === 'admin' || user.value?.role === 'organizer',
+)
+const canViewSubmissions = computed(
+  () => canManageTournaments.value || user.value?.role === 'team',
+)
 
 const tabItems = computed<TabItem[]>(() => [
   { value: 'information', label: 'Information' },
@@ -86,7 +91,7 @@ const tabItems = computed<TabItem[]>(() => [
   { value: 'submissions', label: 'Submissions', disabled: !canViewSubmissions.value },
   { value: 'schedule', label: 'Schedule' },
   { value: 'leaderboard', label: 'Leaderboard' },
-  ...(user.value?.role === 'admin' ? [{ value: 'management', label: 'Management' }] : []),
+  ...(canManageTournaments.value ? [{ value: 'management', label: 'Management' }] : []),
 ])
 </script>
 

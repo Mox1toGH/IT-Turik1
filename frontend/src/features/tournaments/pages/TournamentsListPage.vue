@@ -1,6 +1,6 @@
 <template>
   <section class="tournaments-page page-shell">
-    <tournaments-hero :is-admin="isAdmin" />
+    <tournaments-hero :can-manage-tournaments="canManageTournaments" />
 
     <div class="tournaments-rule" aria-hidden="true"></div>
 
@@ -78,7 +78,9 @@ const searchQuery = ref('')
 const statusFilter = ref<TournamentStatus[]>([])
 
 const { data: user } = useGetUserProfile()
-const isAdmin = computed(() => user.value?.role === 'admin')
+const canManageTournaments = computed(
+  () => user.value?.role === 'admin' || user.value?.role === 'organizer',
+)
 
 const statusOptions = computed(() => {
   const base = [
@@ -88,7 +90,7 @@ const statusOptions = computed(() => {
     { label: 'Finished', value: 'finished' },
   ]
 
-  return isAdmin.value ? base : base.filter((option) => option.value !== 'draft')
+  return canManageTournaments.value ? base : base.filter((option) => option.value !== 'draft')
 })
 
 const params = computed<ListTournamentsParams>(() => ({

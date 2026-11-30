@@ -17,7 +17,7 @@
           {{ team.members_count }} {{ team.members_count === 1 ? 'member' : 'members' }}
         </ui-badge>
         <ui-button
-          v-if="isAdmin"
+          v-if="canManage"
           size="sm"
           variant="danger"
           :disabled="isUpdating"
@@ -31,7 +31,7 @@
         <ui-badge variant="red">Disqualified</ui-badge>
         <ui-button
           v-if="
-            isAdmin && (tournament?.status === 'registration' || tournament?.status === 'running')
+            canManage && (tournament?.status === 'registration' || tournament?.status === 'running')
           "
           size="sm"
           variant="default"
@@ -82,7 +82,7 @@ import type { Tournament, TournamentTeam } from '@/features/tournaments/types'
 interface Props {
   tournament?: Tournament
   team: TournamentTeam
-  isAdmin: boolean
+  canManage: boolean
   isDisqualified?: boolean
 }
 const props = withDefaults(defineProps<Props>(), {
