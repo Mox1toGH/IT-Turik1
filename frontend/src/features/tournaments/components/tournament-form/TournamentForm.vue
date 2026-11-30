@@ -61,35 +61,53 @@
           </div>
 
           <div class="settings-row">
-            <label class="form-item">
+            <div class="form-item">
               <span class="form-label">Max teams</span>
               <ui-number-input
+                v-if="form.fields.value.max_teams !== null"
                 id="maxTeams"
                 v-model.number="form.fields.value.max_teams"
                 min="2"
-                required
                 :isInvalid="!!form.errors.value.max_teams"
                 @blur="form.validateField('max_teams')"
               />
+              <p v-else class="text-muted limit-value">No limit</p>
+              <label class="limit-toggle">
+                <input
+                  type="checkbox"
+                  :checked="form.fields.value.max_teams === null"
+                  @change="toggleLimit('max_teams', $event)"
+                />
+                No limit
+              </label>
               <small v-if="form.errors.value.max_teams" class="text-error">{{
                 form.errors.value.max_teams
               }}</small>
-            </label>
+            </div>
 
-            <label class="form-item">
+            <div class="form-item">
               <span class="form-label">Min team members</span>
               <ui-number-input
+                v-if="form.fields.value.min_team_members !== null"
                 id="minTeamMembers"
                 v-model.number="form.fields.value.min_team_members"
                 min="2"
-                required
                 :isInvalid="!!form.errors.value.min_team_members"
                 @blur="form.validateField('min_team_members')"
               />
+              <p v-else class="text-muted limit-value">No minimum</p>
+              <label class="limit-toggle">
+                <input
+                  type="checkbox"
+                  :checked="form.fields.value.min_team_members === null"
+                  @change="toggleLimit('min_team_members', $event)"
+                />
+                No minimum
+              </label>
               <small v-if="form.errors.value.min_team_members" class="text-error">{{
                 form.errors.value.min_team_members
               }}</small>
-            </label>
+            </div>
           </div>
         </ui-card>
 
@@ -168,7 +186,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, unref, watch } from 'vue'
+import { computed, ref, unref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { UiQueryBlock, UiQueryField } from '@/components/query'
 import UiButton from '@/components/ui/UiButton'
@@ -191,6 +209,7 @@ import {
   createTournamentFormDefaults,
   toTime,
   toTournamentPayload,
+  toTournamentUpdatePayload,
   type TournamentFormFields as TournamentFormValues,
 } from '../../composables/useTournamentForm'
 
@@ -217,6 +236,7 @@ const tournamentQuery = useGetTournament(
   },
 )
 const { data: tournament } = tournamentQuery
+const editInitialValues = ref<TournamentFormValues | null>(null)
 const { mutate: createTournament, isPending: isCreating } = useCreateTournament()
 const { mutate: updateTournament, isPending: isUpdating } = useUpdateTournament()
 
@@ -228,16 +248,18 @@ watch(
   tournament,
   (value) => {
     if (!isEdit.value || !value) return
-    form.hydrate({
+    const values: TournamentFormValues = {
       name: value.name,
       description: value.description,
       startDate: new Date(value.start_date),
       startTime: toTime(value.start_date),
       endDate: new Date(value.end_date),
       endTime: toTime(value.end_date),
-      max_teams: value.max_teams ?? 2,
-      min_team_members: value.min_team_members ?? 2,
-    })
+      max_teams: value.max_teams ?? null,
+      min_team_members: value.min_team_members ?? null,
+    }
+    form.hydrate(values)
+    editInitialValues.value = structuredClone(values)
   },
   { immediate: true },
 )
@@ -246,9 +268,10 @@ function handleSubmit() {
   const values = unref(form.fields)
   if (!form.validate()) return
 
-  const data = toTournamentPayload(values)
   if (isEdit.value) {
     if (!props.tournamentId) return
+    const data = toTournamentUpdatePayload(values, editInitialValues.value ?? values)
+    if (Object.keys(data).length === 0) return
     updateTournament(
       { id: props.tournamentId, data },
       {
@@ -270,6 +293,7 @@ function handleSubmit() {
     return
   }
 
+  const data = toTournamentPayload(values)
   createTournament(
     { data },
     {
@@ -287,6 +311,13 @@ function handleSubmit() {
       },
     },
   )
+}
+
+function toggleLimit(field: 'max_teams' | 'min_team_members', event: Event) {
+  const checkbox = event.target as HTMLInputElement
+  form.fields.value[field] = checkbox.checked ? null : 2
+  form.validateField(field)
+  form.validateField('max_teams')
 }
 </script>
 
@@ -313,6 +344,21 @@ function handleSubmit() {
 .form-panel {
   display: grid;
   gap: 1rem;
+}
+
+.limit-value {
+  margin: 0;
+  min-height: 2.25rem;
+  display: flex;
+  align-items: center;
+}
+
+.limit-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.45rem;
+  font-size: 0.85rem;
 }
 
 .panel-header p {

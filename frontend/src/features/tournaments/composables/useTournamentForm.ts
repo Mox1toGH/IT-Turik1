@@ -9,8 +9,8 @@ export interface TournamentFormFields {
   startTime: string
   endDate: Date
   endTime: string
-  max_teams: number
-  min_team_members: number
+  max_teams: number | null
+  min_team_members: number | null
 }
 
 export interface TournamentFormController {
@@ -22,8 +22,8 @@ export interface TournamentFormController {
 export interface TournamentFormPayload {
   name: string
   description: string
-  max_teams: number
-  min_team_members: number
+  max_teams: number | null
+  min_team_members: number | null
   start_date: string
   end_date: string
 }
@@ -50,6 +50,35 @@ export function toTournamentPayload(values: TournamentFormFields): TournamentFor
     start_date: combineDateAndTime(values.startDate, values.startTime).toISOString(),
     end_date: combineDateAndTime(values.endDate, values.endTime).toISOString(),
   }
+}
+
+export function toTournamentUpdatePayload(
+  values: TournamentFormFields,
+  original: TournamentFormFields,
+): Partial<TournamentFormPayload> {
+  const payload: Partial<TournamentFormPayload> = {}
+
+  if (values.name !== original.name) payload.name = values.name
+  if (values.description !== original.description) payload.description = values.description
+  if (values.max_teams !== original.max_teams) payload.max_teams = values.max_teams
+  if (values.min_team_members !== original.min_team_members)
+    payload.min_team_members = values.min_team_members
+
+  if (
+    values.startDate.getTime() !== original.startDate.getTime() ||
+    values.startTime !== original.startTime
+  ) {
+    payload.start_date = combineDateAndTime(values.startDate, values.startTime).toISOString()
+  }
+
+  if (
+    values.endDate.getTime() !== original.endDate.getTime() ||
+    values.endTime !== original.endTime
+  ) {
+    payload.end_date = combineDateAndTime(values.endDate, values.endTime).toISOString()
+  }
+
+  return payload
 }
 
 export function toTime(value: Date | string): string {
