@@ -89,7 +89,7 @@ export const useUserStore = defineStore('user', () => {
     try {
       const { AXIOS_INSTANCE, resetCsrfToken } = await import('@/lib/apiClient')
       try {
-        await AXIOS_INSTANCE.post('/api/accounts/logout', {}, { skipAuthRefresh: true })
+        await AXIOS_INSTANCE.post('/api/accounts/logout', {})
       } finally {
         resetCsrfToken()
       }

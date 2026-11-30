@@ -362,3 +362,9 @@ export const queryClient = new QueryClient({
     },
   }),
 })
+
+// Session bootstrap fetches the profile before the app mounts. Keep that cached
+// result fresh for a short window so profile observers (for example, the
+// sidebar) reuse it instead of immediately issuing the same request again.
+// Profile mutations invalidate this key through the mutation cache above.
+queryClient.setQueryDefaults(getGetUserProfileQueryKey(), { staleTime: 5 * 60 * 1000 })
