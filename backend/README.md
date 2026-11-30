@@ -66,7 +66,7 @@ python manage.py migrate
 - З WebSocket (рекомендовано):
 
 ```bash
-daphne -b 0.0.0.0 -p 8000 backend.asgi:application
+uvicorn backend.asgi:application --host 0.0.0.0 --port 8000
 ```
 
 - Тільки REST:
@@ -119,7 +119,7 @@ docker-compose exec backend python manage.py <command>
 - `/ws/notifications/`
 - `/ws/leaderboards/`
 
-Працюють через ASGI (`backend/asgi.py`) і запуск `daphne`.
+Працюють через ASGI (`backend/asgi.py`) і запуск `uvicorn`.
 
 ## Підходи та архітектурні принципи
 
