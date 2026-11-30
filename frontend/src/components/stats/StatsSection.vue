@@ -41,7 +41,7 @@
 import { computed } from 'vue'
 import { hasRole } from '@/shared/lib/permissions'
 import UiSkeleton from '@/components/ui/UiSkeleton'
-import { UiQueryBlock } from '@/components/query'
+import { UiQueryBlock, UiQueryField } from '@/components/query'
 import PlayerStats from './PlayerStats.vue'
 import TeamStats from './TeamStats.vue'
 import AdminStats from './AdminStats.vue'
