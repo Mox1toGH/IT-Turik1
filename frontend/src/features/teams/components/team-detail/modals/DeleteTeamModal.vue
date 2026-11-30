@@ -71,7 +71,8 @@ const deleteConfirmInput = ref('')
 const deleteError = ref('')
 
 const canDeleteTeam = computed(
-  () => deleteConfirmInput.value === props.team?.name && !isDeleting.value,
+  () =>
+    deleteConfirmInput.value === props.team?.name && !isDeleting.value && !props.disabled,
 )
 
 function closeDeleteModal() {

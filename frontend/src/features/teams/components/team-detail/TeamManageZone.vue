@@ -2,10 +2,19 @@
   <div v-if="isCaptain" class="team-management-actions">
     <management-action-card
       title="Edit team"
-      description="Update the team profile and manage members in the team workspace."
+      :description="
+        team?.is_in_active_tournament
+          ? 'Editing is disabled while the team participates in an active tournament.'
+          : 'Update the team profile and manage members in the team workspace.'
+      "
     >
       <template #action>
-        <ui-button as-link variant="secondary" :to="`/teams/${team?.id}/edit`">
+        <ui-button
+          as-link
+          variant="secondary"
+          :disabled="team?.is_in_active_tournament"
+          :to="`/teams/${team?.id}/edit`"
+        >
           Edit team
         </ui-button>
       </template>
@@ -14,9 +23,11 @@
     <management-action-card
       v-if="!team?.is_in_active_tournament"
       title="Team visibility"
-      :description="team?.is_public
-        ? 'Anyone can find this team and request to join.'
-        : 'Only invited members can see this team.'"
+      :description="
+        team?.is_public
+          ? 'Anyone can find this team and request to join.'
+          : 'Only invited members can see this team.'
+      "
     >
       <template #action>
         <team-visibility-modal
@@ -28,12 +39,16 @@
 
     <management-action-card
       title="Delete team"
-      description="Permanently delete this team and its associated data. This cannot be undone."
+      :description="
+        team?.is_in_active_tournament
+          ? 'Deleting is disabled while the team participates in an active tournament.'
+          : 'Permanently delete this team and its associated data. This cannot be undone.'
+      "
       danger
     >
       <template #action>
         <delete-team-modal
-          :disabled="props.loading"
+          :disabled="props.loading || !!props.team?.is_in_active_tournament"
           :team="props.team"
           @deleted="router.push('/teams')"
         />
