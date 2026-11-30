@@ -89,6 +89,8 @@ VITE_GOOGLE_CLIENT_ID=your-google-web-client-id.apps.googleusercontent.com
 VITE_API_BASE_URL=http://localhost:8000
 ```
 
+`VITE_API_BASE_URL` is for local Vite development. Production builds can leave it empty to use the same origin for API and WebSocket requests.
+
 `VITE_GOOGLE_CLIENT_ID` має збігатися зі значенням `GOOGLE_OAUTH_CLIENT_ID` у backend.
 
 ### Google Calendar Integration
@@ -220,6 +222,8 @@ npm run lint
 docker compose up --build
 ```
 
+The frontend container runs `npm run build` followed by `npm run preview` on container port `80` (published locally as `http://localhost:5173`). The existing environment file is mounted into the container. For local Vite hot reload, run `npm run dev` from `frontend/`.
+
 Docker автоматично:
 - запустить PostgreSQL
 - виконає міграції
@@ -266,8 +270,8 @@ docker compose exec backend python manage.py <команда>
 # Перебудувати образи після змін у Dockerfile або requirements.txt
 docker compose up --build
 
-# Оновити API-клієнт після змін в ендпоінтах (backend має бути запущений)
-docker compose exec frontend npm run generate-api
+# Оновити API-клієнт після змін в ендпоінтах (backend має бути запущений; команда з хоста)
+npm --prefix frontend run generate-api
 # Оновлені хуки з'являться у frontend/src/api/
 
 # Видалити всі дані БД (повний скид)

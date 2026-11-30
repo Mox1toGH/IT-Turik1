@@ -4,7 +4,7 @@
     class="app-shell"
     :class="{ 'sidebar-collapsed': sidebarCollapsed, 'archive-mode': $route.meta.fullscreen }"
   >
-    <VueQueryDevtools v-if="!$route.meta.fullscreen" />
+    <VueQueryDevtools v-if="VueQueryDevtools && !$route.meta.fullscreen" />
 
     <app-sidebar v-if="!$route.meta.fullscreen" v-model:collapsed="sidebarCollapsed" />
 
@@ -33,12 +33,17 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { defineAsyncComponent, ref, watch } from 'vue'
 import AppSidebar from './components/shared/AppSidebar.vue'
 import AppNotification from './components/shared/AppNotification.vue'
 import UiOfflineBanner from './components/ui/UiOfflineBanner'
-import { VueQueryDevtools } from '@tanstack/vue-query-devtools'
 import { useThemeStore } from '@/stores/theme'
+
+const VueQueryDevtools = import.meta.env.DEV
+  ? defineAsyncComponent(() =>
+      import('@tanstack/vue-query-devtools').then((module) => module.VueQueryDevtools),
+    )
+  : null
 
 useThemeStore()
 
