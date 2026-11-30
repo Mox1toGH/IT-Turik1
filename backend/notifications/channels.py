@@ -138,7 +138,15 @@ class EmailChannel(NotificationChannel):
             )
             return
 
-        site_url = getattr(settings, 'SITE_URL', 'http://localhost:5173')
+        site_url = settings.FRONTEND_URL.strip().rstrip('/')
+        if not site_url:
+            logger.warning(
+                'EmailChannel: FRONTEND_URL is empty; skipping %s email for user %s',
+                event_type,
+                recipient.id,
+            )
+            return
+
         action_label, action_path = _get_action(event_type, message)
 
         plain_message = _strip_notification_tags(message)
