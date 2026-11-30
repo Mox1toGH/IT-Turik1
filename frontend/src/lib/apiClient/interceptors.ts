@@ -1,4 +1,5 @@
 import { type InternalAxiosRequestConfig, isAxiosError } from 'axios'
+import { refreshToken } from '@/api/accounts/accounts'
 import { useUserStore } from '@/stores/user'
 import router from '@/router'
 import { AXIOS_AUTH_INSTANCE, AXIOS_INSTANCE } from './config'
@@ -9,8 +10,7 @@ let refreshRequest: Promise<void> | null = null
 
 function refreshSession(): Promise<void> {
   if (!refreshRequest) {
-    refreshRequest = import('@/api/accounts/accounts')
-      .then(({ refreshToken }) => refreshToken({}))
+    refreshRequest = refreshToken({})
       .then(() => undefined)
       .finally(() => {
         refreshRequest = null

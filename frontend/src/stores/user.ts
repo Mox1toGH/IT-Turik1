@@ -1,4 +1,6 @@
 import { getGetUserProfileQueryKey, getGetUserProfileQueryOptions } from '@/api/accounts/accounts'
+import { AXIOS_INSTANCE } from '@/lib/apiClient/config'
+import { resetCsrfToken } from '@/lib/apiClient/helpers'
 import type { GetUserProfileResponse } from '@/api/backendAPINinja.schemas'
 import { useQueryClient } from '@tanstack/vue-query'
 import { defineStore } from 'pinia'
@@ -87,7 +89,6 @@ export const useUserStore = defineStore('user', () => {
 
   async function logout() {
     try {
-      const { AXIOS_INSTANCE, resetCsrfToken } = await import('@/lib/apiClient')
       try {
         await AXIOS_INSTANCE.post('/api/accounts/logout', {})
       } finally {
