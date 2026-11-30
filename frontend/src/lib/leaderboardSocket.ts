@@ -1,4 +1,5 @@
 import type { QueryClient } from '@tanstack/vue-query'
+import { AXIOS_INSTANCE } from './apiClient/config'
 import { getGetTournamentLeaderboardQueryKey } from '@/api/evaluation/evaluation'
 
 type LeaderboardEnvelope = {
@@ -84,8 +85,7 @@ function connectLeaderboardSocket() {
   socket.onclose = (event) => {
     socket = null
     if (event.code === 4401) {
-      import('@/lib/apiClient')
-        .then(({ AXIOS_INSTANCE }) => AXIOS_INSTANCE.get('/api/accounts/profile'))
+      AXIOS_INSTANCE.get('/api/accounts/profile')
         .then(() => {
           if (sessionAuthenticated) connectLeaderboardSocket()
         })
