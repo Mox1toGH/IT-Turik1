@@ -1,4 +1,6 @@
 import { getTournament, getTournamentArchive } from '@/api/tournaments/tournaments'
+import { notFoundLocation } from '@/router/notFound'
+import type { RouteLocationNormalized } from 'vue-router'
 
 const parsePositiveId = (rawId: unknown): number | null => {
   const value = Number(rawId)
@@ -6,27 +8,27 @@ const parsePositiveId = (rawId: unknown): number | null => {
   return value
 }
 
-const ensureTournamentExists = async (rawId: unknown) => {
+const ensureTournamentExists = async (rawId: unknown, to: RouteLocationNormalized) => {
   const id = parsePositiveId(rawId)
-  if (!id) return { name: 'not-found' as const }
+  if (!id) return notFoundLocation(to)
 
   try {
     await getTournament(id)
     return true
   } catch {
-    return { name: 'not-found' as const }
+    return notFoundLocation(to)
   }
 }
 
-const ensureTournamentArchiveExists = async (rawId: unknown) => {
+const ensureTournamentArchiveExists = async (rawId: unknown, to: RouteLocationNormalized) => {
   const id = parsePositiveId(rawId)
-  if (!id) return { name: 'not-found' as const }
+  if (!id) return notFoundLocation(to)
 
   try {
     await getTournamentArchive(id)
     return true
   } catch {
-    return { name: 'not-found' as const }
+    return notFoundLocation(to)
   }
 }
 
@@ -40,7 +42,7 @@ export const tournamentsRoutes = [
     path: '/tournaments/:id/edit',
     component: () => import('./pages/TournamentEditPage.vue'),
     meta: { requiresAuth: true, roles: ['admin'] },
-    beforeEnter: (to: { params: { id: number } }) => ensureTournamentExists(to.params.id),
+    beforeEnter: (to: RouteLocationNormalized) => ensureTournamentExists(to.params.id, to),
   },
   {
     path: '/tournaments',
@@ -56,12 +58,12 @@ export const tournamentsRoutes = [
     path: '/tournaments/archive/:id',
     component: () => import('./pages/TournamentArchiveDetailPage.vue'),
     meta: { requiresAuth: true },
-    beforeEnter: (to: { params: { id: number } }) => ensureTournamentArchiveExists(to.params.id),
+    beforeEnter: (to: RouteLocationNormalized) => ensureTournamentArchiveExists(to.params.id, to),
   },
   {
     path: '/tournaments/:id',
     component: () => import('./pages/TournamentPage.vue'),
     meta: { requiresAuth: true },
-    beforeEnter: (to: { params: { id: number } }) => ensureTournamentExists(to.params.id),
+    beforeEnter: (to: RouteLocationNormalized) => ensureTournamentExists(to.params.id, to),
   },
 ]

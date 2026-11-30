@@ -1,4 +1,6 @@
 import { getTeam } from '@/api/teams/teams'
+import { notFoundLocation } from '@/router/notFound'
+import type { RouteLocationNormalized } from 'vue-router'
 
 const parsePositiveId = (rawId: unknown): number | null => {
   const value = Number(rawId)
@@ -6,15 +8,15 @@ const parsePositiveId = (rawId: unknown): number | null => {
   return value
 }
 
-const ensureTeamExists = async (rawId: unknown) => {
+const ensureTeamExists = async (rawId: unknown, to: RouteLocationNormalized) => {
   const id = parsePositiveId(rawId)
-  if (!id) return { name: 'not-found' as const }
+  if (!id) return notFoundLocation(to)
 
   try {
     await getTeam(id)
     return true
   } catch {
-    return { name: 'not-found' as const }
+    return notFoundLocation(to)
   }
 }
 
@@ -33,12 +35,12 @@ export const teamsRoutes = [
     path: '/teams/:id/edit',
     component: () => import('./pages/TeamEditPage.vue'),
     meta: { requiresAuth: true },
-    beforeEnter: (to: { params: { id: number } }) => ensureTeamExists(to.params.id),
+    beforeEnter: (to: RouteLocationNormalized) => ensureTeamExists(to.params.id, to),
   },
   {
     path: '/teams/:id',
     component: () => import('./pages/TeamDetailPage.vue'),
     meta: { requiresAuth: true },
-    beforeEnter: (to: { params: { id: number } }) => ensureTeamExists(to.params.id),
+    beforeEnter: (to: RouteLocationNormalized) => ensureTeamExists(to.params.id, to),
   },
 ]
