@@ -25,7 +25,7 @@ from backend.auth import JWTAuth
 from backend.media import absolute_media_url
 from backend.uploads import validate_and_clean_image
 from backend.auth_cookies import auth_response, clear_auth_cookies, csrf_response, require_csrf
-from backend.permissions import Permission, require_permission
+from backend.permissions import Permission, is_platform_admin, require_permission
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 
@@ -560,12 +560,68 @@ def update_user_profile(request, payload: UserUpdateRequest):
     auth=JWTAuth(),
     operation_id='deleteUserProfile',
     url_name="profile",
-    response={204: None, 401: ErrorResponse},
+    response={204: None, 400: ErrorResponse, 401: ErrorResponse},
 )
+@transaction.atomic
 def delete_user_profile(request):
-    logger.info('User account deleted', extra={'user_id': request.auth.id})
+    requesting_user = request.auth
 
-    request.user.delete()
+    if is_platform_admin(requesting_user):
+        active_admin_ids = list(
+            User.objects.select_for_update()
+            .filter(is_active=True)
+            .filter(Q(role='admin') | Q(is_superuser=True))
+            .order_by('pk')
+            .values_list('pk', flat=True)
+        )
+        if requesting_user.pk in active_admin_ids and len(active_admin_ids) <= 1:
+            raise_api_error(
+                HTTPStatus.BAD_REQUEST,
+                'The last active platform administrator cannot delete their account.',
+            )
+
+    user = User.objects.select_for_update().get(pk=requesting_user.pk)
+    captains_active_tournament = Team.objects.filter(
+        captain=user,
+        tournament_registrations__is_active=True,
+        tournament_registrations__tournament__status__in=(
+            Tournament.STATUS_REGISTRATION,
+            Tournament.STATUS_RUNNING,
+        ),
+    ).exists()
+    if captains_active_tournament:
+        raise_api_error(
+            HTTPStatus.BAD_REQUEST,
+            'Account deletion is unavailable while you captain a team in an active tournament. '
+            'Contact an administrator to transfer the team.',
+        )
+
+    user_id = user.pk
+    if user.avatar:
+        user.avatar.delete(save=False)
+    user.username = f'deleted-user-{user_id}'
+    user.email = f'deleted-user-{user_id}@deleted.invalid'
+    user.first_name = ''
+    user.last_name = ''
+    user.full_name = 'Deleted user'
+    user.phone = ''
+    user.city = ''
+    user.google_calendar_token = None
+    user.google_calendar_connected = False
+    user.needs_onboarding = False
+    user.is_active = False
+    user.is_staff = False
+    user.is_superuser = False
+    user.last_login = None
+    user.set_unusable_password()
+    user.save(update_fields=[
+        'username', 'email', 'first_name', 'last_name', 'full_name', 'phone', 'city',
+        'avatar', 'google_calendar_token', 'google_calendar_connected', 'needs_onboarding',
+        'is_active', 'is_staff', 'is_superuser', 'last_login', 'password',
+    ])
+
+    logger.info('User account anonymized and deactivated', extra={'user_id': user_id})
+
     return 204, None
 
 

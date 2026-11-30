@@ -22,7 +22,7 @@ const MAX_BACKOFF_MS = 30000
 
 function getWsUrl(): string {
   const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
-  const backend = new URL(import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000')
+  const backend = new URL(import.meta.env.VITE_API_BASE_URL || window.location.origin)
   return `${wsProtocol}//${backend.host}/ws/notifications/`
 }
 
