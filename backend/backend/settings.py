@@ -45,9 +45,7 @@ ALLOWED_HOSTS = [
     host for host in os.getenv("DJANGO_ALLOWED_HOSTS", "").split(",") if host
 ]
 
-# Development request inspection with django-debug-toolbar.
 PROFILING_ENABLED = env_bool("PROFILING_ENABLED", False)
-INTERNAL_IPS = [ip for ip in os.getenv("INTERNAL_IPS", "127.0.0.1").split(",") if ip]
 
 LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO").upper()
 
@@ -93,7 +91,6 @@ LOGGING = {
 }
 
 INSTALLED_APPS = [
-    "daphne",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -113,9 +110,6 @@ INSTALLED_APPS = [
     "devtools",
 ]
 
-if PROFILING_ENABLED:
-    INSTALLED_APPS += ["debug_toolbar"]
-
 MIDDLEWARE = [
     "ninja.compatibility.files.fix_request_files_middleware",
     "corsheaders.middleware.CorsMiddleware",
@@ -129,16 +123,6 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
-
-if PROFILING_ENABLED:
-    # The debug toolbar must sit after GZipMiddleware (W003).
-    _gzip = "django.middleware.gzip.GZipMiddleware"
-    _after_gzip = MIDDLEWARE.index(_gzip) + 1
-    MIDDLEWARE = [
-        *MIDDLEWARE[:_after_gzip],
-        "debug_toolbar.middleware.DebugToolbarMiddleware",
-        *MIDDLEWARE[_after_gzip:],
-    ]
 
 CORS_ALLOWED_ORIGINS = [
     origin
