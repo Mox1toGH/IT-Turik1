@@ -46,7 +46,7 @@
             @clear-search="search = ''"
           >
             <template #default="{ team }">
-              <TeamCard :team="team" :tournament="tournament" :is-admin="isAdmin" />
+              <TeamCard :team="team" :tournament="tournament" :can-manage="canManageTournament" />
             </template>
           </TournamentTeamSection>
 
@@ -58,7 +58,12 @@
             @clear-search="search = ''"
           >
             <template #default="{ team }">
-              <TeamCard :team="team" :tournament="tournament" :is-admin="isAdmin" is-disqualified />
+              <TeamCard
+                :team="team"
+                :tournament="tournament"
+                :can-manage="canManageTournament"
+                is-disqualified
+              />
             </template>
           </TournamentTeamSection>
         </ui-query-field>
@@ -103,7 +108,9 @@ const disqualifiedTeams = computed(() => disqualifiedTeamsData.value?.items ?? [
 
 const hasDisqualifiedTeams = computed(() => disqualifiedTeams.value.length > 0)
 const { data: user } = useGetUserProfile()
-const isAdmin = computed(() => user.value?.role === 'admin' || user.value?.role === 'organizer')
+const canManageTournament = computed(
+  () => user.value?.role === 'admin' || user.value?.role === 'organizer',
+)
 </script>
 
 <style scoped>

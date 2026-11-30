@@ -1,5 +1,5 @@
 <template>
-  <div class="top-actions" v-if="user?.role === 'admin' && props.tournamentStatus !== 'finished'">
+  <div class="top-actions" v-if="canManageTournament && props.tournamentStatus !== 'finished'">
     <ui-button @click="isAddOpen = true">Add event</ui-button>
     <AddEventModal v-model="isAddOpen" :tournament-id="props.tournamentId" />
   </div>
@@ -40,7 +40,7 @@
                 </div>
               </div>
 
-              <div class="event-actions" v-if="user?.role === 'admin'">
+              <div class="event-actions" v-if="canManageTournament">
                 <ui-popover min-width="150px" header="Event actions">
                   <template #trigger>
                     <ui-button size="sm" variant="secondary" aria-label="Event actions">
@@ -127,6 +127,9 @@ interface Props {
 const props = defineProps<Props>()
 const userQuery = useGetUserProfile()
 const { data: user } = userQuery
+const canManageTournament = computed(
+  () => user.value?.role === 'admin' || user.value?.role === 'organizer',
+)
 
 const isAddOpen = ref(false)
 const isEditOpen = ref(false)

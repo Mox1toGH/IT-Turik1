@@ -15,7 +15,7 @@
 
     <div class="hero-actions">
       <ui-button asLink to="/tournaments/archive" variant="secondary" size="lg">Archive</ui-button>
-      <ui-button v-if="isAdmin" asLink to="/tournaments/create" size="lg">
+      <ui-button v-if="canManageTournaments" asLink to="/tournaments/create" size="lg">
         <span class="create-plus text-2xl" aria-hidden="true">+</span>
         Create tournament
       </ui-button>
@@ -27,7 +27,7 @@
 import UiButton from '@/components/ui/UiButton'
 
 defineProps<{
-  isAdmin: boolean
+  canManageTournaments: boolean
 }>()
 </script>
 

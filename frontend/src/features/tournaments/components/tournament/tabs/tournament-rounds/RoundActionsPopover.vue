@@ -21,7 +21,7 @@
           "
           >Start round</ui-button
         >
-        <template v-if="hasRole(profile, 'admin')">
+        <template v-if="hasAnyRole(profile, ['admin', 'organizer'])">
           <ui-button
             size="sm"
             :disabled="props.status !== 'active'"
@@ -80,7 +80,7 @@
 
 <script setup lang="ts">
 import { useGetUserProfile } from '@/api/accounts/accounts'
-import { hasRole } from '@/shared/lib/permissions'
+import { hasAnyRole } from '@/shared/lib/permissions'
 import type { RoundStatus } from '@/features/tournaments/types'
 import {
   useCloseRoundSubmissions,

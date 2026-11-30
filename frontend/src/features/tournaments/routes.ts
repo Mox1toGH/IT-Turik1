@@ -36,12 +36,12 @@ export const tournamentsRoutes = [
   {
     path: '/tournaments/create',
     component: () => import('./pages/TournamentCreatePage.vue'),
-    meta: { requiresAuth: true, roles: ['admin'] },
+    meta: { requiresAuth: true, roles: ['admin', 'organizer'] },
   },
   {
     path: '/tournaments/:id/edit',
     component: () => import('./pages/TournamentEditPage.vue'),
-    meta: { requiresAuth: true, roles: ['admin'] },
+    meta: { requiresAuth: true, roles: ['admin', 'organizer'] },
     beforeEnter: (to: RouteLocationNormalized) => ensureTournamentExists(to.params.id, to),
   },
   {

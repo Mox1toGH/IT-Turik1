@@ -1,5 +1,5 @@
 <template>
-  <div class="actions" v-if="user?.role === 'admin'">
+  <div class="actions" v-if="canManageTournament">
     <ui-button @click="openCreate">Create round</ui-button>
     <CreateRoundModal v-model="isCreateOpen" :tournament-id="props.tournamentId" />
   </div>
@@ -28,7 +28,7 @@
                       badgeStatus(getEffectiveRoundStatus(round))
                     }}</ui-badge>
                     <round-actions-popover
-                      v-if="user?.role === 'admin'"
+                      v-if="canManageTournament"
                       :roundId="round.id"
                       :tournamentId="props.tournamentId"
                       :status="round.status"
@@ -50,7 +50,7 @@
                 </ui-button>
 
                 <ui-button
-                  v-if="user?.role === 'admin' && round.status === 'draft'"
+                  v-if="canManageTournament && round.status === 'draft'"
                   size="sm"
                   variant="secondary"
                   @click="openEdit(round)"
@@ -135,6 +135,9 @@ interface Props {
 const props = defineProps<Props>()
 const profileQuery = useGetUserProfile()
 const { data: user } = profileQuery
+const canManageTournament = computed(
+  () => user.value?.role === 'admin' || user.value?.role === 'organizer',
+)
 const router = useRouter()
 const route = useRoute()
 
