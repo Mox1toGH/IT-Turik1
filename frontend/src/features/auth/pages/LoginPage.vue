@@ -89,9 +89,7 @@ const {
   mutate: login,
   isPending,
   error,
-} = useLogin({
-  request: { skipAuthRefresh: true },
-})
+} = useLogin()
 
 function saveAndRedirect(data: LoginResult) {
   store.setSession(data)
