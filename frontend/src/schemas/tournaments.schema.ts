@@ -18,13 +18,11 @@ export const CreateTournamentSchema = v.pipe(
     startTime: TimeSchema,
     endDate: v.date(),
     endTime: TimeSchema,
-    max_teams: v.pipe(
-      v.number('must be a number'),
-      v.minValue(2, 'Maximum teams must be at least 2'),
+    max_teams: v.nullable(
+      v.pipe(v.number('must be a number'), v.minValue(2, 'Maximum teams must be at least 2')),
     ),
-    min_team_members: v.pipe(
-      v.number('must be a number'),
-      v.minValue(2, 'Minimum team members must be at least 2'),
+    min_team_members: v.nullable(
+      v.pipe(v.number('must be a number'), v.minValue(2, 'Minimum team members must be at least 2')),
     ),
   }),
 
@@ -45,7 +43,10 @@ export const CreateTournamentSchema = v.pipe(
   v.forward(
     v.partialCheck(
       [['max_teams'], ['min_team_members']],
-      (input) => input.max_teams >= input.min_team_members,
+      (input) =>
+        input.max_teams === null ||
+        input.min_team_members === null ||
+        input.max_teams >= input.min_team_members,
       'Maximum teams must be greater than or equal to minimum team members',
     ),
     ['max_teams'],

@@ -473,7 +473,13 @@ def update_team(request, pk: int, payload: TeamUpdateRequest):
     '/{int:pk}',
     operation_id='deleteTeam',
     url_name='team_detail',
-    response={204: None, 401: ErrorResponse, 403: ErrorResponse, 404: ErrorResponse},
+    response={
+        204: None,
+        400: ErrorResponse,
+        401: ErrorResponse,
+        403: ErrorResponse,
+        404: ErrorResponse,
+    },
 )
 def delete_team(request, pk: int):
     team = get_accessible_team(request, pk)
