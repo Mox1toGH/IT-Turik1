@@ -81,6 +81,30 @@ class TeamApiTests(APITestCase):
         data = response.json()['items']
         self.assertIn(team['id'], [t['id'] for t in data])
 
+    def test_non_member_sees_only_public_fields_for_public_team_members(self):
+        team = self._create_team({'name': 'Public members', 'email': 'public@e.com', 'is_public': True})
+        TeamMember.objects.create(team_id=team['id'], user=self.member)
+        authenticate(self.client, self.other_user)
+
+        response = self.client.get(reverse('ninja-api:team_member_list', kwargs={'pk': team['id']}))
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertTrue(response.json())
+        self.assertIn(self.member.id, [member['id'] for member in response.json()])
+        for member in response.json():
+            self.assertNotIn('email', member)
+            self.assertNotIn('full_name', member)
+            self.assertIn('username', member)
+            self.assertIn('role', member)
+
+    def test_non_member_cannot_list_private_team_members(self):
+        team = self._create_team({'name': 'Private members', 'email': 'private@e.com', 'is_public': False})
+        authenticate(self.client, self.other_user)
+
+        response = self.client.get(reverse('ninja-api:team_member_list', kwargs={'pk': team['id']}))
+
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
     def test_public_team_join_request(self):
         team = self._create_team({'name': 'Public', 'email': 'pub@e.com', 'is_public': True})
         authenticate(self.client, self.member)

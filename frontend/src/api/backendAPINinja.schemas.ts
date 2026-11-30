@@ -773,8 +773,8 @@ export type TeamMemberResponseAvatar = string | null;
 export interface TeamMemberResponse {
   id: number;
   username: string;
-  email: string;
-  full_name: string;
+  email?: string;
+  full_name?: string | null;
   role: UserRole;
   avatar?: TeamMemberResponseAvatar;
 }
