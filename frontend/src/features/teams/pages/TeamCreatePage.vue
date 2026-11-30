@@ -154,6 +154,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import PageBackLink from '@/components/shared/PageBackLink.vue'
+import UiButton from '@/components/ui/UiButton'
 import UiCard from '@/components/ui/UiCard'
 import UiInput from '@/components/ui/UiInput'
 import { LoaderCircle } from 'lucide-vue-next'
