@@ -54,6 +54,39 @@ class TournamentApiTests(APITestCase):
 
         self.reg1 = TournamentTeamRegistration.objects.create(tournament=self.tournament, team=self.team, is_active=False, is_disqualified=True)
 
+    def _round_payload(self, name):
+        rich_text = {
+            'type': 'doc',
+            'content': [
+                {
+                    'type': 'paragraph',
+                    'content': [
+                        {
+                            'type': 'text',
+                            'text': 'A sufficiently detailed round description.',
+                        }
+                    ],
+                }
+            ],
+        }
+        return {
+            'name': name,
+            'description': rich_text,
+            'tech_requirements': rich_text,
+            'must_have_requirements': rich_text,
+            'criteria': [
+                {
+                    'id': 'c1',
+                    'name': 'Criteria 1',
+                    'description': 'Criteria description',
+                    'max_score': 10,
+                }
+            ],
+            'start_date': self.tournament_data['start_date'],
+            'end_date': self.tournament_data['end_date'],
+            'passing_count': 1,
+        }
+
     def test_admin_can_reactivate_team(self):
             authenticate(self.client, self.admin)
             url = reverse('ninja-api:tournament_registration_disqualification', kwargs={'id': self.tournament.id, 'registration_pk': self.reg1.id})
@@ -281,12 +314,7 @@ class TournamentApiTests(APITestCase):
         authenticate(self.client, self.admin)
         url = reverse('ninja-api:rounds', kwargs={'tournament_pk': tournament.id})
         
-        round_data = {
-            'name': 'Extra Round',
-            'start_date': self.tournament_data['start_date'],
-            'end_date': self.tournament_data['end_date'],
-            'criteria': [{'id': 'c1', 'name': 'Criteria 1', 'description': 'Criteria description', 'max_score': 10}],
-        }
+        round_data = self._round_payload('Extra Round')
         response = self.client.post(url, round_data, format='json')
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
 
@@ -298,12 +326,7 @@ class TournamentApiTests(APITestCase):
         authenticate(self.client, self.organizer)
         url = reverse('ninja-api:rounds', kwargs={'tournament_pk': tournament.id})
 
-        round_data = {
-            'name': 'Organizer Round',
-            'start_date': self.tournament_data['start_date'],
-            'end_date': self.tournament_data['end_date'],
-            'criteria': [{'id': 'c1', 'name': 'Criteria 1', 'description': 'Criteria description', 'max_score': 10}],
-        }
+        round_data = self._round_payload('Organizer Round')
         response = self.client.post(url, round_data, format='json')
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
 
@@ -315,11 +338,7 @@ class TournamentApiTests(APITestCase):
         authenticate(self.client, self.jury)
         url = reverse('ninja-api:rounds', kwargs={'tournament_pk': tournament.id})
 
-        round_data = {
-            'name': 'Jury Round',
-            'start_date': self.tournament_data['start_date'],
-            'end_date': self.tournament_data['end_date'],
-        }
+        round_data = self._round_payload('Jury Round')
         response = self.client.post(url, round_data, format='json')
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 

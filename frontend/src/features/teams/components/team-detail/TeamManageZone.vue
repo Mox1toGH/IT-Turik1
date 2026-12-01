@@ -32,7 +32,7 @@
       <template #action>
         <team-visibility-modal
           :team="props.team"
-          @changed-team-visibility="(newTeamValue) => emit('updateTeam', newTeamValue)"
+          @changed-team-visibility="(isPublic) => emit('updateTeam', isPublic)"
         />
       </template>
     </management-action-card>
@@ -75,7 +75,7 @@ const props = defineProps<Props>()
 const router = useRouter()
 
 const emit = defineEmits<{
-  (e: 'updateTeam', newTeamValue: Team): void
+  (e: 'updateTeam', isPublic: boolean): void
 }>()
 </script>
 

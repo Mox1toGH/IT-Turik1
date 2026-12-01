@@ -28,6 +28,7 @@ class JWTAuth(HttpBearer):
         request.user = user
         return user
 
+
 def authenticate(client, user):
     token = str(RefreshToken.for_user(user).access_token)
     client.credentials(HTTP_AUTHORIZATION=f"Bearer {token}")
