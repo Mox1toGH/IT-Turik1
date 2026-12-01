@@ -26,7 +26,12 @@
         <dl class="detail-list">
           <div v-for="item in accountDetails" :key="item.label">
             <dt>{{ item.label }}</dt>
-            <dd>{{ item.value }}</dd>
+            <dd
+              :title="item.label === 'Email' ? String(item.value) : undefined"
+              :class="{ 'account-email': item.label === 'Email' }"
+            >
+              {{ item.value }}
+            </dd>
           </div>
         </dl>
       </ui-query-field>

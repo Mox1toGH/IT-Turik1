@@ -212,6 +212,12 @@ const isTeamRole = computed(() => hasRole(user.value, 'team'))
   white-space: nowrap;
 }
 
+:deep(.detail-list dd.account-email) {
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  white-space: normal;
+}
+
 :deep(.status-list li) {
   grid-template-columns: auto minmax(0, 1fr) auto;
 }
