@@ -54,3 +54,4 @@ class LeaderboardEntry(models.Model):
     class Meta:
         ordering = ['rank']
         unique_together = [('tournament', 'round', 'team')]
+        verbose_name_plural = 'leaderboard entries'
