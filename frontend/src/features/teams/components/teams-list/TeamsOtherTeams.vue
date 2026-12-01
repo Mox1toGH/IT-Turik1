@@ -60,6 +60,12 @@
                     <LoaderCircle class="animate-spin" v-if="loadingIds.has(team.id)" />
                     Request to join
                   </ui-button>
+                  <p
+                    v-else-if="team.is_in_active_tournament && user?.role === 'team'"
+                    class="join-unavailable"
+                  >
+                    Requests are unavailable while this team is in an active tournament.
+                  </p>
                   <ui-button asLink variant="secondary" size="sm" :to="`/teams/${team.id}`">
                     Open workspace
                   </ui-button>
@@ -141,9 +147,14 @@ const sendJoinRequest = (teamId: number) => {
     {
       onSuccess: () => {
         showNotification('Join request sent.', 'success')
+          void teamsQuery.refetch()
       },
       onError: (error) => {
-        showNotification(error.message, 'error')
+        showNotification(
+          error.details?.team || error.message || 'Could not send the join request.',
+          'error',
+        )
+          void teamsQuery.refetch()
       },
       onSettled: () => {
         loadingIds.value.delete(teamId)
@@ -162,6 +173,14 @@ const sendJoinRequest = (teamId: number) => {
 
 .teams-pagination {
   margin-top: 1rem;
+}
+
+.join-unavailable {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  text-align: center;
 }
 
 .team-grid {

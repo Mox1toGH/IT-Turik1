@@ -132,6 +132,15 @@ def _team_response_data(team, request):
         and join_request.status == TeamJoinRequest.STATUS_PENDING
         for join_request in join_requests
     )
+    is_in_active_tournament = bool(active_registrations)
+    can_request_to_join = bool(
+        user_id is not None
+        and team.is_public
+        and not is_member
+        and not has_pending_invitation
+        and not has_pending_join_request
+        and not is_in_active_tournament
+    )
 
     return {
         'id': team.id,
@@ -154,14 +163,8 @@ def _team_response_data(team, request):
             for member in members
         ],
         'is_member': is_member,
-        'can_request_to_join': bool(
-            user_id is not None
-            and team.is_public
-            and not is_member
-            and not has_pending_invitation
-            and not has_pending_join_request
-        ),
-        'is_in_active_tournament': bool(active_registrations),
+        'can_request_to_join': can_request_to_join,
+        'is_in_active_tournament': is_in_active_tournament,
     }
 
 
