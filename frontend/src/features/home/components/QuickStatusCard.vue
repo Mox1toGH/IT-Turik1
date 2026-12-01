@@ -48,7 +48,15 @@ const props = defineProps<{
 }>()
 
 const statusItems = computed(() => [
-  { label: 'Profile ready', ready: !props.user?.needs_onboarding },
+  {
+    label: 'Profile ready',
+    ready: Boolean(
+      props.user &&
+        !props.user.needs_onboarding &&
+        props.user.city &&
+        props.user.phone,
+    ),
+  },
   { label: 'City set', ready: Boolean(props.user?.city) },
   { label: 'Phone set', ready: Boolean(props.user?.phone) },
 ])
