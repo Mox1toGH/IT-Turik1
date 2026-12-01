@@ -9,27 +9,38 @@
     <div class="stats-grid">
       <div class="stats-card anim-stagger-1">
         <h3>User Growth (30d)</h3>
-        <UserGrowthChart :points="growthSeries" @select="goUsers" />
+        <UserGrowthChart :points="stats.registrations_by_day" />
       </div>
 
       <div class="stats-card anim-stagger-2">
         <h3>Role Breakdown</h3>
-        <RoleBreakdownPie :items="stats.users_by_role" @select="goRoleCodes" />
+        <RoleBreakdownPie
+          v-if="stats.users_by_role.length"
+          :items="stats.users_by_role"
+          @select="goRoleCodes"
+        />
+        <p v-else class="chart-note">No user role data available.</p>
       </div>
 
       <div class="stats-card anim-stagger-3">
         <h3>Active vs Total Tournaments</h3>
-        <MembersBarChart :items="tournamentBars" @select="goTournaments" />
+        <MembersBarChart :items="tournamentBars" value-format="integer" @select="goTournaments" />
       </div>
 
       <div class="stats-card">
-        <h3>Registration Intensity</h3>
-        <HeatmapGridChart :cells="registrationHeatmap" @select="goUsers" />
+        <h3>Registrations by Day</h3>
+        <HeatmapGridChart
+          :cells="registrationHeatmap"
+          caption="New registrations per day"
+          unit="registrations"
+          @select="goUsers"
+        />
       </div>
 
       <div class="stats-card">
         <h3>Admin Focus Areas</h3>
-        <SegmentedProgressChart :items="focusSegments" @select="goRoleCodes" />
+        <p class="chart-note">Each bar uses a 0 to 100 percent scale; its label states the comparison.</p>
+        <SegmentedProgressChart :items="focusSegments" show-scale @select="goRoleCodes" />
       </div>
     </div>
   </div>
@@ -53,6 +64,7 @@ interface AdminStats {
   new_registrations_last_30_days: number
   active_tournaments: number
   users_by_role: Array<{ role: string; count: number }>
+  registrations_by_day: Array<{ date: string; count: number }>
 }
 interface Props {
   stats: AdminStats
@@ -64,46 +76,34 @@ const goTournaments = () => router.push('/tournaments')
 const goUsers = () => router.push('/profile')
 
 const tournamentBars = computed(() => [
-  { label: 'active', value: props.stats.active_tournaments },
-  { label: 'total', value: props.stats.total_tournaments },
+  { label: 'Active', value: props.stats.active_tournaments },
+  { label: 'Total', value: props.stats.total_tournaments },
 ])
 
-const growthSeries = computed(() => {
-  const day30 = props.stats.new_registrations_last_30_days
-  const day7 = props.stats.new_registrations_last_7_days
-  const early = Math.max(day30 - day7, 0)
-  return [
-    { label: 'd-30', value: 0 },
-    { label: 'd-24', value: Math.round(early * 0.2) },
-    { label: 'd-18', value: Math.round(early * 0.45) },
-    { label: 'd-12', value: Math.round(early * 0.7) },
-    { label: 'd-6', value: Math.round(early) },
-    { label: 'now', value: day30 },
-  ]
-})
-
-const registrationHeatmap = computed(() => {
-  const d30 = props.stats.new_registrations_last_30_days
-  const d7 = props.stats.new_registrations_last_7_days
-  const base = Math.max(Math.round((d30 - d7) / 4), 1)
-  return Array.from({ length: 12 }).map((_, idx) => ({
-    label: `slot-${idx + 1}`,
-    value: idx < 8 ? base + (idx % 3) : Math.max(Math.round(d7 / 4) + (idx % 2), 1),
-  }))
-})
+const registrationHeatmap = computed(() =>
+  props.stats.registrations_by_day.map((day) => ({ label: day.date, value: day.count })),
+)
 
 const focusSegments = computed(() => [
   {
-    label: 'Active tournaments',
+    label: 'Active / total tournaments',
     percent: Math.min(Math.max((props.stats.active_tournaments / Math.max(props.stats.total_tournaments, 1)) * 100, 0), 100),
   },
   {
-    label: '7d growth',
+    label: 'Registrations: 7d / 30d',
     percent: Math.min(Math.max((props.stats.new_registrations_last_7_days / Math.max(props.stats.new_registrations_last_30_days, 1)) * 100, 0), 100),
   },
   {
-    label: 'Team density',
+    label: 'Teams / users',
     percent: Math.min(Math.max((props.stats.total_teams / Math.max(props.stats.total_users, 1)) * 100, 0), 100),
   },
 ])
 </script>
+
+<style scoped>
+.chart-note {
+  margin: 0.4rem 0 0.6rem;
+  color: var(--stats-muted);
+  font-size: var(--text-sm);
+}
+</style>

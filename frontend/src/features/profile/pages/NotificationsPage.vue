@@ -4,7 +4,7 @@
       <header class="notifications-hero">
         <div class="notifications-hero-copy">
           <div class="breadcrumb-label">
-            <span>User Center</span>
+            <span>Workspace</span>
             <span aria-hidden="true">/</span>
             <span>Notifications</span>
           </div>

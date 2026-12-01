@@ -49,16 +49,16 @@ import type {
   PagedTeamInvitationInboxResponse,
   PagedTeamInvitationResponse,
   PagedTeamJoinRequestResponse,
-  TeamMemberResponse,
   TeamBannerResponse,
   TeamBannerUpdateBody,
   TeamCreateRequest,
+  TeamMemberResponse,
   TeamUpdateRequest,
   UpdateTeamResponse
 } from '../backendAPINinja.schemas';
 
-import { customInstance } from '../../lib/apiClient';
-import type { ErrorType , BodyType } from '../../lib/apiClient';
+import { customInstance } from '../../lib/apiClient/helpers';
+import type { ErrorType , BodyType } from '../../lib/apiClient/helpers';
 
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
@@ -265,47 +265,6 @@ export function useGetTeam<TData = Awaited<ReturnType<typeof getTeam>>, TError =
 
 
 
-
-/** @summary List Team Members */
-export const listTeamMembers = (
-  pk: MaybeRef<number>,
-  options?: SecondParameter<typeof customInstance>,
-  signal?: AbortSignal,
-) => {
-  pk = unref(pk)
-  return customInstance<TeamMemberResponse[]>(
-    { url: `http://localhost:8000/api/teams/${pk}/members`, method: 'GET', signal },
-    options,
-  )
-}
-
-export const getListTeamMembersQueryKey = (pk?: MaybeRef<number>) =>
-  ['http:', 'localhost:8000', 'api', 'teams', pk, 'members'] as const
-
-export function useListTeamMembers<TData = Awaited<ReturnType<typeof listTeamMembers>>, TError = ErrorType<ErrorResponse>>(
-  pk: MaybeRef<number>,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listTeamMembers>>, TError, TData>>
-    request?: SecondParameter<typeof customInstance>
-  },
-  queryClient?: QueryClient,
-): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const { query: queryOptions, request: requestOptions } = options ?? {}
-  const queryKey = getListTeamMembersQueryKey(unref(pk))
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof listTeamMembers>>> = ({ signal }) =>
-    listTeamMembers(pk, requestOptions, signal)
-  const query = useQuery(
-    {
-      queryKey,
-      queryFn,
-      enabled: computed(() => !!unref(pk)),
-      ...queryOptions,
-    } as UseQueryOptions<Awaited<ReturnType<typeof listTeamMembers>>, TError, TData>,
-    queryClient,
-  ) as UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-  query.queryKey = queryKey as unknown as DataTag<QueryKey, TData, TError>
-  return query
-}
 
 /**
  * @summary Update Team
@@ -562,6 +521,74 @@ export const useDeleteTeamBanner = <TError = ErrorType<ErrorResponse>,
       return useMutation(mutationOptions, queryClient);
     }
     /**
+ * @summary List Team Members
+ */
+export const listTeamMembers = (
+    pk: MaybeRef<number>,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      pk = unref(pk);
+      
+      return customInstance<TeamMemberResponse[]>(
+      {url: `http://localhost:8000/api/teams/${pk}/members`, method: 'GET', signal
+    },
+      options);
+    }
+  
+
+
+
+export const getListTeamMembersQueryKey = (pk?: MaybeRef<number>,) => {
+    return [
+    'http:','localhost:8000','api','teams',pk,'members'
+    ] as const;
+    }
+
+    
+export const getListTeamMembersQueryOptions = <TData = Awaited<ReturnType<typeof listTeamMembers>>, TError = ErrorType<ErrorResponse>>(pk: MaybeRef<number>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTeamMembers>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  getListTeamMembersQueryKey(pk);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listTeamMembers>>> = ({ signal }) => listTeamMembers(pk, requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: computed(() => !!(unref(pk))), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listTeamMembers>>, TError, TData> 
+}
+
+export type ListTeamMembersQueryResult = NonNullable<Awaited<ReturnType<typeof listTeamMembers>>>
+export type ListTeamMembersQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary List Team Members
+ */
+
+export function useListTeamMembers<TData = Awaited<ReturnType<typeof listTeamMembers>>, TError = ErrorType<ErrorResponse>>(
+ pk: MaybeRef<number>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTeamMembers>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListTeamMembersQueryOptions(pk,options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = unref(queryOptions).queryKey as DataTag<QueryKey, TData, TError>;
+
+  return query;
+}
+
+
+
+
+/**
  * @summary Invite Member To Team
  */
 export const inviteMemberToTeam = (

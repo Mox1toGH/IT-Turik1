@@ -29,7 +29,7 @@
           }}</strong>
           <p class="profile-mini-meta">
             {{ user?.username || 'user' }}<span aria-hidden="true"> · </span
-            >{{ user?.role || 'Member' }}
+            >{{ roleLabel }}
           </p>
         </div>
       </div>
@@ -43,7 +43,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import UiButton from '@/components/ui/UiButton'
 import UiCard from '@/components/ui/UiCard'
 import UserAvatar from '@/components/shared/UserAvatar.vue'
@@ -61,6 +61,10 @@ const emit = defineEmits<{
 }>()
 
 const avatarModal = ref<InstanceType<typeof AvatarModal> | null>(null)
+const roleLabel = computed(() => {
+  const labels = { admin: 'Administrator', team: 'Team', jury: 'Jury', organizer: 'Organizer' }
+  return (props.user?.role && labels[props.user.role]) || 'Member'
+})
 
 const openAvatarModal = () => {
   avatarModal.value?.open()

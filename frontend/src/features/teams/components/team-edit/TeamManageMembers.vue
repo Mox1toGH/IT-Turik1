@@ -42,7 +42,7 @@
                     {{ member.username }}
                   </RouterLink>
                 </p>
-                <p class="text-muted member-email">{{ member.email }}</p>
+                <p class="text-muted member-email" :title="member.email">{{ member.email }}</p>
               </div>
 
               <ui-badge v-if="member.id === team?.captain_id" variant="green">Captain</ui-badge>
@@ -237,7 +237,10 @@ const confirmRemoveMember = () => {
 .member-email {
   margin: 0.15rem 0 0;
   font-size: 0.84rem;
-  overflow-wrap: anywhere;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .remove-member-btn {

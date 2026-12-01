@@ -128,6 +128,7 @@
 import { computed, onMounted, onUnmounted, ref, watch, type Component } from 'vue'
 import { useRoute } from 'vue-router'
 import {
+  Activity,
   Bell,
   CalendarDays,
   ChevronRight,
@@ -192,6 +193,7 @@ type Section =
   | 'tournaments'
   | 'news'
   | 'calendar'
+  | 'statistics'
   | 'evaluation'
   | 'profile'
   | 'notifications'
@@ -221,6 +223,7 @@ const navItems = computed<NavItem[]>(() => {
     { section: 'tournaments', to: '/tournaments', label: 'Tournaments', icon: Trophy },
     { section: 'news', to: '/news', label: 'News', icon: Newspaper },
     { section: 'calendar', to: '/calendar', label: 'Calendar', icon: CalendarDays },
+    { section: 'statistics', to: '/profile/statistics', label: 'Statistics', icon: Activity },
     ...(isJury.value
       ? [
           {
@@ -249,6 +252,7 @@ const isSectionActive = (section: Section) => {
   if (section === 'news') return path === '/news' || path.startsWith('/news/')
   if (section === 'tournaments') return path === '/tournaments' || path.startsWith('/tournaments/')
   if (section === 'calendar') return path === '/calendar'
+  if (section === 'statistics') return path === '/profile/statistics'
   if (section === 'evaluation') return path === '/evaluation' || path.startsWith('/evaluation/')
   if (section === 'notifications') return path.startsWith('/profile/notifications')
   if (section === 'profile')

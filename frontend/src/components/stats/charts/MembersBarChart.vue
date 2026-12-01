@@ -3,11 +3,11 @@
     <div
       v-for="member in sorted"
       :key="member.label"
-      style="display: grid; grid-template-columns: 70px 1fr 38px; gap: 8px; align-items: center; margin-bottom: 8px"
+      class="member-row"
     >
-      <span class="axis-text">{{ member.label }}</span>
+      <span class="axis-text member-name" :title="member.label">{{ member.label }}</span>
       <div
-        style="height: 10px; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; cursor: pointer"
+        class="member-track"
         @mouseenter="hover = member.label"
         @mouseleave="hover = null"
         @click="$emit('select', member.label)"
@@ -21,7 +21,7 @@
           }"
         />
       </div>
-      <span class="axis-text">{{ member.value.toFixed(1) }}</span>
+      <span class="axis-text">{{ formatValue(member.value) }}</span>
     </div>
   </div>
 </template>
@@ -35,12 +35,42 @@ interface Item {
 }
 interface Props {
   items: Item[]
+  valueFormat?: 'integer' | 'decimal'
 }
 defineEmits<{
   (e: 'select', label: string): void
 }>()
 const props = defineProps<Props>()
+const valueFormat = props.valueFormat ?? 'decimal'
 const hover = ref<string | null>(null)
 const sorted = computed(() => [...props.items].sort((a, b) => b.value - a.value))
 const max = computed(() => Math.max(...sorted.value.map((item) => item.value), 1))
+
+function formatValue(value: number) {
+  return valueFormat === 'integer' ? Math.round(value).toLocaleString() : value.toFixed(1)
+}
 </script>
+
+<style scoped>
+.member-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.member-track {
+  height: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--stats-track);
+  cursor: pointer;
+}
+
+.member-row {
+  display: grid;
+  grid-template-columns: minmax(90px, 1fr) minmax(50px, 2fr) max-content;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+</style>

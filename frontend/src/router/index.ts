@@ -77,4 +77,13 @@ router.beforeEach(async (to) => {
   }
 })
 
+router.afterEach((to) => {
+  const section = to.path.split('/').filter(Boolean)[0]
+  const title = section
+    ? `${section.replace(/-/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase())} · TournamentOS`
+    : 'TournamentOS'
+
+  document.title = title
+})
+
 export default router

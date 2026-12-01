@@ -1,7 +1,5 @@
 <template>
   <section class="stats-shell">
-    <h2 class="stats-title">System Stats</h2>
-
     <ui-query-block v-if="props.user" :query="activeQuery">
       <template #error>
         <p class="error-text">Unable to load stats right now. Please try again.</p>

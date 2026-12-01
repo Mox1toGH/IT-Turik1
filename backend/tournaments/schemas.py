@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from ninja import Schema
-from pydantic import JsonValue
+from pydantic import Field, JsonValue, field_validator
 
 from backend.schemas import CalendarEventType, RoundStatus, TournamentStatus, UserRole
 
@@ -128,16 +128,55 @@ class RoundResponse(Schema):
     status: RoundStatus
 
 class RoundCreateRequest(Schema):
-    name: str = ''
-    description: dict[str, JsonValue] = {}
-    tech_requirements: dict[str, JsonValue] = {}
-    must_have_requirements: dict[str, JsonValue] = {}
-    criteria: list[CriterionResponse] = []
+    name: str
+    description: dict[str, JsonValue]
+    tech_requirements: dict[str, JsonValue]
+    must_have_requirements: dict[str, JsonValue]
+    criteria: list[CriterionResponse]
     start_date: datetime
     end_date: datetime
-    passing_count: int | None = None
+    passing_count: int = Field(ge=1)
     evaluation_criteria: str = 'score'
     materials: list[JsonValue] = []
+
+    @field_validator('name')
+    @classmethod
+    def validate_name(cls, value):
+        if not value.strip():
+            raise ValueError('Name is required.')
+        return value
+
+    @field_validator('description', 'tech_requirements', 'must_have_requirements')
+    @classmethod
+    def validate_rich_text(cls, value, info):
+        def text_content(node):
+            if isinstance(node, dict):
+                own_text = node.get('text', '') if node.get('type') == 'text' else ''
+                return own_text + ''.join(
+                    text_content(child) for key, child in node.items() if key != 'text'
+                )
+            if isinstance(node, list):
+                return ''.join(text_content(child) for child in node)
+            return ''
+
+        if len(' '.join(text_content(value).split())) < 10:
+            field_label = info.field_name.replace('_', ' ').capitalize()
+            raise ValueError(f'{field_label} must be at least 10 characters long.')
+        return value
+
+    @field_validator('criteria')
+    @classmethod
+    def validate_criteria(cls, value):
+        if not value:
+            raise ValueError('At least one criterion is required.')
+        for index, criterion in enumerate(value):
+            if not criterion.name.strip():
+                raise ValueError(f'Criterion {index + 1} name is required.')
+            if not criterion.description.strip():
+                raise ValueError(f'Criterion {index + 1} description is required.')
+            if criterion.max_score < 1:
+                raise ValueError(f'Criterion {index + 1} max score must be at least 1.')
+        return value
 
 class RoundUpdateRequest(Schema):
     name: str | None = None

@@ -1570,6 +1570,56 @@ class TournamentApiTests(APITestCase):
         self.assertIsInstance(data['data'], list)
         self.assertIsInstance(data['total'], int)
 
+    def test_round_with_missing_rich_text_is_readable_from_tournament_and_calendar(self):
+        tournament = Tournament.objects.create(
+            created_by=self.admin,
+            status=Tournament.STATUS_REGISTRATION,
+            **self.tournament_data,
+        )
+        TournamentTeamRegistration.objects.create(
+            tournament=tournament,
+            team=self.team,
+            created_by=self.captain,
+            is_active=True,
+        )
+        round_obj = Round.objects.create(
+            tournament=tournament,
+            name='Legacy round',
+            description='',
+            tech_requirements='',
+            must_have_requirements='',
+            start_date=tournament.start_date,
+            end_date=tournament.end_date,
+        )
+
+        authenticate(self.client, self.captain)
+        endpoints = [
+            (reverse('ninja-api:tournaments'), {}),
+            (reverse('ninja-api:tournament_detail', kwargs={'id': tournament.id}), {}),
+            (reverse('ninja-api:round_detail', kwargs={'id': round_obj.id}), None),
+            (reverse('ninja-api:my_calendar'), None),
+        ]
+
+        for url, params in endpoints:
+            with self.subTest(url=url):
+                response = self.client.get(url, params or {})
+                self.assertEqual(response.status_code, status.HTTP_200_OK, response.content)
+
+        round_response = self.client.get(
+            reverse('ninja-api:round_detail', kwargs={'id': round_obj.id})
+        ).json()
+        self.assertEqual(round_response['description'], {})
+        self.assertEqual(round_response['tech_requirements'], {})
+        self.assertEqual(round_response['must_have_requirements'], {})
+
+        calendar_response = self.client.get(reverse('ninja-api:my_calendar')).json()
+        calendar_round = next(
+            item for item in calendar_response['rounds'] if item['id'] == round_obj.id
+        )
+        self.assertEqual(calendar_round['description'], {})
+        self.assertEqual(calendar_round['tech_requirements'], {})
+        self.assertEqual(calendar_round['must_have_requirements'], {})
+
     def test_tournament_list_pagination_page_size(self):
         for i in range(25):
             Tournament.objects.create(

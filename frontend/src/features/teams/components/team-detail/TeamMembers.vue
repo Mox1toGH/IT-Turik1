@@ -3,7 +3,10 @@
     <div class="members-sections">
       <section class="members-section">
         <header v-if="props.members" class="section-subhead">
-          <span class="text-muted">{{ filteredMembers?.length }} people</span>
+          <span class="text-muted">
+            {{ filteredMembers?.length ?? 0 }}
+            {{ filteredMembers?.length === 1 ? 'person' : 'people' }}
+          </span>
         </header>
 
         <ui-query-block :query="props.query" title="team members">
@@ -89,7 +92,7 @@ interface Props {
 
 const props = defineProps<Props>()
 
-const matches = (parts: (string | undefined)[]) => {
+const matches = (parts: (string | null | undefined)[]) => {
   const q = props.searchFilter?.trim().toLowerCase()
   if (!q) return true
   return parts.some((p) => p?.toLowerCase().includes(q))

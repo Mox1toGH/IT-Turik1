@@ -2,16 +2,26 @@
   <div class="stats-grid">
     <div class="stats-card anim-stagger-1">
       <h3>Team Members Evaluation</h3>
-      <MembersBarChart :items="memberSeries" @select="goTeam" />
+      <MembersBarChart
+        v-if="memberSeries.length > 0"
+        :items="memberSeries"
+        @select="goTeam"
+      />
+      <p v-else class="stats-empty">No member evaluations yet.</p>
     </div>
 
     <div class="stats-card anim-stagger-2">
       <h3>Team Win Rate</h3>
+      <p class="chart-note">Wins divided by completed tournaments.</p>
       <WinRateRadial :rate="stats.win_rate" />
     </div>
 
     <div class="stats-card">
       <h3>Team Readiness</h3>
+      <p class="chart-note">
+        Win rate = wins divided by completed tournaments. Evaluated members = members with scores
+        divided by active members.
+      </p>
       <SegmentedProgressChart :items="readinessItems" @select="goTeam" />
     </div>
 
@@ -41,6 +51,12 @@ import SegmentedProgressChart from './charts/SegmentedProgressChart.vue'
 interface TeamStats {
   win_rate: number
   active_members_count: number
+  evaluated_members: {
+    id: number
+    username: string
+    average_evaluation_score: number
+    evaluation_count: number
+  }[]
   top_player: {
     id: number
     username: string
@@ -56,27 +72,37 @@ const router = useRouter()
 const goTeam = () => router.push('/teams')
 
 const memberSeries = computed(() => {
-  const top = props.stats.top_player
-  const seed = top ? top.average_evaluation_score : 0
-  const count = Math.max(props.stats.active_members_count, 1)
-  return Array.from({ length: count }).slice(0, 6).map((_, idx) => {
-    const isTop = idx === 0 && top
-    return {
-      label: isTop ? top.username.slice(0, 8) : `member${idx + 1}`,
-      value: Math.max(seed - idx * 0.35, 0),
-    }
-  })
+  return props.stats.evaluated_members.map((member) => ({
+    label: member.username,
+    value: member.average_evaluation_score,
+  }))
 })
 
 const readinessItems = computed(() => [
   { label: 'Win rate', percent: Math.min(Math.max(props.stats.win_rate, 0), 100) },
-  {
-    label: 'Members',
-    percent: Math.min(Math.max((props.stats.active_members_count / 6) * 100, 0), 100),
-  },
-  {
-    label: 'Top score',
-    percent: Math.min(Math.max(((props.stats.top_player?.average_evaluation_score ?? 0) / 10) * 100, 0), 100),
-  },
+  ...(props.stats.active_members_count > 0
+    ? [
+        {
+          label: 'Members evaluated',
+          percent: Math.min(
+            Math.max(
+              (props.stats.evaluated_members.length / props.stats.active_members_count) * 100,
+              0,
+            ),
+            100,
+          ),
+        },
+      ]
+    : []),
 ])
 </script>
+
+<style scoped>
+.stats-empty,
+.chart-note {
+  margin: 0.5rem 0 0;
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+}
+</style>

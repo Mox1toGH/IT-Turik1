@@ -12,7 +12,7 @@
       />
       <circle
         v-for="(point, idx) in normalized"
-        :key="point.label"
+        :key="idx"
         :cx="point.x"
         :cy="point.y"
         :r="hovered === idx ? 5 : 3.5"

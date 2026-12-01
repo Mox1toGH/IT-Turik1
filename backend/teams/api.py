@@ -96,7 +96,12 @@ def is_team_member(team, user):
 
 def get_accessible_team(request, pk):
     team = get_object_or_404(get_team_queryset(), pk=pk)
-    if team.is_public or is_team_member(team, request.auth) or is_platform_admin(request.auth):
+    if (
+        team.is_public
+        or is_team_member(team, request.auth)
+        or is_platform_admin(request.auth)
+        or request.auth.role == 'organizer'
+    ):
         return team
     logger.warning(
         'Access denied to private team',
@@ -114,6 +119,9 @@ def _team_response_data(team, request):
     user_id = getattr(user, 'id', None)
     member_ids = {member.id for member in members}
     is_member = user_id in member_ids or team.captain_id == user_id
+    can_view_member_details = is_member or bool(
+        user and (user.role in {'admin', 'organizer'} or is_platform_admin(user))
+    )
     has_pending_invitation = any(
         invitation.user_id == user_id
         and invitation.status == TeamInvitation.STATUS_INVITED
@@ -123,6 +131,15 @@ def _team_response_data(team, request):
         join_request.user_id == user_id
         and join_request.status == TeamJoinRequest.STATUS_PENDING
         for join_request in join_requests
+    )
+    is_in_active_tournament = bool(active_registrations)
+    can_request_to_join = bool(
+        user_id is not None
+        and team.is_public
+        and not is_member
+        and not has_pending_invitation
+        and not has_pending_join_request
+        and not is_in_active_tournament
     )
 
     return {
@@ -139,34 +156,28 @@ def _team_response_data(team, request):
             {
                 'id': member.id,
                 'username': member.username,
-                'email': member.email,
-                'full_name': member.full_name,
+                **({'email': member.email, 'full_name': member.full_name} if can_view_member_details else {}),
                 'role': member.role,
                 'avatar': absolute_media_url(member.avatar, {'request': request}) or '',
             }
             for member in members
         ],
         'is_member': is_member,
-        'can_request_to_join': bool(
-            user_id is not None
-            and team.is_public
-            and not is_member
-            and not has_pending_invitation
-            and not has_pending_join_request
-        ),
-        'is_in_active_tournament': bool(active_registrations),
+        'can_request_to_join': can_request_to_join,
+        'is_in_active_tournament': is_in_active_tournament,
     }
 
 
-def _member_response_data(user, request):
-    return {
+def _member_response_data(user, request, *, include_private=True):
+    data = {
         'id': user.id,
         'username': user.username,
-        'email': user.email,
-        'full_name': user.full_name,
         'role': user.role,
         'avatar': absolute_media_url(user.avatar, {'request': request}) or '',
     }
+    if include_private:
+        data.update(email=user.email, full_name=user.full_name)
+    return data
 
 
 def assert_can_create_team(user):
@@ -592,7 +603,15 @@ def list_team_members(request, pk: int):
         'Listing team members',
         extra={'team_id': pk, 'user_id': request.auth.id},
     )
-    return [_member_response_data(member, request) for member in members]
+    can_view_member_details = (
+        is_team_member(team, request.auth)
+        or request.auth.role in {'admin', 'organizer'}
+        or is_platform_admin(request.auth)
+    )
+    return [
+        _member_response_data(member, request, include_private=can_view_member_details)
+        for member in members
+    ]
 
 
 @router.post(

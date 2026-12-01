@@ -70,7 +70,8 @@
             </template>
 
             <ui-badge variant="primary" class="info-badge">
-              {{ props.team?.members.length }} members
+              {{ props.team?.members.length ?? 0 }}
+              {{ props.team?.members.length === 1 ? 'member' : 'members' }}
             </ui-badge>
           </ui-query-field>
         </div>
@@ -101,6 +102,12 @@
           <LoaderCircle class="animate-spin" v-if="joinRequestLoading" :size="22" />
           {{ joinRequestLoading ? 'Sending...' : 'Request to join this team' }}
         </ui-button>
+        <p
+          v-else-if="props.team?.is_in_active_tournament && hasRole(user, 'team')"
+          class="join-unavailable"
+        >
+          Join requests are unavailable while this team is in an active tournament.
+        </p>
 
         <ui-button
           v-if="canLeaveTeam"
@@ -186,7 +193,10 @@ const sendJoinRequest = () => {
         showNotification('Join request sent.', 'success')
       },
       onError: (error) => {
-        showNotification(error.message, 'error')
+        showNotification(
+          error.details?.team || error.message || 'Could not send the join request.',
+          'error',
+        )
       },
     },
   )
@@ -220,6 +230,13 @@ const leaveTeam = () => {
   display: flex;
   align-items: flex-start;
   gap: 0.85rem;
+}
+
+.join-unavailable {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
 }
 
 .panel-header h2 {

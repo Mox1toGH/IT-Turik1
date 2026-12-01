@@ -43,6 +43,7 @@ defineOptions({ inheritAttrs: false })
 interface Props {
   modelValue?: string | number
   isInvalid?: boolean
+  clamp?: boolean
   min?: string | number
   max?: string | number
   step?: number
@@ -53,6 +54,7 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), {
   modelValue: '',
   isInvalid: false,
+  clamp: true,
   step: 1,
   disabled: false,
   required: false,
@@ -106,9 +108,9 @@ function handleInput(event: Event) {
     return
   }
 
-  const clamped = clamp(parsed)
-  target.value = String(clamped)
-  emit('update:modelValue', clamped)
+  const nextValue = props.clamp ? clamp(parsed) : parsed
+  target.value = String(nextValue)
+  emit('update:modelValue', nextValue)
 }
 
 function handleKeydown(event: KeyboardEvent) {
