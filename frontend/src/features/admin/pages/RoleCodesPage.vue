@@ -5,6 +5,11 @@
       <header class="page-header">
         <div class="head">
           <div>
+            <div class="breadcrumb-label">
+              <span>Workspace</span>
+              <span aria-hidden="true">/</span>
+              <span>Activation Codes</span>
+            </div>
             <h1 class="section-title">Activation Codes</h1>
             <p class="section-subtitle">
               Generate and monitor one-time registration codes for restricted roles.
@@ -20,7 +25,7 @@
               <div class="counts">
                 <ui-card v-for="role in restrictedRoles" :key="role" class="statistic-card">
                   <template #header>
-                    <span class="card-label">{{ role }}</span>
+                    <span class="card-label">{{ roleLabels[role] }}</span>
                   </template>
 
                   <ui-skeleton variant="rect" width="100%" />
@@ -32,7 +37,7 @@
               <div class="counts">
                 <ui-card v-for="role in restrictedRoles" :key="role" class="statistic-card">
                   <template #header>
-                    <span class="card-label">{{ role }}</span>
+                    <span class="card-label">{{ roleLabels[role] }}</span>
                   </template>
 
                   <strong class="text-muted">{{ activeCounts?.[role] || 0 }}/10 active</strong>
@@ -125,7 +130,7 @@
                   </template>
 
                   <div class="code-card-content">
-                    <p><strong>Role:</strong> {{ code.role }}</p>
+                    <p><strong>Role:</strong> {{ formatRole(code.role) }}</p>
                     <p><strong>Created:</strong> {{ formatDateTime(code.created_at) }}</p>
                     <p><strong>Created by:</strong> {{ code.created_by_username || '-' }}</p>
                     <template v-if="code.is_used">
@@ -173,6 +178,13 @@ interface Errors {
 const forbidden = ref(false)
 const errors = ref<Errors | null>(null)
 const restrictedRoles = ['jury', 'organizer', 'admin'] as const
+const roleLabels: Record<UserRole, string> = {
+  admin: 'Admin',
+  team: 'Team',
+  jury: 'Jury',
+  organizer: 'Organizer',
+}
+const formatRole = (role: string) => roleLabels[role as UserRole] ?? role
 const selectedRoleFilter = ref<string | 'all'>('all') // role
 const generateForm = ref({
   role: 'jury',
@@ -238,6 +250,19 @@ const formatDateTime = (value: string | number | Date) => {
   justify-content: space-between;
   align-items: flex-end;
   gap: 1rem;
+}
+
+.breadcrumb-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-bottom: 0.75rem;
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
 }
 
 .counts {
