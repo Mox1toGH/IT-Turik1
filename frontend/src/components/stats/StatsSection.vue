@@ -1,6 +1,7 @@
 <template>
   <section class="stats-shell">
-    <ui-query-block v-if="props.user" :query="activeQuery">
+    <h2 class="stats-title">{{ sectionTitle }}</h2>
+    <ui-query-block v-if="props.user && hasStats" :query="activeQuery">
       <template #error>
         <p class="error-text">Unable to load stats right now. Please try again.</p>
       </template>
@@ -32,11 +33,17 @@
         </div>
       </ui-query-field>
     </ui-query-block>
+
+    <div v-else-if="props.user" class="role-empty">
+      <p>{{ roleSummary }}</p>
+      <RouterLink :to="roleDestination">{{ roleAction }}</RouterLink>
+    </div>
   </section>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { RouterLink } from 'vue-router'
 import { hasRole } from '@/shared/lib/permissions'
 import UiSkeleton from '@/components/ui/UiSkeleton'
 import { UiQueryBlock, UiQueryField } from '@/components/query'
@@ -57,7 +64,23 @@ const props = defineProps<Props>()
 
 const isAdmin = computed(() => Boolean(props.user?.is_staff))
 const isTeamRole = computed(() => hasRole(props.user, 'team'))
-const isPlayerActive = computed(() => !!props.user && !isAdmin.value)
+const isOrganizer = computed(() => hasRole(props.user, 'organizer'))
+const isJury = computed(() => hasRole(props.user, 'jury'))
+const isPlayerActive = computed(() => !!props.user && isTeamRole.value && !isAdmin.value)
+const hasStats = computed(() => isAdmin.value || isTeamRole.value)
+const sectionTitle = computed(() => {
+  if (isAdmin.value) return 'System Stats'
+  if (isOrganizer.value) return 'Organizer workspace'
+  if (isJury.value) return 'Jury workspace'
+  return 'My stats'
+})
+const roleSummary = computed(() =>
+  isOrganizer.value
+    ? 'Participant statistics do not apply to organizer accounts.'
+    : 'Participant statistics do not apply to jury accounts.',
+)
+const roleDestination = computed(() => (isOrganizer.value ? '/tournaments' : '/evaluation'))
+const roleAction = computed(() => (isOrganizer.value ? 'Manage tournaments' : 'Open evaluations'))
 const firstTeamId = computed(() => props.user?.teams?.[0]?.id ?? 0)
 const isTeamActive = computed(() => isTeamRole.value && firstTeamId.value > 0)
 
@@ -82,3 +105,25 @@ const currentTeamTo = computed(() => {
   return fallbackId ? `/teams/${fallbackId}` : undefined
 })
 </script>
+
+<style scoped>
+.role-empty {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.role-empty p {
+  margin: 0;
+  color: var(--muted-foreground);
+}
+
+.role-empty a {
+  color: var(--primary);
+  font-weight: 600;
+}
+</style>

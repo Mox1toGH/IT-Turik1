@@ -1,11 +1,11 @@
 <template>
   <section class="preview-shell" aria-labelledby="stats-preview-title">
     <div class="preview-head">
-      <h2 id="stats-preview-title">Statistics</h2>
-      <RouterLink class="view-all" to="/profile/statistics">View full stats</RouterLink>
+      <h2 id="stats-preview-title">{{ previewTitle }}</h2>
+      <RouterLink class="view-all" to="/profile/statistics">{{ previewAction }}</RouterLink>
     </div>
 
-    <ui-query-block v-if="props.user" :query="activeQuery">
+    <ui-query-block v-if="props.user && hasStats" :query="activeQuery">
       <template #error>
         <p class="preview-error">Unable to load stats preview right now.</p>
       </template>
@@ -27,6 +27,19 @@
         </div>
       </ui-query-field>
     </ui-query-block>
+
+    <div v-else-if="props.user" class="role-preview">
+      <p>{{ roleSummary }}</p>
+      <div class="preview-grid">
+        <ui-card v-for="item in cards" :key="item.label" class="preview-item">
+          <p class="label">{{ item.label }}</p>
+          <p class="value">
+            <RouterLink v-if="item.to" :to="item.to">{{ item.value }}</RouterLink>
+            <span v-else>{{ item.value }}</span>
+          </p>
+        </ui-card>
+      </div>
+    </div>
   </section>
 </template>
 
@@ -55,7 +68,20 @@ const props = defineProps<Props>()
 
 const isStaff = computed(() => !!props.user?.is_staff)
 const isTeamRole = computed(() => hasRole(props.user, 'team'))
-const isPlayerActive = computed(() => !!props.user && !isStaff.value)
+const isPlayerActive = computed(() => !!props.user && isTeamRole.value && !isStaff.value)
+const hasStats = computed(() => isStaff.value || isTeamRole.value)
+const isOrganizer = computed(() => hasRole(props.user, 'organizer'))
+const isJury = computed(() => hasRole(props.user, 'jury'))
+const previewTitle = computed(() => {
+  if (isOrganizer.value) return 'Organizer workspace'
+  if (isJury.value) return 'Jury workspace'
+  return 'Statistics'
+})
+const previewAction = computed(() => (hasStats.value ? 'View full stats' : 'Open workspace'))
+const roleSummary = computed(() => {
+  if (isOrganizer.value) return 'Open your tournament management and news tools.'
+  return 'Open your evaluation queue and upcoming events.'
+})
 const firstTeamId = computed(() => props.user?.teams?.[0]?.id ?? 0)
 const isTeamActive = computed(() => isTeamRole.value && firstTeamId.value > 0)
 
@@ -90,6 +116,20 @@ const cards = computed(() => {
         value: String(adminStats.value?.new_registrations_last_7_days ?? 0),
         to: undefined,
       },
+    ]
+  }
+
+  if (isOrganizer.value) {
+    return [
+      { label: 'Tournament management', value: 'Manage tournaments', to: '/tournaments' },
+      { label: 'News', value: 'Create news', to: '/news' },
+    ]
+  }
+
+  if (isJury.value) {
+    return [
+      { label: 'Jury work', value: 'Open evaluations', to: '/evaluation' },
+      { label: 'Schedule', value: 'View calendar', to: '/calendar' },
     ]
   }
 
@@ -193,6 +233,17 @@ const cards = computed(() => {
 .preview-error {
   margin: 0;
   color: var(--muted-foreground);
+}
+
+.role-preview {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.role-preview > p {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
 }
 
 @media (max-width: 900px) {

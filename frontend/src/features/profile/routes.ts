@@ -7,7 +7,7 @@ export const profileRoutes = [
   {
     path: '/profile/statistics',
     component: () => import('./pages/StatisticsPage.vue'),
-    meta: { requiresAuth: true },
+    meta: { requiresAuth: true, roles: ['admin', 'team', 'organizer'] },
   },
   {
     path: '/users/:id',

@@ -8,9 +8,9 @@
         <span aria-hidden="true">/</span>
         <span>Statistics</span>
       </div>
-      <h1 class="text-4xl">{{ user?.is_staff ? 'System statistics' : 'My statistics' }}</h1>
+      <h1 class="text-4xl">{{ pageTitle }}</h1>
       <p class="section-subtitle text-base">
-        A detailed view of your tournament and evaluation results.
+        {{ pageDescription }}
       </p>
     </header>
 
@@ -31,6 +31,7 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useGetUserProfile } from '@/api/accounts/accounts'
 import StatsSection from '@/components/stats/StatsSection.vue'
 import UiSkeleton from '@/components/ui/UiSkeleton'
@@ -38,6 +39,17 @@ import { UiQueryBlock, UiQueryField } from '@/components/query'
 
 const userQuery = useGetUserProfile()
 const { data: user } = userQuery
+const pageTitle = computed(() => {
+  if (user.value?.is_staff) return 'System statistics'
+  if (user.value?.role === 'organizer') return 'Organizer workspace'
+  if (user.value?.role === 'jury') return 'Jury workspace'
+  return 'My statistics'
+})
+const pageDescription = computed(() => {
+  if (user.value?.role === 'organizer') return 'Manage tournaments and review your organizer tools.'
+  if (user.value?.role === 'jury') return 'Open your evaluation queue and schedule.'
+  return 'A detailed view of your tournament and evaluation results.'
+})
 </script>
 
 <style scoped>
