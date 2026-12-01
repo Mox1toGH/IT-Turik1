@@ -66,7 +66,7 @@ def get_player_stats(request):
     ).values('tournament_id').distinct().count()
     evaluation_query = SubmissionEvaluation.objects.filter(
         assignment__submission__team__in=teams,
-    )
+    ).exclude(scores=[])
     evaluation_summary = evaluation_query.aggregate(
         value=Avg('final_score'),
         count=Count('id'),
@@ -128,7 +128,7 @@ def get_team_stats(request, team_id: int):
             SubmissionEvaluation.objects.filter(
                 assignment__submission__team=team,
                 assignment__submission__created_by__in=members,
-            )
+            ).exclude(scores=[])
             .values('assignment__submission__created_by')
             .annotate(value=Avg('final_score'), evaluation_count=Count('id'))
         )
@@ -165,7 +165,9 @@ def get_team_stats(request, team_id: int):
         'team_id': team_id,
      })
 
-    average = SubmissionEvaluation.objects.filter(assignment__submission__team=team).aggregate(value=Avg('final_score'))['value']
+    average = SubmissionEvaluation.objects.filter(
+        assignment__submission__team=team,
+    ).exclude(scores=[]).aggregate(value=Avg('final_score'))['value']
 
     return {
             'team_id': team.id,

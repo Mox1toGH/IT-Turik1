@@ -3,7 +3,7 @@
     <div
       v-for="member in sorted"
       :key="member.label"
-      style="display: grid; grid-template-columns: minmax(0, 70px) 1fr 38px; gap: 8px; align-items: center; margin-bottom: 8px"
+      class="member-row"
     >
       <span class="axis-text member-name" :title="member.label">{{ member.label }}</span>
       <div
@@ -47,8 +47,15 @@ const max = computed(() => Math.max(...sorted.value.map((item) => item.value), 1
 
 <style scoped>
 .member-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.member-row {
+  display: grid;
+  grid-template-columns: minmax(90px, 1fr) minmax(50px, 2fr) 38px;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
 }
 </style>
