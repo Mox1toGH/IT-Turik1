@@ -112,7 +112,7 @@
               :team="team"
               :loading="isInfoLoading"
               :is-captain="isCaptain"
-              @update-team="(newTeamValue) => (team = newTeamValue)"
+              @update-team="handleTeamVisibilityUpdate"
             />
           </ui-query-field>
         </ui-query-block>
@@ -242,6 +242,10 @@ const banner = useTeamBanner(teamId, team)
 function confirmRemoveTeamBanner() {
   isBannerRemoveConfirmOpen.value = false
   banner.removeBanner()
+}
+
+function handleTeamVisibilityUpdate(isPublic: boolean) {
+  if (team.value) team.value.is_public = isPublic
 }
 
 const tabItems = computed<TabItem[]>(() => {

@@ -15,7 +15,7 @@ on:
 
 env:
   UPSTREAM_REPO: Mox1toGH/IT-Turik1
-  UPSTREAM_BRANCH: dev
+  UPSTREAM_BRANCH: main
 
 concurrency:
   group: ci-cd
@@ -72,6 +72,7 @@ jobs:
     runs-on: ubuntu-24.04
     env:
       DJANGO_SECRET_KEY: ci-only-not-a-secret
+      CORRUPTED_ARCHIVE_PASSWORD: ci-only-not-a-secret
       PROFILING_ENABLED: "False"
     defaults:
       run:

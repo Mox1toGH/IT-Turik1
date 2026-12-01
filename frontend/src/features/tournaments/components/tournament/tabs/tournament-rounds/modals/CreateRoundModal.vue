@@ -305,13 +305,23 @@ function handleClose() {
 function handleSubmit() {
   if (!form.validate()) return
 
-  const { start_time, end_time, ...rest } = form.fields.value
+  const {
+    start_time,
+    end_time,
+    description,
+    tech_requirements,
+    must_have_requirements,
+    ...rest
+  } = form.fields.value
 
   createRound(
     {
       tournamentPk: props.tournamentId,
       data: {
         ...rest,
+        description: description!,
+        tech_requirements: tech_requirements!,
+        must_have_requirements: must_have_requirements!,
         start_date: combineDateAndTime(form.fields.value.start_date, start_time).toISOString(),
         end_date: combineDateAndTime(form.fields.value.end_date, end_time).toISOString(),
       },

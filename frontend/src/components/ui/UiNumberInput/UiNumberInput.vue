@@ -72,7 +72,7 @@ const isAtMax = computed(
   () => props.disabled || (props.max !== undefined && numericValue.value >= Number(props.max)),
 )
 
-function clamp(value: number): number {
+function clampValue(value: number): number {
   let result = value
   if (props.min !== undefined) result = Math.max(Number(props.min), result)
   if (props.max !== undefined) result = Math.min(Number(props.max), result)
@@ -80,7 +80,7 @@ function clamp(value: number): number {
 }
 
 function updateValue(value: number) {
-  emit('update:modelValue', clamp(value))
+  emit('update:modelValue', clampValue(value))
 }
 
 function increment() {
@@ -108,7 +108,7 @@ function handleInput(event: Event) {
     return
   }
 
-  const nextValue = props.clamp ? clamp(parsed) : parsed
+  const nextValue = props.clamp ? clampValue(parsed) : parsed
   target.value = String(nextValue)
   emit('update:modelValue', nextValue)
 }

@@ -595,6 +595,7 @@ def delete_team_banner(request, pk: int):
         403: ErrorResponse,
         404: ErrorResponse,
     },
+    exclude_none=True,
 )
 def list_team_members(request, pk: int):
     team = get_accessible_team(request, pk)

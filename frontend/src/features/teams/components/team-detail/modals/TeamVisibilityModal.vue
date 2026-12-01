@@ -126,7 +126,7 @@ interface Props {
 }
 
 const emit = defineEmits<{
-  (e: 'changedTeamVisibility', newTeamValue: Team): void
+  (e: 'changedTeamVisibility', isPublic: boolean): void
 }>()
 
 const props = defineProps<Props>()
@@ -154,7 +154,7 @@ const confirmChangeVisibility = async () => {
           `Team visibility changed to ${props.team?.is_public ? 'Public' : 'Private'}.`,
           'success',
         )
-        emit('changedTeamVisibility', data)
+        emit('changedTeamVisibility', data.is_public)
 
         toggleVisibilityModal()
       },

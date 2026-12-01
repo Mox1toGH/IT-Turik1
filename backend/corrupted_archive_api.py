@@ -21,4 +21,7 @@ class CorruptedArchivePasswordResponse(Schema):
     operation_id='verifyCorruptedArchivePassword',
 )
 def verify_corrupted_archive_password(request, payload: CorruptedArchivePasswordRequest):
-    return {'valid': payload.password == CORRUPTED_ARCHIVE_PASSWORD}
+    return {
+        'valid': bool(CORRUPTED_ARCHIVE_PASSWORD)
+        and payload.password == CORRUPTED_ARCHIVE_PASSWORD
+    }
