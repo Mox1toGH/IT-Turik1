@@ -92,6 +92,29 @@ export function useJuryAssign(tournamentId: MaybeRefOrGetter<number>) {
   const hasUnsavedAssignments = computed(() =>
     submissionItems.value.some((submission) => isAssignmentPending(submission.id)),
   )
+  const hasUnassignedSubmissions = computed(() =>
+    submissionItems.value.some((submission) => !assignedJury[submission.id]?.length),
+  )
+  const hasUnequalJuryCounts = computed(() => {
+    const counts = new Set(
+      submissionItems.value.map((submission) => assignedJury[submission.id]?.length ?? 0),
+    )
+    return counts.size > 1
+  })
+  const assignmentIssueMessage = computed(() => {
+    if (hasUnassignedSubmissions.value) {
+      return 'Assign at least one jury member to every submission.'
+    }
+    if (hasUnequalJuryCounts.value) {
+      return 'Each submission must have the same number of jury members.'
+    }
+    return ''
+  })
+  const saveError = ref('')
+
+  watch(assignedJury, () => {
+    saveError.value = ''
+  })
 
   watch(
     submissionItems,
@@ -123,6 +146,11 @@ export function useJuryAssign(tournamentId: MaybeRefOrGetter<number>) {
 
   const handleAssignJury = (): void => {
     if (!closedRound.value || !hasUnsavedAssignments.value) return
+    if (assignmentIssueMessage.value) {
+      saveError.value = assignmentIssueMessage.value
+      return
+    }
+    saveError.value = ''
     const payload = submissionItems.value.map((submission) => {
       return {
         submission: submission.id,
@@ -137,7 +165,11 @@ export function useJuryAssign(tournamentId: MaybeRefOrGetter<number>) {
       },
       {
         onError: (error) => {
-          showNotification(error?.message, 'error')
+          const details = error?.details
+          const detailMessage =
+            details && typeof details === 'object' ? Object.values(details).join(' ') : ''
+          saveError.value = detailMessage || error?.message || 'Could not save jury assignments.'
+          showNotification(saveError.value, 'error')
         },
         onSuccess: () => {
           submissionItems.value.forEach((submission) => {
@@ -176,6 +208,10 @@ export function useJuryAssign(tournamentId: MaybeRefOrGetter<number>) {
     assignedJury,
     isAssignmentPending,
     hasUnsavedAssignments,
+    hasUnassignedSubmissions,
+    hasUnequalJuryCounts,
+    assignmentIssueMessage,
+    saveError,
     isPending,
     applyJuryToAllSubmissions,
     handleAssignJury,
