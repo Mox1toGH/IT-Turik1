@@ -37,6 +37,10 @@
                       :roundId="round.id"
                       :tournamentId="props.tournamentId"
                       :status="round.status"
+                      :is-first-round="round.id === firstRoundId"
+                      :registered-team-count="registeredTeamCount"
+                      :has-registration-count="registeredTeams !== undefined"
+                      :is-registration-count-loading="isLoadingRegisteredTeams"
                     />
                   </div>
                 </div>
@@ -130,7 +134,11 @@ import CreateRoundModal from './tournament-rounds/modals/CreateRoundModal.vue'
 import EditRoundModal from '../modals/EditRoundModal.vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useGetUserProfile } from '@/api/accounts/accounts'
-import { useListMyTeamSubmissions, useListRounds } from '@/api/tournaments/tournaments'
+import {
+  useListMyTeamSubmissions,
+  useListRounds,
+  useListTournamentTeams,
+} from '@/api/tournaments/tournaments'
 import type { RoundResponse, TournamentResponse } from '@/api/backendAPINinja.schemas.ts'
 
 interface Props {
@@ -149,9 +157,18 @@ const route = useRoute()
 
 const roundsQuery = useListRounds(props.tournamentId)
 const submissionsQuery = useListMyTeamSubmissions(props.tournamentId)
+const registeredTeamsQuery = useListTournamentTeams(props.tournamentId, { status: 'active' })
 const { data: submissions } = submissionsQuery
+const { data: registeredTeams, isLoading: isLoadingRegisteredTeams } = registeredTeamsQuery
 
 const rounds = computed(() => roundsQuery.data.value?.items ?? [])
+const firstRoundId = computed(
+  () =>
+    [...rounds.value].sort(
+      (a, b) => new Date(a.start_date).getTime() - new Date(b.start_date).getTime(),
+    )[0]?.id,
+)
+const registeredTeamCount = computed(() => registeredTeams.value?.count ?? 0)
 const submittedRoundIds = computed(
   () => new Set((submissions.value?.items ?? []).map((submission) => submission.round_details.id)),
 )

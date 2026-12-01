@@ -10,7 +10,12 @@
       <div class="actions-list">
         <ui-button
           variant="secondary"
-          :disabled="props.status !== 'draft'"
+          :disabled="
+            props.status !== 'draft' ||
+            (props.isFirstRound &&
+              (props.isRegistrationCountLoading ||
+                (props.hasRegistrationCount && props.registeredTeamCount === 0)))
+          "
           size="sm"
           class="action-btn"
           @click="
@@ -21,6 +26,18 @@
           "
           >Start round</ui-button
         >
+        <p
+          v-if="
+            props.status === 'draft' &&
+            props.isFirstRound &&
+            props.hasRegistrationCount &&
+            !props.isRegistrationCountLoading &&
+            props.registeredTeamCount === 0
+          "
+          class="registration-note"
+        >
+          0 teams are registered. Register at least one team before starting the first round.
+        </p>
         <template v-if="hasAnyRole(profile, ['admin', 'organizer'])">
           <ui-button
             size="sm"
@@ -99,6 +116,10 @@ interface Props {
   roundId: number
   tournamentId: number
   status: RoundStatus
+  isFirstRound: boolean
+  registeredTeamCount: number
+  hasRegistrationCount: boolean
+  isRegistrationCountLoading: boolean
 }
 
 const props = defineProps<Props>()
@@ -116,12 +137,25 @@ const isPending = ref(false)
 
 const confirmation = computed(() => {
   switch (pendingAction.value) {
-    case 'start':
+    case 'start': {
+      const teamSummary = props.hasRegistrationCount
+        ? props.registeredTeamCount === 1
+          ? '1 team is registered.'
+          : `${props.registeredTeamCount} teams are registered.`
+        : 'The registration count could not be loaded; the server will verify it.'
+      if (props.isFirstRound) {
+        return {
+          title: 'Start first round? Registration will close',
+          message: `Starting the first round will close team registration and open its submission period. ${teamSummary}`,
+          confirmText: 'Close registration and start round',
+        }
+      }
       return {
         title: 'Start round?',
-        message: 'Starting this round opens its submission period for participating teams.',
+        message: `Starting this round opens its submission period for participating teams. ${teamSummary}`,
         confirmText: 'Start round',
       }
+    }
     case 'close':
       return {
         title: 'Close submissions?',
@@ -192,6 +226,12 @@ function performConfirmedAction() {
   display: flex;
   flex-direction: column;
   gap: 0.3rem;
+}
+
+.registration-note {
+  margin: 0.25rem 0.4rem;
+  color: var(--muted-foreground);
+  font-size: var(--text-xs);
 }
 
 .action-btn {
