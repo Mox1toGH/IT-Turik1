@@ -123,23 +123,37 @@
                   <template #header>
                     <div class="code-head">
                       <strong class="mono">{{ code.code }}</strong>
-                      <ui-badge :variant="code.is_used ? 'gray' : 'green'">
-                        {{ code.is_used ? 'Used' : 'Active' }}
+                      <ui-badge :variant="code.is_used || code.is_revoked ? 'gray' : 'green'">
+                        {{ code.is_used ? 'Used' : code.is_revoked ? 'Revoked' : 'Active' }}
                       </ui-badge>
                     </div>
                   </template>
 
                   <div class="code-card-content">
-                    <p><strong>Role:</strong> {{ formatRole(code.role) }}</p>
-                    <p><strong>Created:</strong> {{ formatDateTime(code.created_at) }}</p>
-                    <p><strong>Created by:</strong> {{ code.created_by_username || '-' }}</p>
-                    <template v-if="code.is_used">
-                      <p><strong>Used by:</strong> {{ code.used_by_username }}</p>
-                      <p>
-                        <strong>Used at:</strong>
-                        {{ code.used_at ? formatDateTime(code.used_at) : '-' }}
-                      </p>
-                    </template>
+                    <div class="code-card-text">
+                      <p><strong>Role:</strong> {{ formatRole(code.role) }}</p>
+                      <p><strong>Created:</strong> {{ formatDateTime(code.created_at) }}</p>
+                      <p><strong>Created by:</strong> {{ code.created_by_username || '-' }}</p>
+                      <template v-if="code.is_used">
+                        <p><strong>Used by:</strong> {{ code.used_by_username }}</p>
+                        <p>
+                          <strong>Used at:</strong>
+                          {{ code.used_at ? formatDateTime(code.used_at) : '-' }}
+                        </p>
+                      </template>
+                    </div>
+                    <div class="code-card-actions">
+                      <ui-button
+                        v-if="!code.is_used && !code.is_revoked"
+                        variant="danger"
+                        class="revoke-btn"
+                        size="sm"
+                        :disabled="revokingCodeId === code.id"
+                        @click="handleRevoke(code.id, code.code)"
+                      >
+                        {{ revokingCodeId === code.id ? 'Revoking...' : 'Revoke' }}
+                      </ui-button>
+                    </div>
                   </div>
                 </ui-card>
               </div>
@@ -153,6 +167,7 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { useQueryClient } from '@tanstack/vue-query'
 import UiButton from '@/components/ui/UiButton'
 import PageBackLink from '@/components/shared/PageBackLink.vue'
 import UiNumberInput from '@/components/ui/UiNumberInput'
@@ -165,9 +180,11 @@ import { useNotification } from '@/composables/useNotification'
 import UiBadge from '@/components/ui/UiBadge'
 import {
   useGenerateRoleActivationCodes,
+  getListRoleActivationCodesQueryKey,
   useListRoleActivationCodes,
   type GenerateRoleActivationCodesMutationBody,
 } from '@/api/accounts/accounts'
+import { customInstance } from '@/lib/apiClient/helpers'
 import type { UserRole } from '@/shared/types/user'
 
 interface Errors {
@@ -192,6 +209,8 @@ const generateForm = ref({
 })
 
 const { showNotification } = useNotification()
+const queryClient = useQueryClient()
+const revokingCodeId = ref<number | null>(null)
 
 const roleCodesQuery = useListRoleActivationCodes(
   computed(() => (selectedRoleFilter.value !== 'all' ? { role: selectedRoleFilter.value } : {})),
@@ -213,6 +232,20 @@ watch(getRoleCodesError, (err) => {
 })
 
 const { mutate: generateCodes, isPending: submitting } = useGenerateRoleActivationCodes()
+
+const handleRevoke = (id: number, code: string) => {
+  if (!window.confirm(`Revoke activation code ${code}? It will no longer be usable.`)) return
+  revokingCodeId.value = id
+  customInstance({ url: `/api/accounts/role-codes/${id}/revoke`, method: 'POST' })
+    .then(() => {
+      showNotification('Activation code revoked.', 'success')
+      return queryClient.invalidateQueries({ queryKey: getListRoleActivationCodesQueryKey() })
+    })
+    .catch((error: Error) => showNotification(error.message, 'error'))
+    .finally(() => {
+      revokingCodeId.value = null
+    })
+}
 
 const handleGenerate = () => {
   generateCodes(
@@ -293,7 +326,23 @@ const formatDateTime = (value: string | number | Date) => {
 .code-card-content {
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
+  flex: 1;
   gap: 5px;
+}
+
+.code-card :deep(.card-body) {
+  flex: 1;
+}
+
+.code-card-text p {
+  margin: 0;
+}
+
+.code-card-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: auto;
 }
 
 .filters {

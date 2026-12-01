@@ -38,6 +38,7 @@ class RoleActivationCode(models.Model):
     code = models.CharField(max_length=24, unique=True, db_index=True)
     role = models.CharField(max_length=20, choices=User.ROLE_CHOICES)
     is_used = models.BooleanField(default=False)
+    is_revoked = models.BooleanField(default=False)
     created_by = models.ForeignKey(
         User,
         on_delete=models.SET_NULL,
