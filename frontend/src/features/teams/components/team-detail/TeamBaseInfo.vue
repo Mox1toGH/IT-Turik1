@@ -70,7 +70,8 @@
             </template>
 
             <ui-badge variant="primary" class="info-badge">
-              {{ props.team?.members.length }} members
+              {{ props.team?.members.length ?? 0 }}
+              {{ props.team?.members.length === 1 ? 'member' : 'members' }}
             </ui-badge>
           </ui-query-field>
         </div>
