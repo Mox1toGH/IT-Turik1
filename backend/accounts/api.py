@@ -70,6 +70,7 @@ from .schemas import (
     RoleActivationCodeGenerateResponse,
     RoleActivationCodeListFilters,
     RoleActivationCodeListResponse,
+    RoleActivationCodeResponse,
     TeamUserListResponse,
     TokenRefreshResponse,
     UserAvatarResponse,
@@ -197,14 +198,14 @@ def _send_link_email(
 
 
 def _active_counts() -> dict:
-    """Unused activation-code counts per role, in a single GROUP BY query.
+    """Available activation-code counts per role, in a single GROUP BY query.
 
     The previous comprehension issued one COUNT(*) per role; this computes all
     three at once and fills in zeroes for roles with no rows.
     """
     counts = {
         row['role']: row['total']
-        for row in RoleActivationCode.objects.filter(is_used=False)
+        for row in RoleActivationCode.objects.filter(is_used=False, is_revoked=False)
         .values('role')
         .annotate(total=Count('id'))
     }
@@ -257,7 +258,7 @@ def register_user(request, payload: RegisterRequest):
         if payload.role != 'team':
             code = (
                 RoleActivationCode.objects.select_for_update()
-                .filter(code=payload.activation_code, role=payload.role, is_used=False)
+                .filter(code=payload.activation_code, role=payload.role, is_used=False, is_revoked=False)
                 .first()
             )
             if code is None:
@@ -1016,6 +1017,7 @@ def list_role_activation_codes(request, filters: RoleActivationCodeListFilters =
                 'code': code.code,
                 'role': code.role,
                 'is_used': code.is_used,
+                'is_revoked': code.is_revoked,
                 'created_at': code.created_at,
                 'created_by': {'id': code.created_by_id, 'username': code.created_by.username} if code.created_by_id else None,
                 'used_by': {'id': code.used_by_id, 'username': code.used_by.username} if code.used_by_id else None,
@@ -1065,6 +1067,7 @@ def generate_role_activation_codes(request, payload: RoleActivationCodeGenerateR
                 'code': code.code,
                 'role': code.role,
                 'is_used': code.is_used,
+                'is_revoked': code.is_revoked,
                 'created_at': code.created_at,
                 'created_by': {'id': code.created_by_id, 'username': code.created_by.username} if code.created_by_id else None,
                 'used_by': None,
@@ -1075,4 +1078,36 @@ def generate_role_activation_codes(request, payload: RoleActivationCodeGenerateR
             for code in codes
         ],
         'active_counts': _active_counts(),
+    }
+
+
+@router.post(
+    '/role-codes/{code_id}/revoke',
+    auth=JWTAuth(),
+    operation_id='revokeRoleActivationCode',
+    response={200: RoleActivationCodeResponse, 400: ErrorResponse, 401: ErrorResponse, 403: ErrorResponse, 404: ErrorResponse},
+)
+def revoke_role_activation_code(request, code_id: int):
+    require_permission(request, Permission.MANAGE_ROLE_CODES)
+
+    with transaction.atomic():
+        code = get_object_or_404(RoleActivationCode.objects.select_for_update(), id=code_id)
+        if code.is_used:
+            raise_api_error(HTTPStatus.BAD_REQUEST, 'Used activation codes cannot be revoked.')
+        if not code.is_revoked:
+            code.is_revoked = True
+            code.save(update_fields=['is_revoked'])
+
+    return {
+        'id': code.id,
+        'code': code.code,
+        'role': code.role,
+        'is_used': code.is_used,
+        'is_revoked': code.is_revoked,
+        'created_at': code.created_at,
+        'created_by': {'id': code.created_by_id, 'username': code.created_by.username} if code.created_by_id else None,
+        'used_by': {'id': code.used_by_id, 'username': code.used_by.username} if code.used_by_id else None,
+        'created_by_username': code.created_by.username if code.created_by_id else None,
+        'used_by_username': code.used_by.username if code.used_by_id else None,
+        'used_at': code.used_at,
     }

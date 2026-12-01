@@ -702,6 +702,7 @@ export interface RoleActivationCodeResponse {
   code: string;
   role: string;
   is_used: boolean;
+  is_revoked: boolean;
   created_at: string;
   created_by?: RoleActivationCodeResponseCreatedBy;
   used_by?: RoleActivationCodeResponseUsedBy;

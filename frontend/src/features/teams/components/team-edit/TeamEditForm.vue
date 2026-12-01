@@ -9,7 +9,7 @@
       </div>
     </template>
 
-    <form class="edit-form" @submit.prevent="handleSubmit">
+    <form class="edit-form" novalidate @submit.prevent="handleSubmit">
       <section class="form-section-grid identity-section">
         <div class="section-heading">
           <h3 class="section-title">Identity</h3>

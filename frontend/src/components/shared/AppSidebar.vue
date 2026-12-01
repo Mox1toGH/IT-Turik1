@@ -223,7 +223,9 @@ const navItems = computed<NavItem[]>(() => {
     { section: 'tournaments', to: '/tournaments', label: 'Tournaments', icon: Trophy },
     { section: 'news', to: '/news', label: 'News', icon: Newspaper },
     { section: 'calendar', to: '/calendar', label: 'Calendar', icon: CalendarDays },
-    { section: 'statistics', to: '/profile/statistics', label: 'Statistics', icon: Activity },
+    ...(!isJury.value
+      ? [{ section: 'statistics', to: '/profile/statistics', label: 'Statistics', icon: Activity } as NavItem]
+      : []),
     ...(isJury.value
       ? [
           {

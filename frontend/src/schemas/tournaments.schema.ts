@@ -110,17 +110,30 @@ export const CreateRoundSchema = v.pipe(
 
 export const EditRoundSchema = CreateRoundSchema
 
-export const SubmitRoundSchema = v.object({
-  github_url: v.pipe(
-    v.string('GitHub URL is required'),
-    v.nonEmpty('GitHub URL cannot be empty'),
-    v.url('Invalid GitHub URL format'),
-  ),
+const webUrl = (requiredMessage: string, formatMessage: string, protocolMessage: string) =>
+  v.pipe(
+    v.string(),
+    v.nonEmpty(requiredMessage),
+    v.url(formatMessage),
+    v.check((value) => {
+      try {
+        return ['http:', 'https:'].includes(new URL(value).protocol)
+      } catch {
+        return false
+      }
+    }, protocolMessage),
+  )
 
-  demo_video_url: v.pipe(
-    v.string('Demo URL is required'),
-    v.nonEmpty('Demo URL cannot be empty'),
-    v.url('Invalid Demo URL format'),
+export const SubmitRoundSchema = v.object({
+  github_url: webUrl(
+    'GitHub URL is required',
+    'Invalid GitHub URL format',
+    'GitHub URL must use http:// or https://',
+  ),
+  demo_video_url: webUrl(
+    'Demo URL is required',
+    'Invalid Demo URL format',
+    'Demo URL must use http:// or https://',
   ),
 
   description: v.pipe(

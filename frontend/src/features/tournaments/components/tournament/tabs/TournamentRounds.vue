@@ -83,7 +83,7 @@
                       >
                         View submission
                       </ui-button>
-                      <ui-button v-else size="sm" @click="openSubmissionForm(round.id)">
+                      <ui-button v-else size="sm" @click="openSubmissionForm(round)">
                         Submit
                       </ui-button>
                     </ui-query-field>
@@ -99,6 +99,7 @@
     <submit-modal
       v-if="selectedSubmitRoundId !== null"
       :roundId="selectedSubmitRoundId"
+      :round-name="selectedSubmitRoundName"
       :tournamentId="props.tournamentId"
       v-model="isSubmitOpen"
     />
@@ -179,6 +180,9 @@ const isEditOpen = ref(false)
 const isSubmitOpen = ref(false)
 const selectedRound = ref<RoundResponse | null>(null)
 const selectedSubmitRoundId = ref<number | null>(null)
+const selectedSubmitRoundName = computed(
+  () => rounds.value.find((round) => round.id === selectedSubmitRoundId.value)?.name ?? 'round',
+)
 
 function getEffectiveRoundStatus(round: RoundResponse): RoundResponse['status'] {
   if (round.status !== 'active') return round.status
@@ -202,8 +206,8 @@ function openEdit(round: RoundResponse) {
   isEditOpen.value = true
 }
 
-function openSubmissionForm(roundId: number) {
-  selectedSubmitRoundId.value = roundId
+function openSubmissionForm(round: RoundResponse) {
+  selectedSubmitRoundId.value = round.id
   isSubmitOpen.value = true
 }
 

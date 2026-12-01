@@ -110,7 +110,7 @@
                 <span class="step-marker">02</span>
                 <div>
                   <p class="section-eyebrow">Profile</p>
-                  <h2>Optional info</h2>
+                  <h2>Additional info</h2>
                 </div>
               </div>
 
