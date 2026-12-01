@@ -2,6 +2,7 @@ import logging
 from datetime import timedelta
 
 from django.db.models import Avg, Count, Q
+from django.db.models.functions import TruncDate
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from ninja import Router
@@ -246,12 +247,30 @@ def get_admin_stats(request):
         'user_id': request.auth.id
     })
     now = timezone.now()
+    today = timezone.localdate(now)
+    first_day = today - timedelta(days=29)
 
     # Both registration windows in one query instead of two COUNT(*) round-trips.
     registration_counts = User.objects.aggregate(
         last_7_days=Count('id', filter=Q(date_joined__gte=now - timedelta(days=7))),
         last_30_days=Count('id', filter=Q(date_joined__gte=now - timedelta(days=30))),
     )
+    registration_counts_by_day = {
+        row['day']: row['count']
+        for row in User.objects.filter(
+            date_joined__date__range=(first_day, today),
+        )
+        .annotate(day=TruncDate('date_joined'))
+        .values('day')
+        .annotate(count=Count('id'))
+    }
+    registrations_by_day = [
+        {
+            'date': first_day + timedelta(days=offset),
+            'count': registration_counts_by_day.get(first_day + timedelta(days=offset), 0),
+        }
+        for offset in range(30)
+    ]
 
     return {
             'total_users': User.objects.count(),
@@ -271,4 +290,5 @@ def get_admin_stats(request):
                 .order_by('role')
             ),
             'total_evaluation_records': SubmissionEvaluation.objects.count(),
+            'registrations_by_day': registrations_by_day,
     }

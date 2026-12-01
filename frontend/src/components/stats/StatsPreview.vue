@@ -2,6 +2,7 @@
   <section class="preview-shell" aria-labelledby="stats-preview-title">
     <div class="preview-head">
       <h2 id="stats-preview-title">Statistics</h2>
+      <RouterLink class="view-all" to="/profile/statistics">View full stats</RouterLink>
     </div>
 
     <ui-query-block v-if="props.user" :query="activeQuery">
@@ -146,6 +147,24 @@ const cards = computed(() => {
 .preview-head h2 {
   margin: 0;
   font-family: var(--font-display);
+}
+
+.preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.view-all {
+  color: var(--primary);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.view-all:hover {
+  text-decoration: underline;
 }
 
 .preview-grid {

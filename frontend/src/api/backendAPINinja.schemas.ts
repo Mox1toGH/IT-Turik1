@@ -1278,6 +1278,12 @@ export interface AdminStatsResponse {
   active_tournaments: number;
   users_by_role: RoleBreakdownResponse[];
   total_evaluation_records: number;
+  registrations_by_day: RegistrationDayResponse[];
+}
+
+export interface RegistrationDayResponse {
+  date: string;
+  count: number;
 }
 
 export interface RoleBreakdownResponse {

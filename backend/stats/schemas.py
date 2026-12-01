@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 
 from ninja import Schema
 
@@ -69,6 +69,11 @@ class RoleBreakdownResponse(Schema):
     count: int
 
 
+class RegistrationDayResponse(Schema):
+    date: date
+    count: int
+
+
 class AdminStatsResponse(Schema):
     total_users: int
     total_teams: int
@@ -78,3 +83,4 @@ class AdminStatsResponse(Schema):
     active_tournaments: int
     users_by_role: list[RoleBreakdownResponse]
     total_evaluation_records: int
+    registrations_by_day: list[RegistrationDayResponse]

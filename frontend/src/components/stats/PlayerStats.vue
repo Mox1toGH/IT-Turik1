@@ -23,7 +23,13 @@
         :points="trendPoints"
         @select="goTournaments"
       />
-      <HeatmapGridChart v-else :cells="heatCells" @select="goTournaments" />
+      <HeatmapGridChart
+        v-else
+        :cells="heatCells"
+        caption="Evaluation scores by date"
+        unit="score points"
+        @select="goTournaments"
+      />
     </div>
 
     <div class="stats-card">

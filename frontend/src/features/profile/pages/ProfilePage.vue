@@ -74,7 +74,7 @@
         </div>
 
         <div id="statistics" class="profile-group">
-          <UserStats />
+          <StatsPreview :user="user" />
         </div>
 
         <div id="account" class="profile-group">
@@ -110,7 +110,7 @@ import ManagementActionCard from '@/components/shared/ManagementActionCard.vue'
 import { UiQueryBlock } from '@/components/query'
 import DeleteProfileModal from '../components/profile/modals/DeleteProfileModal.vue'
 import ProfileOverviewSection from '../components/profile/sections/ProfileOverviewSection.vue'
-import UserStats from '../components/profile/sections/UserStats.vue'
+import StatsPreview from '@/components/stats/StatsPreview.vue'
 import { useUserStore } from '@/stores/user'
 import { useGetUserProfile } from '@/api/accounts/accounts'
 
