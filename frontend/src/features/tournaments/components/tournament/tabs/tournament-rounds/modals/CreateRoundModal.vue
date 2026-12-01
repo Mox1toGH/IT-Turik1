@@ -213,7 +213,14 @@ import { CreateRoundSchema } from '@/schemas/tournaments.schema'
 import type { JSONContent } from '@tiptap/core'
 import { useNotification } from '@/composables/useNotification'
 import { combineDateAndTime } from '@/lib/date'
-import { useCreateRound } from '@/api/tournaments/tournaments'
+import {
+  getGetTournamentQueryKey,
+  getListRoundsQueryKey,
+  useCreateRound,
+} from '@/api/tournaments/tournaments'
+import type { TournamentResponse } from '@/api/backendAPINinja.schemas'
+import { watch } from 'vue'
+import { useQueryClient } from '@tanstack/vue-query'
 
 interface RoundCriteriaItem {
   id: string
@@ -237,11 +244,35 @@ interface Form {
 
 const props = defineProps<{
   tournamentId: number
+  tournament: TournamentResponse
 }>()
 
 const isOpen = defineModel<boolean>({ required: true })
 
+function getInitialSchedule(tournament: TournamentResponse) {
+  const previousRound = [...tournament.rounds].sort(
+    (a, b) => new Date(b.end_date).getTime() - new Date(a.end_date).getTime(),
+  )[0]
+  const start = previousRound
+    ? new Date(new Date(previousRound.end_date).getTime() + 60_000)
+    : new Date(tournament.start_date)
+  const tournamentEnd = new Date(tournament.end_date)
+  const endOfStartDay = new Date(start)
+  endOfStartDay.setHours(23, 59, 0, 0)
+  const end = endOfStartDay > tournamentEnd ? tournamentEnd : endOfStartDay
+  const formatTime = (date: Date) =>
+    `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
+
+  return {
+    start_date: start,
+    start_time: formatTime(start),
+    end_date: end,
+    end_time: formatTime(end),
+  }
+}
+
 const { showNotification } = useNotification()
+const queryClient = useQueryClient()
 
 const form = useForm<Form>(CreateRoundSchema, {
   name: '',
@@ -250,10 +281,19 @@ const form = useForm<Form>(CreateRoundSchema, {
   tech_requirements: undefined,
   must_have_requirements: undefined,
   criteria: [],
-  start_date: new Date(),
-  start_time: '00:00',
-  end_date: new Date(),
-  end_time: '23:59',
+  ...getInitialSchedule(props.tournament),
+})
+
+let scheduleInitialized = false
+watch([isOpen, () => props.tournament], ([open, tournament]) => {
+  if (!open) {
+    scheduleInitialized = false
+    return
+  }
+  if (!tournament || scheduleInitialized) return
+
+  Object.assign(form.fields.value, getInitialSchedule(tournament))
+  scheduleInitialized = true
 })
 
 const { mutate: createRound, isPending } = useCreateRound()
@@ -278,6 +318,12 @@ function handleSubmit() {
     },
     {
       onSuccess: () => {
+        void queryClient.invalidateQueries({
+          queryKey: getGetTournamentQueryKey(props.tournamentId),
+        })
+        void queryClient.invalidateQueries({
+          queryKey: getListRoundsQueryKey(props.tournamentId),
+        })
         isOpen.value = false
       },
       onError(error) {

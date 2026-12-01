@@ -17,7 +17,7 @@
       </template>
 
       <template #rounds>
-        <TournamentRounds :tournament-id="id" />
+        <TournamentRounds :tournament-id="id" :tournament="tournament" />
       </template>
 
       <template #submissions>

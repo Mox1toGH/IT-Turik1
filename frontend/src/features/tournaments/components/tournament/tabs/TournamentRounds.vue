@@ -1,7 +1,12 @@
 <template>
   <div class="actions" v-if="canManageTournament">
-    <ui-button @click="openCreate">Create round</ui-button>
-    <CreateRoundModal v-model="isCreateOpen" :tournament-id="props.tournamentId" />
+    <ui-button :disabled="!props.tournament" @click="openCreate">Create round</ui-button>
+    <CreateRoundModal
+      v-if="props.tournament"
+      v-model="isCreateOpen"
+      :tournament-id="props.tournamentId"
+      :tournament="props.tournament"
+    />
   </div>
 
   <section>
@@ -126,10 +131,11 @@ import EditRoundModal from '../modals/EditRoundModal.vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useGetUserProfile } from '@/api/accounts/accounts'
 import { useListMyTeamSubmissions, useListRounds } from '@/api/tournaments/tournaments'
-import type { RoundResponse } from '@/api/backendAPINinja.schemas.ts'
+import type { RoundResponse, TournamentResponse } from '@/api/backendAPINinja.schemas.ts'
 
 interface Props {
   tournamentId: number
+  tournament?: TournamentResponse
 }
 
 const props = defineProps<Props>()
@@ -170,6 +176,7 @@ function openDetails(round: RoundResponse) {
 }
 
 function openCreate() {
+  if (!props.tournament) return
   isCreateOpen.value = true
 }
 
