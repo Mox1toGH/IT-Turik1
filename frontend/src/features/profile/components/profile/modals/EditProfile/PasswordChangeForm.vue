@@ -1,5 +1,5 @@
 <template>
-  <form class="password-form" @submit.prevent="handleSubmit">
+  <form class="password-form" novalidate @submit.prevent="handleSubmit">
     <div class="form-panel">
       <div class="panel-header">
         <span class="step-marker">01</span>
