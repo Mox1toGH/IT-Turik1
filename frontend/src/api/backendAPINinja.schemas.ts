@@ -440,10 +440,6 @@ export interface TokenRefreshResponse {
   authenticated: boolean;
 }
 
-export interface TokenRefreshRequest {
-  // Refresh token is sent in an HttpOnly cookie.
-}
-
 export interface GoogleAuthResponse {
   user: UserResponse;
   onboarding_required: boolean;
@@ -773,8 +769,8 @@ export type TeamMemberResponseAvatar = string | null;
 export interface TeamMemberResponse {
   id: number;
   username: string;
-  email?: string;
-  full_name?: string | null;
+  email: string;
+  full_name: string;
   role: UserRole;
   avatar?: TeamMemberResponseAvatar;
 }
@@ -1122,7 +1118,9 @@ export interface UpdateNewsResponse {
 
 export type NewsArticlePatchRequestTitle = string | null;
 
-export type NewsArticlePatchRequestContent = Record<string, unknown> | null;
+export type NewsArticlePatchRequestContentAnyOf = {[key: string]: JsonValue};
+
+export type NewsArticlePatchRequestContent = NewsArticlePatchRequestContentAnyOf | null;
 
 export interface NewsArticlePatchRequest {
   title?: NewsArticlePatchRequestTitle;
@@ -1203,6 +1201,12 @@ export interface GlobalConfigUpdateRequest {
   emails_disabled_globally: boolean;
 }
 
+export interface PlayerEvaluationPointResponse {
+  id: number;
+  evaluated_at: string;
+  score: number;
+}
+
 export type PlayerStatsResponseCurrentTeamName = string | null;
 
 export interface PlayerStatsResponse {
@@ -1211,7 +1215,16 @@ export interface PlayerStatsResponse {
   losses: number;
   win_rate: number;
   average_evaluation_score: number;
+  evaluation_count: number;
+  evaluation_history: PlayerEvaluationPointResponse[];
   current_team_name: PlayerStatsResponseCurrentTeamName;
+}
+
+export interface TeamMemberEvaluationResponse {
+  id: number;
+  username: string;
+  average_evaluation_score: number;
+  evaluation_count: number;
 }
 
 export type TeamStatsResponseTopPlayer = TopPlayerResponse | null;
@@ -1225,6 +1238,7 @@ export interface TeamStatsResponse {
   win_rate: number;
   average_member_evaluation_score: number;
   active_members_count: number;
+  evaluated_members: TeamMemberEvaluationResponse[];
   top_player: TeamStatsResponseTopPlayer;
 }
 
@@ -1623,17 +1637,16 @@ export type RoundCreateRequestTechRequirements = {[key: string]: JsonValue};
 
 export type RoundCreateRequestMustHaveRequirements = {[key: string]: JsonValue};
 
-export type RoundCreateRequestPassingCount = number | null;
-
 export interface RoundCreateRequest {
-  name?: string;
-  description?: RoundCreateRequestDescription;
-  tech_requirements?: RoundCreateRequestTechRequirements;
-  must_have_requirements?: RoundCreateRequestMustHaveRequirements;
-  criteria?: CriterionResponse[];
+  name: string;
+  description: RoundCreateRequestDescription;
+  tech_requirements: RoundCreateRequestTechRequirements;
+  must_have_requirements: RoundCreateRequestMustHaveRequirements;
+  criteria: CriterionResponse[];
   start_date: string;
   end_date: string;
-  passing_count?: RoundCreateRequestPassingCount;
+  /** @minimum 1 */
+  passing_count: number;
   evaluation_criteria?: string;
   materials?: JsonValue[];
 }
@@ -1791,6 +1804,14 @@ export interface EventUpdateRequest {
   link?: EventUpdateRequestLink;
   start_datetime?: EventUpdateRequestStartDatetime;
   icon?: EventUpdateRequestIcon;
+}
+
+export interface CorruptedArchivePasswordResponse {
+  valid: boolean;
+}
+
+export interface CorruptedArchivePasswordRequest {
+  password: string;
 }
 
 export type ListJuryAssignmentsParams = {
@@ -2005,6 +2026,8 @@ page_size?: number | null;
 export type GetCurrentTaskParams = {
 tournament_id?: number | null;
 };
+
+export type GetCurrentTask200 = CurrentTaskResponse | null;
 
 export type ListEventsParams = {
 tournament?: number | null;

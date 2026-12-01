@@ -109,7 +109,10 @@ const cards = computed(() => {
     },
     {
       label: 'Average score',
-      value: (playerStats.value?.average_evaluation_score ?? 0).toFixed(2),
+      value:
+        playerStats.value?.evaluation_count
+          ? playerStats.value.average_evaluation_score.toFixed(2)
+          : 'No evaluations',
       to: undefined,
     },
     {

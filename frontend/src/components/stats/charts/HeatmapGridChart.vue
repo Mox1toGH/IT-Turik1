@@ -2,8 +2,8 @@
   <div class="chart-wrap">
     <div class="heatmap-grid">
       <button
-        v-for="cell in cells"
-        :key="cell.label"
+        v-for="(cell, idx) in cells"
+        :key="idx"
         class="heat-cell"
         :title="`${cell.label}: ${cell.value}`"
         :style="{ opacity: 0.25 + Math.min(cell.value / maxValue, 1) * 0.75 }"

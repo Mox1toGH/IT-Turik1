@@ -1,6 +1,6 @@
 <template>
   <section class="stats-shell">
-    <h2 class="stats-title">System Stats</h2>
+    <h2 class="stats-title">{{ isAdmin ? 'System Stats' : 'My stats' }}</h2>
 
     <ui-query-block v-if="props.user" :query="activeQuery">
       <template #error>

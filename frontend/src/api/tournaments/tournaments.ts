@@ -30,7 +30,6 @@ import type {
 
 import type {
   ActiveTournamentResponse,
-  CurrentTaskResponse,
   DisqualificationRequest,
   DisqualificationResponse,
   ErrorResponse,
@@ -39,6 +38,7 @@ import type {
   EventUpdateRequest,
   ExportToGoogleCalendarRequest,
   ExportToGoogleCalendarResponse,
+  GetCurrentTask200,
   GetCurrentTaskParams,
   GetTeamActiveTournamentParams,
   ListEligibleTeamsForTournamentParams,
@@ -76,8 +76,8 @@ import type {
   UpdateTournamentBannerBody
 } from '../backendAPINinja.schemas';
 
-import { customInstance } from '../../lib/apiClient';
-import type { ErrorType , BodyType } from '../../lib/apiClient';
+import { customInstance } from '../../lib/apiClient/helpers';
+import type { ErrorType , BodyType } from '../../lib/apiClient/helpers';
 
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
@@ -2518,7 +2518,7 @@ export const getCurrentTask = (
 ) => {
       params = unref(params);
       
-      return customInstance<CurrentTaskResponse | null>(
+      return customInstance<GetCurrentTask200>(
       {url: `http://localhost:8000/api/tournaments/current-task`, method: 'GET',
         params: unref(params), signal
     },
@@ -2905,3 +2905,4 @@ export const useDeleteEvent = <TError = ErrorType<ErrorResponse>,
 
       return useMutation(mutationOptions, queryClient);
     }
+    

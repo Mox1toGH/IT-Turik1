@@ -3,9 +3,9 @@
     <div
       v-for="member in sorted"
       :key="member.label"
-      style="display: grid; grid-template-columns: 70px 1fr 38px; gap: 8px; align-items: center; margin-bottom: 8px"
+      style="display: grid; grid-template-columns: minmax(0, 70px) 1fr 38px; gap: 8px; align-items: center; margin-bottom: 8px"
     >
-      <span class="axis-text">{{ member.label }}</span>
+      <span class="axis-text member-name" :title="member.label">{{ member.label }}</span>
       <div
         style="height: 10px; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; cursor: pointer"
         @mouseenter="hover = member.label"
@@ -44,3 +44,11 @@ const hover = ref<string | null>(null)
 const sorted = computed(() => [...props.items].sort((a, b) => b.value - a.value))
 const max = computed(() => Math.max(...sorted.value.map((item) => item.value), 1))
 </script>
+
+<style scoped>
+.member-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+</style>

@@ -1,30 +1,55 @@
 <template>
   <div class="stats-grid">
     <div class="stats-card anim-stagger-1">
-      <h3>Win / Loss Donut</h3>
+      <h3>Completed Tournament Results</h3>
+      <p class="chart-note">Only finished tournaments count toward wins and losses.</p>
       <WinLossDonut :wins="stats.wins" :losses="stats.losses" @select="goTournaments" />
     </div>
 
     <div class="stats-card anim-stagger-2">
       <div class="card-head">
         <h3>Evaluation Dynamics</h3>
-        <button class="chip" @click="mode = mode === 'area' ? 'heat' : 'area'">
+        <button
+          v-if="stats.evaluation_count > 0"
+          class="chip"
+          @click="mode = mode === 'area' ? 'heat' : 'area'"
+        >
           {{ mode === 'area' ? 'Heatmap' : 'Area' }}
         </button>
       </div>
-      <ScoreAreaChart v-if="mode === 'area'" :points="trendPoints" @select="goTournaments" />
+      <p v-if="stats.evaluation_count === 0" class="stats-empty">No evaluations yet.</p>
+      <ScoreAreaChart
+        v-else-if="mode === 'area'"
+        :points="trendPoints"
+        @select="goTournaments"
+      />
       <HeatmapGridChart v-else :cells="heatCells" @select="goTournaments" />
     </div>
 
     <div class="stats-card">
       <h3>Performance Segments</h3>
-      <SegmentedProgressChart :items="progressItems" @select="goTournaments" />
+      <p v-if="stats.total_tournaments === 0" class="stats-empty">
+        No completed tournaments yet.
+      </p>
+      <template v-else>
+        <p class="chart-note">Win rate is wins divided by completed tournaments.</p>
+        <SegmentedProgressChart :items="progressItems" @select="goTournaments" />
+      </template>
     </div>
 
     <StatCard class="anim-stagger-3" label="Tournaments" :value="stats.total_tournaments" />
     <StatCard class="anim-stagger-4" label="Win Rate" :value="`${stats.win_rate.toFixed(2)}%`" />
-    <StatCard label="Average Score" :value="stats.average_evaluation_score.toFixed(2)" />
-    <StatCard label="Current Team" :value="stats.current_team_name || 'No team'" :to="currentTeamTo" />
+    <StatCard
+      label="Average Score"
+      :value="
+        stats.evaluation_count > 0 ? stats.average_evaluation_score.toFixed(2) : 'No evaluations'
+      "
+    />
+    <StatCard
+      label="Current Team"
+      :value="stats.current_team_name || 'No team'"
+      :to="currentTeamTo"
+    />
   </div>
 </template>
 
@@ -43,6 +68,8 @@ interface PlayerStats {
   losses: number
   win_rate: number
   average_evaluation_score: number
+  evaluation_count: number
+  evaluation_history: { id: number; evaluated_at: string; score: number }[]
   current_team_name: string | null
 }
 
@@ -58,29 +85,20 @@ const goTournaments = () => {
 }
 
 const trendPoints = computed(() => {
-  const base = props.stats.average_evaluation_score || 0
-  return [5, 4, 3, 2, 1].map((offset, index) => ({
-    label: `T-${offset}`,
-    value: Math.max(base + (index - 2) * 0.45, 0),
+  return props.stats.evaluation_history.map((evaluation) => ({
+    label: new Date(evaluation.evaluated_at).toLocaleDateString(),
+    value: evaluation.score,
   }))
 })
 
 const progressItems = computed(() => [
   { label: 'Win rate', percent: Math.min(Math.max(props.stats.win_rate, 0), 100) },
-  {
-    label: 'Avg score',
-    percent: Math.min(Math.max((props.stats.average_evaluation_score / 10) * 100, 0), 100),
-  },
-  {
-    label: 'Activity',
-    percent: Math.min(Math.max((props.stats.total_tournaments / 12) * 100, 0), 100),
-  },
 ])
 
 const heatCells = computed(() =>
-  trendPoints.value.map((point, idx) => ({
+  trendPoints.value.map((point) => ({
     label: point.label,
-    value: Math.round(point.value * 10 + idx),
+    value: point.value,
   })),
 )
 </script>
@@ -101,5 +119,13 @@ const heatCells = computed(() =>
   font-size: 0.72rem;
   padding: 0.2rem 0.5rem;
   cursor: pointer;
+}
+
+.stats-empty,
+.chart-note {
+  margin: 0.5rem 0 0;
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
 }
 </style>
