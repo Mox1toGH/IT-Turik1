@@ -32,6 +32,7 @@ services:
     env_file:
       - ./backend/.env
     environment:
+      DJANGO_ENV: ${DJANGO_ENV:-development}
       DB_ENGINE: django.db.backends.postgresql
       DB_NAME: itturik
       DB_USER: itturik
@@ -65,6 +66,7 @@ services:
     env_file:
       - ./backend/.env
     environment:
+      DJANGO_ENV: ${DJANGO_ENV:-development}
       DB_ENGINE: django.db.backends.postgresql
       DB_NAME: itturik
       DB_USER: itturik
