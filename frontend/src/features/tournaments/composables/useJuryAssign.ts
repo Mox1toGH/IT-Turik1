@@ -83,16 +83,29 @@ export function useJuryAssign(tournamentId: MaybeRefOrGetter<number>) {
 
   const assignJuryForAll = ref<number[]>([])
   const assignedJury = reactive<Record<number, number[]>>({})
+  const savedAssignments = reactive<Record<number, number[]>>({})
+  const normalizedAssignments = (values: number[] | undefined) =>
+    [...(values ?? [])].sort((a, b) => a - b)
+  const isAssignmentPending = (submissionId: number) =>
+    JSON.stringify(normalizedAssignments(assignedJury[submissionId])) !==
+    JSON.stringify(normalizedAssignments(savedAssignments[submissionId]))
+  const hasUnsavedAssignments = computed(() =>
+    submissionItems.value.some((submission) => isAssignmentPending(submission.id)),
+  )
+
   watch(
     submissionItems,
     (value) => {
       if (!value.length) return
       value.forEach((submission) => {
+        if (isAssignmentPending(submission.id)) return
         const nextAssigned = (submission.assignments ?? [])
           .map((assignment) => assignment.jury?.id)
           .filter((id): id is number => typeof id === 'number')
 
-        assignedJury[submission.id] = Array.from(new Set(nextAssigned))
+        const normalized = Array.from(new Set(nextAssigned)).sort((a, b) => a - b)
+        assignedJury[submission.id] = normalized
+        savedAssignments[submission.id] = [...normalized]
       })
     },
     { immediate: true },
@@ -109,7 +122,7 @@ export function useJuryAssign(tournamentId: MaybeRefOrGetter<number>) {
   }
 
   const handleAssignJury = (): void => {
-    if (!closedRound.value) return
+    if (!closedRound.value || !hasUnsavedAssignments.value) return
     const payload = submissionItems.value.map((submission) => {
       return {
         submission: submission.id,
@@ -127,7 +140,10 @@ export function useJuryAssign(tournamentId: MaybeRefOrGetter<number>) {
           showNotification(error?.message, 'error')
         },
         onSuccess: () => {
-          showNotification('Assigment was sucessfully replaced', 'success')
+          submissionItems.value.forEach((submission) => {
+            savedAssignments[submission.id] = normalizedAssignments(assignedJury[submission.id])
+          })
+          showNotification('Jury assignments saved.', 'success')
         },
       },
     )
@@ -158,6 +174,8 @@ export function useJuryAssign(tournamentId: MaybeRefOrGetter<number>) {
     isFailedToFetchJury,
     assignJuryForAll,
     assignedJury,
+    isAssignmentPending,
+    hasUnsavedAssignments,
     isPending,
     applyJuryToAllSubmissions,
     handleAssignJury,

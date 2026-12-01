@@ -10,6 +10,9 @@
           <h2 v-if="closedRound">Round: "{{ closedRound.name }}"</h2>
           <h2 v-else class="text-muted no-closed-round">No round with closed submissions</h2>
         </ui-query-field>
+        <span v-if="hasUnsavedAssignments" class="unsaved-status" role="status">
+          Unsaved assignment changes
+        </span>
         <div class="header-actions">
           <ui-select
             multiple
@@ -20,21 +23,31 @@
             :is-error="isFailedToFetchJury"
             :error="juryFetchError?.message"
             :is-loading="isFetchingJury"
-            :disabled="isLoading || noClosedRound || props.tournamentStatus === 'finished'"
+            :disabled="
+              isLoading || isPending || noClosedRound || props.tournamentStatus === 'finished'
+            "
           />
           <ui-button
             variant="secondary"
             @click="applyJuryToAllSubmissions"
-            :disabled="isLoading || noClosedRound || props.tournamentStatus === 'finished'"
+            :disabled="
+              isLoading || isPending || noClosedRound || props.tournamentStatus === 'finished'
+            "
           >
             Apply to all
           </ui-button>
           <ui-button
             @click="handleAssignJury"
             class="assign-btn"
-            :disabled="isLoading || noClosedRound || props.tournamentStatus === 'finished'"
+            :disabled="
+              isLoading ||
+              isPending ||
+              !hasUnsavedAssignments ||
+              noClosedRound ||
+              props.tournamentStatus === 'finished'
+            "
           >
-            <LoaderCircle class="animate-spin" v-if="isPending" />Assign
+            <LoaderCircle class="animate-spin" v-if="isPending" />Save assignments
           </ui-button>
         </div>
       </div>
@@ -63,6 +76,8 @@
             :is-failed-to-fetch-jury="isFailedToFetchJury"
             :jury-fetch-error-message="juryFetchError?.message"
             :is-fetching-jury="isFetchingJury"
+            :is-saving="isPending"
+            :has-unsaved-assignment="isAssignmentPending(submission.id)"
             :team-abbr="teamAbbr"
             :jury-label="juryLabel"
           />
@@ -82,6 +97,8 @@ import UiButton from '@/components/ui/UiButton'
 import UiCard from '@/components/ui/UiCard'
 import UiEmptyCard from '@/components/ui/UiEmptyCard'
 import { UiQueryBlock, UiQueryField } from '@/components/query'
+import { onBeforeUnmount, onMounted } from 'vue'
+import { onBeforeRouteLeave, onBeforeRouteUpdate } from 'vue-router'
 import UiSelect from '@/components/ui/UiSelect'
 import JuryAssignSkeleton from './JuryAssignSkeleton.vue'
 import { LoaderCircle } from 'lucide-vue-next'
@@ -108,12 +125,33 @@ const {
   isFailedToFetchJury,
   assignJuryForAll,
   assignedJury,
+  isAssignmentPending,
+  hasUnsavedAssignments,
   isPending,
   applyJuryToAllSubmissions,
   handleAssignJury,
   juryLabel,
   teamAbbr,
 } = useJuryAssign(() => props.tournamentId)
+
+const confirmDiscard = () =>
+  window.confirm('You have unsaved jury assignments. Leave without saving?')
+
+onBeforeRouteLeave(() => !hasUnsavedAssignments.value || confirmDiscard())
+onBeforeRouteUpdate((to, from) => {
+  if (!hasUnsavedAssignments.value) return true
+  const leavingSubmissionsTab = to.path !== from.path || to.query.section !== 'submissions'
+  return !leavingSubmissionsTab || confirmDiscard()
+})
+
+function warnBeforeUnload(event: BeforeUnloadEvent) {
+  if (!hasUnsavedAssignments.value) return
+  event.preventDefault()
+  event.returnValue = ''
+}
+
+onMounted(() => window.addEventListener('beforeunload', warnBeforeUnload))
+onBeforeUnmount(() => window.removeEventListener('beforeunload', warnBeforeUnload))
 </script>
 
 <style scoped>
@@ -133,6 +171,13 @@ const {
   align-items: center;
   gap: 0.5rem;
   flex-wrap: wrap;
+}
+
+.unsaved-status {
+  align-self: center;
+  color: var(--warning);
+  font-size: var(--text-sm);
+  font-weight: 600;
 }
 
 .jury-assign-shell {
