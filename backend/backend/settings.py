@@ -2,6 +2,7 @@ import os
 from datetime import timedelta
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -38,9 +39,14 @@ GOOGLE_CALENDAR_REDIRECT_URI = os.getenv(
     "http://localhost:5173/calendar/google-callback",
 )
 
-SECRET_KEY = os.getenv(
-    "DJANGO_SECRET_KEY", "django-insecure-change-me-please-override-this-in-env"
-)
+DJANGO_ENV = os.getenv("DJANGO_ENV", "production").strip().lower()
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
+if not SECRET_KEY:
+    if DJANGO_ENV != "development":
+        raise ImproperlyConfigured(
+            "DJANGO_SECRET_KEY must be set unless DJANGO_ENV is explicitly set to 'development'."
+        )
+    SECRET_KEY = "django-insecure-change-me-please-override-this-in-env"
 ALLOWED_HOSTS = [
     host for host in os.getenv("DJANGO_ALLOWED_HOSTS", "").split(",") if host
 ]
