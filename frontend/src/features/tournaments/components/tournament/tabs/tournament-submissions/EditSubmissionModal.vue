@@ -6,38 +6,44 @@
 
     <form class="submit-form">
       <label class="form-item">
-        <p class="form-label">Github url</p>
+        <p class="form-label">GitHub repository URL (required)</p>
         <ui-input
-          v-model="form.fields.value.github_url"
-          :is-invalid="!!form.errors.value.github_url"
+          v-model="fields.github_url"
+          placeholder="https://github.com/owner/repository"
+          :is-invalid="!!errors.github_url"
           @blur="form.validateField('github_url')"
         />
-        <small v-if="form.errors.value.github_url" class="text-error">{{
-          form.errors.value.github_url
+        <small class="form-hint">Link to a public GitHub repository.</small>
+        <small v-if="errors.github_url" class="text-error">{{
+          errors.github_url
         }}</small>
       </label>
 
       <label class="form-item">
-        <p class="form-label">Demo url</p>
+        <p class="form-label">Demo URL (required)</p>
         <ui-input
-          v-model="form.fields.value.demo_video_url"
-          :is-invalid="!!form.errors.value.demo_video_url"
+          v-model="fields.demo_video_url"
+          placeholder="https://your-demo.example"
+          :is-invalid="!!errors.demo_video_url"
           @blur="form.validateField('demo_video_url')"
         />
-        <small v-if="form.errors.value.demo_video_url" class="text-error">{{
-          form.errors.value.demo_video_url
+        <small class="form-hint">Link to a running demo. Use http:// or https://.</small>
+        <small v-if="errors.demo_video_url" class="text-error">{{
+          errors.demo_video_url
         }}</small>
       </label>
 
       <label class="form-item">
-        <p class="form-label">Description</p>
+        <p class="form-label">Description (required)</p>
         <ui-text-area
-          v-model="form.fields.value.description"
-          :is-invalid="!!form.errors.value.description"
+          v-model="fields.description"
+          placeholder="Describe what you built and how to try it."
+          :is-invalid="!!errors.description"
           @blur="form.validateField('description')"
         />
-        <small v-if="form.errors.value.description" class="text-error">{{
-          form.errors.value.description
+        <small class="form-hint">Enter 10 to 500 characters.</small>
+        <small v-if="errors.description" class="text-error">{{
+          errors.description
         }}</small>
       </label>
     </form>
@@ -85,6 +91,8 @@ const form = useForm(EditSubmissionSchema, {
   demo_video_url: props.defaultValues?.demo_video_url ?? '',
   description: props.defaultValues?.description ?? '',
 })
+const fields = form.fields
+const errors = form.errors
 
 const { mutate: edit, isPending } = useUpdateSubmission()
 const editRound = () => {
@@ -99,11 +107,23 @@ const editRound = () => {
     },
     {
       onError: (error) => {
-        for (const [field, message] of Object.entries(error?.details || {})) {
+        const fieldErrors = Object.entries(error?.details || {})
+        for (const [field, message] of fieldErrors) {
           form.setError(field, message)
         }
 
-        showNotification(error?.message, 'error')
+        const firstError = fieldErrors[0]
+        const fieldLabels: Record<string, string> = {
+          github_url: 'GitHub repository URL',
+          demo_video_url: 'Demo URL',
+          description: 'Description',
+        }
+        showNotification(
+          firstError
+            ? `${fieldLabels[firstError[0]] ?? firstError[0]}: ${firstError[1]}`
+            : error?.message,
+          'error',
+        )
       },
 
       onSuccess() {
@@ -129,5 +149,10 @@ const toggleClose = () => {
   display: flex;
   flex-direction: column;
   gap: 1rem;
+}
+
+.form-hint {
+  color: var(--muted-foreground);
+  font-size: var(--text-xs);
 }
 </style>
