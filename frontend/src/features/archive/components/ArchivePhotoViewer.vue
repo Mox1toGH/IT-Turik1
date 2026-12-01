@@ -43,10 +43,6 @@
         <div>
           <span>TITLE</span><b>{{ currentPhoto.title }}</b>
         </div>
-        <div>
-          <span>DESCRIPTION</span>
-          <p>{{ currentPhoto.description }}</p>
-        </div>
       </div>
       <div class="viewer-foot">
         <span>{{ currentIndex + 1 }} / {{ photos.length }}</span
@@ -223,7 +219,7 @@ onUnmounted(() => {
 }
 .dossier {
   display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px 20px;
   padding: 9px 14px;
   border-top: 1px solid rgba(144, 174, 101, 0.22);
@@ -240,8 +236,7 @@ onUnmounted(() => {
   font-size: 10px;
   letter-spacing: 0.14em;
 }
-.dossier b,
-.dossier p {
+.dossier b {
   margin: 0;
   color: #cbd8aa;
   font-size: 13px;
@@ -286,8 +281,7 @@ onUnmounted(() => {
     gap: 6px;
     padding: 8px 10px;
   }
-  .dossier b,
-  .dossier p {
+  .dossier b {
     font-size: 12px;
   }
 }
