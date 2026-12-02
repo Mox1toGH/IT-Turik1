@@ -789,18 +789,11 @@ def get_tournament_archive(request, id: int):
             Prefetch('leaderboard_entries', queryset=LeaderboardEntry.objects.filter(
                 round__isnull=True
             ).select_related('team').order_by('rank')),
-            Prefetch('team_registrations', queryset=TournamentTeamRegistration.objects.filter(
-                is_active=True
-            ).select_related('team').order_by('team__name')),
         ),
         pk=id,
         status=Tournament.STATUS_FINISHED,
     )
     response_data = _archive_base_response_data(tournament, request)
-    response_data['teams'] = [
-        _team_summary_response_data(registration.team)
-        for registration in tournament._prefetched_objects_cache.get('team_registrations', [])
-    ]
     response_data['rounds'] = [
         _round_short_response_data(round_obj)
         for round_obj in tournament._prefetched_objects_cache.get('rounds', [])

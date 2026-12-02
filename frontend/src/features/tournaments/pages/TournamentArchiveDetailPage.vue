@@ -22,7 +22,9 @@
             :end-date="archive.end_date"
           />
 
-          <p class="description-text">{{ archive.description || 'No description provided.' }}</p>
+          <ui-card title="About this tournament" class="description-card">
+            <p class="description-text">{{ archive.description || 'No description provided.' }}</p>
+          </ui-card>
 
           <ui-tabs :items="tabItems" query-key="tab">
             <template #overview>
@@ -44,10 +46,6 @@
             <template #submissions>
               <archive-submissions :submissions="submissions" />
             </template>
-
-            <template #teams>
-              <archive-teams :teams="archive.teams ?? []" />
-            </template>
           </ui-tabs>
         </div>
       </ui-query-field>
@@ -58,6 +56,7 @@
 <script setup lang="ts">
 import { UiQueryBlock, UiQueryField } from '@/components/query'
 import PageBackLink from '@/components/shared/PageBackLink.vue'
+import UiCard from '@/components/ui/UiCard'
 import UiSkeleton from '@/components/ui/UiSkeleton'
 import UiTabs, { type TabItem } from '@/components/ui/UiTabs'
 import ArchiveHero from '../components/tournament-archive-detail/ArchiveHero.vue'
@@ -65,7 +64,6 @@ import ArchiveSummary from '../components/tournament-archive-detail/ArchiveSumma
 import ArchiveStandings from '../components/tournament-archive-detail/ArchiveStandings.vue'
 import ArchiveRounds from '../components/tournament-archive-detail/ArchiveRounds.vue'
 import ArchiveSubmissions from '../components/tournament-archive-detail/ArchiveSubmissions.vue'
-import ArchiveTeams from '../components/tournament-archive-detail/ArchiveTeams.vue'
 import { useRoute } from 'vue-router'
 import { computed } from 'vue'
 import {
@@ -91,7 +89,6 @@ const tabItems: TabItem[] = [
   { value: 'standings', label: 'Standings' },
   { value: 'rounds', label: 'Rounds' },
   { value: 'submissions', label: 'Submissions' },
-  { value: 'teams', label: 'Teams' },
 ]
 </script>
 

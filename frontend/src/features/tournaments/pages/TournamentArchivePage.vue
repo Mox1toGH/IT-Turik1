@@ -1,49 +1,55 @@
 <template>
-  <section class="page-shell">
-    <section class="archive-section">
-      <page-back-link to="/tournaments" label="Back to active tournaments" />
-      <header class="page-header">
-        <div class="archive-header">
-          <div class="title-row">
-            <h1 class="archive-title">Tournament Archive</h1>
-          </div>
-        </div>
-      </header>
+  <section class="page-shell archive-page">
+    <page-back-link to="/tournaments" label="Back to tournaments" />
+    <header class="archive-hero">
+      <div class="breadcrumb-label">
+        <span>Workspace</span>
+        <span aria-hidden="true">/</span>
+        <span>Tournaments</span>
+        <span aria-hidden="true">/</span>
+        <span>Archive</span>
+      </div>
+      <h1 class="text-4xl">Tournament archive</h1>
+      <p class="section-subtitle text-base">
+        Browse completed tournaments, final standings, rounds, and submissions.
+      </p>
+    </header>
 
-      <ui-query-block :query="archiveQuery">
-        <ui-query-field>
-          <template #skeleton>
-            <div class="archive-grid">
-              <ui-card v-for="i in 6" :key="i" class="archive-card">
-                <template #header>
-                  <ui-skeleton variant="rect" width="70%" height="24px" />
-                </template>
-                <ui-skeleton variant="rect" class="archive-description" height="56px" />
-                <div class="archive-meta">
-                  <div class="archive-date">
-                    <ui-skeleton variant="rect" width="70px" />
-                    <ui-skeleton variant="rect" width="150px" />
-                  </div>
-                  <ui-skeleton variant="rect" width="90px" height="28px" />
+    <div class="archive-rule" aria-hidden="true"></div>
+
+    <ui-query-block :query="archiveQuery">
+      <ui-query-field>
+        <template #skeleton>
+          <div class="archive-grid">
+            <ui-card v-for="i in 6" :key="i" class="archive-card">
+              <template #header>
+                <ui-skeleton variant="rect" width="70%" height="24px" />
+              </template>
+              <ui-skeleton variant="rect" class="archive-description" height="56px" />
+              <div class="archive-meta">
+                <div class="archive-date">
+                  <ui-skeleton variant="rect" width="70px" />
+                  <ui-skeleton variant="rect" width="150px" />
                 </div>
-                <ui-skeleton variant="rect" width="100%" height="36px" />
-              </ui-card>
-            </div>
-          </template>
+                <ui-skeleton variant="rect" width="90px" height="28px" />
+              </div>
+              <ui-skeleton variant="rect" width="100%" height="36px" />
+            </ui-card>
+          </div>
+        </template>
 
-          <template #default>
-            <ui-empty-card v-if="isEmpty" message="No finished tournaments yet." />
-            <div v-else class="archive-grid">
-              <tournament-archive-card
-                v-for="tournament in tournamentItems"
-                :key="tournament.id"
-                :tournament="tournament"
-              />
-            </div>
-          </template>
-        </ui-query-field>
-      </ui-query-block>
-    </section>
+        <template #default>
+          <ui-empty-card v-if="isEmpty" message="No finished tournaments yet." />
+          <div v-else class="archive-grid">
+            <tournament-archive-card
+              v-for="tournament in tournamentItems"
+              :key="tournament.id"
+              :tournament="tournament"
+            />
+          </div>
+        </template>
+      </ui-query-field>
+    </ui-query-block>
   </section>
 </template>
 
@@ -64,21 +70,48 @@ const isEmpty = computed(() => tournamentItems.value.length === 0)
 </script>
 
 <style scoped>
-.archive-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
+.archive-page {
+  gap: 1.4rem;
 }
 
-.title-row {
+.archive-hero {
   display: flex;
-  align-items: center;
-  gap: 0.55rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
 }
 
-.archive-title {
+.breadcrumb-label {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-bottom: 0.75rem;
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.archive-hero h1 {
   margin: 0;
+  max-width: 760px;
+  color: var(--foreground);
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+
+.section-subtitle {
+  margin: 0.45rem 0 0;
+  max-width: 780px;
+  color: var(--muted-foreground);
+}
+
+.archive-rule {
+  height: 1px;
+  margin: 0.2rem 0 0.4rem;
+  background: var(--border);
 }
 
 .archive-grid {
@@ -115,10 +148,19 @@ const isEmpty = computed(() => tournamentItems.value.length === 0)
   }
 }
 
-@media (max-width: 480px) {
-  .archive-header {
-    flex-direction: column;
-    align-items: start;
+@media (max-width: 760px) {
+  .archive-page {
+    padding: 1rem 1rem 2rem;
+  }
+
+  .archive-hero h1 {
+    font-size: var(--text-3xl);
+    line-height: var(--text-3xl--line-height);
+  }
+
+  .section-subtitle {
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
   }
 }
 </style>

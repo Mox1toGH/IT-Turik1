@@ -31,6 +31,7 @@ defineEmits<{
   align-items: center;
   width: 100%;
   padding-bottom: 0.75rem;
+  margin-bottom: 1rem;
   border-bottom: 1px solid var(--border);
 }
 
