@@ -149,7 +149,7 @@
                         class="revoke-btn"
                         size="sm"
                         :disabled="revokingCodeId === code.id"
-                        @click="handleRevoke(code.id, code.code)"
+                        @click="openRevokeConfirmation(code.id, code.code)"
                       >
                         {{ revokingCodeId === code.id ? 'Revoking...' : 'Revoke' }}
                       </ui-button>
@@ -161,6 +161,23 @@
           </ui-query-field>
         </section>
       </ui-query-block>
+
+      <ui-confirm-modal
+        v-model="isRevokeConfirmationOpen"
+        title="Revoke activation code?"
+        confirm-text="Revoke"
+        confirm-variant="danger"
+        :loading="revokingCodeId !== null"
+        @confirm="handleRevoke"
+      >
+        <template #message>
+          <p>
+            Revoke activation code
+            <ui-badge variant="red">{{ selectedCodeToRevoke?.code }}</ui-badge
+            >? It will no longer be usable.
+          </p>
+        </template>
+      </ui-confirm-modal>
     </section>
   </section>
 </template>
@@ -178,6 +195,7 @@ import { UiQueryBlock, UiQueryField } from '@/components/query'
 import UiSkeleton from '@/components/ui/UiSkeleton'
 import { useNotification } from '@/composables/useNotification'
 import UiBadge from '@/components/ui/UiBadge'
+import UiConfirmModal from '@/components/ui/UiConfirmModal'
 import {
   useGenerateRoleActivationCodes,
   getListRoleActivationCodesQueryKey,
@@ -211,6 +229,8 @@ const generateForm = ref({
 const { showNotification } = useNotification()
 const queryClient = useQueryClient()
 const revokingCodeId = ref<number | null>(null)
+const isRevokeConfirmationOpen = ref(false)
+const selectedCodeToRevoke = ref<{ id: number; code: string } | null>(null)
 
 const roleCodesQuery = useListRoleActivationCodes(
   computed(() => (selectedRoleFilter.value !== 'all' ? { role: selectedRoleFilter.value } : {})),
@@ -233,12 +253,22 @@ watch(getRoleCodesError, (err) => {
 
 const { mutate: generateCodes, isPending: submitting } = useGenerateRoleActivationCodes()
 
-const handleRevoke = (id: number, code: string) => {
-  if (!window.confirm(`Revoke activation code ${code}? It will no longer be usable.`)) return
+const openRevokeConfirmation = (id: number, code: string) => {
+  selectedCodeToRevoke.value = { id, code }
+  isRevokeConfirmationOpen.value = true
+}
+
+const handleRevoke = () => {
+  const selectedCode = selectedCodeToRevoke.value
+  if (!selectedCode) return
+
+  const { id } = selectedCode
   revokingCodeId.value = id
   customInstance({ url: `/api/accounts/role-codes/${id}/revoke`, method: 'POST' })
     .then(() => {
       showNotification('Activation code revoked.', 'success')
+      isRevokeConfirmationOpen.value = false
+      selectedCodeToRevoke.value = null
       return queryClient.invalidateQueries({ queryKey: getListRoleActivationCodesQueryKey() })
     })
     .catch((error: Error) => showNotification(error.message, 'error'))
