@@ -12,9 +12,7 @@
       <p class="modal-text">
         Permanently delete this <ui-badge variant="red">team</ui-badge> and
         <ui-badge variant="red">ALL associated data</ui-badge>. Enter
-        <ui-badge :title="props.team?.name" variant="red">{{
-          truncateText(props.team?.name ?? '', 15)
-        }}</ui-badge>
+        <ui-badge :title="props.team?.name" variant="red">{{ props.team?.name ?? '' }}</ui-badge>
         to confirm.
       </p>
 
@@ -49,7 +47,6 @@ import UiModal from '@/components/ui/UiModal'
 import { useNotification } from '@/composables/useNotification'
 import { computed, ref } from 'vue'
 import { LoaderCircle } from 'lucide-vue-next'
-import { truncateText } from '@/lib/utils'
 import { useDeleteTeam } from '@/api/teams/teams'
 import type { Team } from '@/features/teams/types'
 interface Props {

@@ -20,9 +20,7 @@
     <div>
       <p class="modal-text">
         Select the new visibility for
-        <ui-badge variant="green" :title="team?.name">{{
-          truncateText(team?.name ?? '', 15)
-        }}</ui-badge
+        <ui-badge variant="green" :title="team?.name">{{ team?.name ?? '' }}</ui-badge
         ><br />
         This affects who can discover and join your team.
       </p>
@@ -117,7 +115,6 @@ import UiModal from '@/components/ui/UiModal'
 import { useNotification } from '@/composables/useNotification'
 import { Eye, LoaderCircle, Lock, TriangleAlert } from 'lucide-vue-next'
 import { ref } from 'vue'
-import { truncateText } from '@/lib/utils'
 import { useUpdateTeam } from '@/api/teams/teams'
 import type { Team } from '@/features/teams/types'
 

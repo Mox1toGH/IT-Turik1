@@ -42,9 +42,12 @@
                 </div>
               </template>
 
-              <ui-badge class="round-status" :variant="badgeVariant(getEffectiveRoundStatus(round))">
-                {{ badgeStatus(getEffectiveRoundStatus(round)) }}
-              </ui-badge>
+              <div class="round-status">
+                <span>Status:</span>
+                <ui-badge :variant="badgeVariant(getEffectiveRoundStatus(round))">
+                  {{ badgeStatus(getEffectiveRoundStatus(round)) }}
+                </ui-badge>
+              </div>
 
               <div class="round-dates">
                 <p class="text-muted">
@@ -285,7 +288,9 @@ function badgeStatus(status: RoundResponse['status']) {
 }
 
 .round-status {
-  width: fit-content;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .round-card {
