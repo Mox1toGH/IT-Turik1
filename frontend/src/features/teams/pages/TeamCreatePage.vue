@@ -109,27 +109,18 @@
       </ui-card>
 
       <ui-card class="team-form-panel">
-        <label class="form-item">
-          <p class="form-label">Initial members</p>
-          <ui-select
-            v-model="teamForm.form.fields.value.member_ids!"
-            :isLoading="teamForm.isLoadingUsers.value"
-            :isError="isLoadingError"
-            :error="'Could not load users.'"
-            :multiple="true"
-            :options="
-              teamForm.createCandidateUsers.value?.map((u) => ({
-                value: u.id,
-                label: `${u.username} (${u.email})`,
-              }))
-            "
-            placeholder="Select members"
-            @blur="teamForm.form.validateField('member_ids')"
-          />
-          <small v-if="teamForm.form.errors.value.member_ids" class="text-error">{{
-            teamForm.form.errors.value.member_ids
-          }}</small>
-        </label>
+        <user-picker
+          v-model="teamForm.form.fields.value.member_ids"
+          :users="teamForm.createCandidateUsers.value ?? []"
+          label="Initial members"
+          selected-label="Selected members"
+          empty-message="No other users are available to add."
+          :is-loading="teamForm.isLoadingUsers.value"
+          :is-error="isLoadingError"
+        />
+        <small v-if="teamForm.form.errors.value.member_ids" class="text-error">
+          {{ teamForm.form.errors.value.member_ids }}
+        </small>
       </ui-card>
 
       <div class="form-actions">
@@ -149,8 +140,8 @@ import UiButton from '@/components/ui/UiButton'
 import UiCard from '@/components/ui/UiCard'
 import UiInput from '@/components/ui/UiInput'
 import { LoaderCircle } from 'lucide-vue-next'
-import UiSelect from '@/components/ui/UiSelect'
 import UiSwitch from '@/components/ui/UiSwitch'
+import UserPicker from '@/components/shared/UserPicker.vue'
 import { useTeamCreateForm } from '../composables/useTeamCreateForm'
 
 const teamForm = useTeamCreateForm()
@@ -201,15 +192,6 @@ const isLoadingError = computed(
 .team-form-section {
   display: grid;
   gap: 1rem;
-}
-
-.section-header h2 {
-  margin: 0;
-}
-
-.section-header p {
-  margin: 0.25rem 0 0;
-  color: var(--muted-foreground);
 }
 
 .identity-grid,
