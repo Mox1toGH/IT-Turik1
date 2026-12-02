@@ -11,13 +11,13 @@
       </div>
     </header>
 
-    <tournament-form mode="create" />
+    <create-tournament-form />
   </section>
 </template>
 
 <script setup lang="ts">
 import PageBackLink from '@/components/shared/PageBackLink.vue'
-import TournamentForm from '../components/tournament-form/TournamentForm.vue'
+import CreateTournamentForm from '../components/tournament-form/CreateTournamentForm.vue'
 </script>
 
 <style scoped>
@@ -53,5 +53,4 @@ import TournamentForm from '../components/tournament-form/TournamentForm.vue'
     line-height: var(--text-3xl--line-height);
   }
 }
-
 </style>
