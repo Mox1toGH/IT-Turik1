@@ -20,7 +20,7 @@
         </template>
 
         <template #default>
-          <p v-if="isEmpty" class="text-muted">No invitations yet.</p>
+          <ui-empty-card v-if="isEmpty" message="No invitations yet." />
           <section v-else class="team-invitations-section">
             <header class="team-invitations-subhead">
               <span class="text-muted">
@@ -107,6 +107,7 @@
 import UiBadge from '@/components/ui/UiBadge'
 import UiButton from '@/components/ui/UiButton'
 import UiCard from '@/components/ui/UiCard'
+import UiEmptyCard from '@/components/ui/UiEmptyCard'
 import { UiQueryBlock, UiQueryField } from '@/components/query'
 import UiSkeleton from '@/components/ui/UiSkeleton'
 import UserAvatar from '@/components/shared/UserAvatar.vue'

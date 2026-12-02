@@ -28,7 +28,7 @@
         </template>
 
         <template #default>
-          <p v-if="isEmpty" class="text-muted invitations-note">No invitations yet.</p>
+          <ui-empty-card v-if="isEmpty" message="No invitations yet." />
           <div v-else class="invitation-grid">
             <ui-card
               v-for="invitation in props.invitations"
@@ -67,6 +67,7 @@
 <script setup lang="ts">
 import UiBadge, { type Variants } from '@/components/ui/UiBadge'
 import UiCard from '@/components/ui/UiCard'
+import UiEmptyCard from '@/components/ui/UiEmptyCard'
 import { UiQueryBlock, UiQueryField } from '@/components/query'
 import UiSkeleton from '@/components/ui/UiSkeleton'
 import UserAvatar from '@/components/shared/UserAvatar.vue'
@@ -190,12 +191,6 @@ const invitationVariant = (status: string): Variants => {
   margin-top: 1rem;
   font-size: var(--text-xs);
   line-height: var(--text-xs--line-height);
-}
-
-.invitations-note {
-  margin: 0;
-  padding: 1rem 0;
-  text-align: center;
 }
 
 .invitation-card-skeleton {

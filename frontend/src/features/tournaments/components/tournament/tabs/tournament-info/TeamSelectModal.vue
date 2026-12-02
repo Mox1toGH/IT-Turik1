@@ -15,9 +15,10 @@
         </template>
 
         <template #default>
-          <p v-if="isEmpty" class="team-empty">
-            {{ teams?.items.length ? 'No teams match your search.' : 'No eligible teams found.' }}
-          </p>
+          <ui-empty-card
+            v-if="isEmpty"
+            :message="teams?.items.length ? 'No teams match your search.' : 'No eligible teams found.'"
+          />
           <ul v-else class="team-list">
             <li
               v-for="team in filteredTeams"
@@ -41,6 +42,7 @@ import { ref, computed, watch } from 'vue'
 import UiModal from '@/components/ui/UiModal'
 import UiBadge from '@/components/ui/UiBadge'
 import UiInput from '@/components/ui/UiInput'
+import UiEmptyCard from '@/components/ui/UiEmptyCard'
 import { UiQueryBlock, UiQueryField } from '@/components/query'
 import { LoaderCircle } from 'lucide-vue-next'
 import { useNotification } from '@/composables/useNotification'
@@ -124,11 +126,4 @@ function handleJoin(teamId: number) {
   font-size: 0.875rem;
 }
 
-.team-empty {
-  margin: 0;
-  padding: 0.75rem;
-  font-size: 0.875rem;
-  text-align: center;
-  color: var(--muted-foreground);
-}
 </style>

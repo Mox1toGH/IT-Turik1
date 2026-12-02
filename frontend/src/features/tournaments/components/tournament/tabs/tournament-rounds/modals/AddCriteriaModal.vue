@@ -40,7 +40,7 @@
         </div>
       </div>
 
-      <p v-if="criteriaCount === 0" class="empty-error">No criteria added</p>
+      <ui-empty-card v-if="criteriaCount === 0" message="No criteria added yet." />
 
       <div v-else class="criteria-list">
         <div v-for="criterion in criteriaList" :key="criterion.id" class="criteria-card">
@@ -74,6 +74,7 @@ import UiButton from '@/components/ui/UiButton'
 import UiInput from '@/components/ui/UiInput'
 import UiNumberInput from '@/components/ui/UiNumberInput'
 import UiModal from '@/components/ui/UiModal'
+import UiEmptyCard from '@/components/ui/UiEmptyCard'
 import UiTextArea from '@/components/ui/UiTextArea'
 import { truncateText } from '@/lib/utils'
 import type { Criterion } from '@/features/tournaments/types'

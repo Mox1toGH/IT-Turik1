@@ -126,9 +126,7 @@
             </template>
 
             <template #default>
-              <p v-if="visibleGroups.length === 0" class="text-muted settings-empty">
-                {{ emptyGroupsText }}
-              </p>
+              <ui-empty-card v-if="visibleGroups.length === 0" :message="emptyGroupsText" />
               <div
                 v-else
                 v-for="group in visibleGroups"
@@ -233,6 +231,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import UiCard from '@/components/ui/UiCard'
+import UiEmptyCard from '@/components/ui/UiEmptyCard'
 import UiInput from '@/components/ui/UiInput'
 import UiSwitch from '@/components/ui/UiSwitch'
 import UiBadge from '@/components/ui/UiBadge'

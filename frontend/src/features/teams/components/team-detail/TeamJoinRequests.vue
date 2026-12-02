@@ -29,7 +29,7 @@
         </template>
 
         <template #default>
-          <p v-if="isEmpty" class="text-muted">No pending join requests.</p>
+          <ui-empty-card v-if="isEmpty" message="No pending join requests." />
           <div v-else class="join-requests-list">
             <article
               class="join-request-card"
@@ -91,6 +91,7 @@ import {
 } from '@/api/teams/teams'
 import UiButton from '@/components/ui/UiButton'
 import UiCard from '@/components/ui/UiCard'
+import UiEmptyCard from '@/components/ui/UiEmptyCard'
 import UiSkeleton from '@/components/ui/UiSkeleton'
 import { UiQueryBlock, UiQueryField } from '@/components/query'
 import { getListTeamMembersQueryKey } from '@/api/teams/teams'
