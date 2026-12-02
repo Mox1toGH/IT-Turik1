@@ -10,8 +10,8 @@
           <h2 v-if="closedRound">Round: "{{ closedRound.name }}"</h2>
           <h2 v-else class="text-muted no-closed-round">No round with closed submissions</h2>
         </ui-query-field>
-        <span v-if="hasUnsavedAssignments" class="unsaved-status" role="status">
-          Unsaved assignment changes
+        <span v-if="hasUnsavedAssignments || saveError" class="unsaved-status" role="alert">
+          {{ saveError || assignmentIssueMessage || 'Unsaved assignment changes' }}
         </span>
         <div class="header-actions">
           <ui-select
@@ -43,6 +43,7 @@
               isLoading ||
               isPending ||
               !hasUnsavedAssignments ||
+              !!assignmentIssueMessage ||
               noClosedRound ||
               props.tournamentStatus === 'finished'
             "
@@ -127,6 +128,8 @@ const {
   assignedJury,
   isAssignmentPending,
   hasUnsavedAssignments,
+  assignmentIssueMessage,
+  saveError,
   isPending,
   applyJuryToAllSubmissions,
   handleAssignJury,
