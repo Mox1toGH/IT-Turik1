@@ -22,7 +22,7 @@
             </div>
           </div>
         </template>
-        <div class="member-grid">
+        <div v-if="filteredMembers?.length" class="member-grid">
           <ui-card
             v-for="member in filteredMembers"
             :key="`member-${member.id}`"
@@ -42,7 +42,7 @@
                     {{ member.username }}
                   </RouterLink>
                 </p>
-                <p class="text-muted member-email">{{ member.email }}</p>
+                <p class="text-muted member-email" :title="member.email">{{ member.email }}</p>
               </div>
 
               <ui-badge v-if="member.id === team?.captain_id" variant="green">Captain</ui-badge>
@@ -63,9 +63,7 @@
             </template>
           </ui-card>
         </div>
-        <p v-if="filteredMembers?.length === 0" class="text-muted members-note">
-          No members match your search.
-        </p>
+        <ui-empty-card v-else message="No members match your search." />
       </ui-query-field>
     </ui-query-block>
     <ui-confirm-modal
@@ -94,6 +92,7 @@ import UiButton from '@/components/ui/UiButton'
 import UiCard from '@/components/ui/UiCard'
 import UiInput from '@/components/ui/UiInput'
 import UiConfirmModal from '@/components/ui/UiConfirmModal'
+import UiEmptyCard from '@/components/ui/UiEmptyCard'
 import { UiQueryBlock, UiQueryField } from '@/components/query'
 import UiSkeleton from '@/components/ui/UiSkeleton'
 import UserAvatar from '@/components/shared/UserAvatar.vue'
@@ -237,17 +236,14 @@ const confirmRemoveMember = () => {
 .member-email {
   margin: 0.15rem 0 0;
   font-size: 0.84rem;
-  overflow-wrap: anywhere;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .remove-member-btn {
   width: max-content;
-}
-
-.members-note {
-  margin: 0;
-  padding: 1rem 0;
-  text-align: center;
 }
 
 .member-card-skeleton {

@@ -20,9 +20,7 @@
     <div>
       <p class="modal-text">
         Select the new visibility for
-        <ui-badge variant="green" :title="team?.name">{{
-          truncateText(team?.name ?? '', 15)
-        }}</ui-badge
+        <ui-badge variant="green" :title="team?.name">{{ team?.name ?? '' }}</ui-badge
         ><br />
         This affects who can discover and join your team.
       </p>
@@ -117,7 +115,6 @@ import UiModal from '@/components/ui/UiModal'
 import { useNotification } from '@/composables/useNotification'
 import { Eye, LoaderCircle, Lock, TriangleAlert } from 'lucide-vue-next'
 import { ref } from 'vue'
-import { truncateText } from '@/lib/utils'
 import { useUpdateTeam } from '@/api/teams/teams'
 import type { Team } from '@/features/teams/types'
 
@@ -126,7 +123,7 @@ interface Props {
 }
 
 const emit = defineEmits<{
-  (e: 'changedTeamVisibility', newTeamValue: Team): void
+  (e: 'changedTeamVisibility', isPublic: boolean): void
 }>()
 
 const props = defineProps<Props>()
@@ -154,7 +151,7 @@ const confirmChangeVisibility = async () => {
           `Team visibility changed to ${props.team?.is_public ? 'Public' : 'Private'}.`,
           'success',
         )
-        emit('changedTeamVisibility', data)
+        emit('changedTeamVisibility', data.is_public)
 
         toggleVisibilityModal()
       },

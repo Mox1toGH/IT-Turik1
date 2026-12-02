@@ -25,7 +25,7 @@ from backend.auth import JWTAuth
 from backend.media import absolute_media_url
 from backend.uploads import validate_and_clean_image
 from backend.auth_cookies import auth_response, clear_auth_cookies, csrf_response, require_csrf
-from backend.permissions import Permission, require_permission
+from backend.permissions import Permission, is_platform_admin, require_permission
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 
@@ -70,6 +70,7 @@ from .schemas import (
     RoleActivationCodeGenerateResponse,
     RoleActivationCodeListFilters,
     RoleActivationCodeListResponse,
+    RoleActivationCodeResponse,
     TeamUserListResponse,
     TokenRefreshResponse,
     UserAvatarResponse,
@@ -197,14 +198,14 @@ def _send_link_email(
 
 
 def _active_counts() -> dict:
-    """Unused activation-code counts per role, in a single GROUP BY query.
+    """Available activation-code counts per role, in a single GROUP BY query.
 
     The previous comprehension issued one COUNT(*) per role; this computes all
     three at once and fills in zeroes for roles with no rows.
     """
     counts = {
         row['role']: row['total']
-        for row in RoleActivationCode.objects.filter(is_used=False)
+        for row in RoleActivationCode.objects.filter(is_used=False, is_revoked=False)
         .values('role')
         .annotate(total=Count('id'))
     }
@@ -257,7 +258,7 @@ def register_user(request, payload: RegisterRequest):
         if payload.role != 'team':
             code = (
                 RoleActivationCode.objects.select_for_update()
-                .filter(code=payload.activation_code, role=payload.role, is_used=False)
+                .filter(code=payload.activation_code, role=payload.role, is_used=False, is_revoked=False)
                 .first()
             )
             if code is None:
@@ -560,12 +561,68 @@ def update_user_profile(request, payload: UserUpdateRequest):
     auth=JWTAuth(),
     operation_id='deleteUserProfile',
     url_name="profile",
-    response={204: None, 401: ErrorResponse},
+    response={204: None, 400: ErrorResponse, 401: ErrorResponse},
 )
+@transaction.atomic
 def delete_user_profile(request):
-    logger.info('User account deleted', extra={'user_id': request.auth.id})
+    requesting_user = request.auth
 
-    request.user.delete()
+    if is_platform_admin(requesting_user):
+        active_admin_ids = list(
+            User.objects.select_for_update()
+            .filter(is_active=True)
+            .filter(Q(role='admin') | Q(is_superuser=True))
+            .order_by('pk')
+            .values_list('pk', flat=True)
+        )
+        if requesting_user.pk in active_admin_ids and len(active_admin_ids) <= 1:
+            raise_api_error(
+                HTTPStatus.BAD_REQUEST,
+                'The last active platform administrator cannot delete their account.',
+            )
+
+    user = User.objects.select_for_update().get(pk=requesting_user.pk)
+    captains_active_tournament = Team.objects.filter(
+        captain=user,
+        tournament_registrations__is_active=True,
+        tournament_registrations__tournament__status__in=(
+            Tournament.STATUS_REGISTRATION,
+            Tournament.STATUS_RUNNING,
+        ),
+    ).exists()
+    if captains_active_tournament:
+        raise_api_error(
+            HTTPStatus.BAD_REQUEST,
+            'Account deletion is unavailable while you captain a team in an active tournament. '
+            'Contact an administrator to transfer the team.',
+        )
+
+    user_id = user.pk
+    if user.avatar:
+        user.avatar.delete(save=False)
+    user.username = f'deleted-user-{user_id}'
+    user.email = f'deleted-user-{user_id}@deleted.invalid'
+    user.first_name = ''
+    user.last_name = ''
+    user.full_name = 'Deleted user'
+    user.phone = ''
+    user.city = ''
+    user.google_calendar_token = None
+    user.google_calendar_connected = False
+    user.needs_onboarding = False
+    user.is_active = False
+    user.is_staff = False
+    user.is_superuser = False
+    user.last_login = None
+    user.set_unusable_password()
+    user.save(update_fields=[
+        'username', 'email', 'first_name', 'last_name', 'full_name', 'phone', 'city',
+        'avatar', 'google_calendar_token', 'google_calendar_connected', 'needs_onboarding',
+        'is_active', 'is_staff', 'is_superuser', 'last_login', 'password',
+    ])
+
+    logger.info('User account anonymized and deactivated', extra={'user_id': user_id})
+
     return 204, None
 
 
@@ -960,6 +1017,7 @@ def list_role_activation_codes(request, filters: RoleActivationCodeListFilters =
                 'code': code.code,
                 'role': code.role,
                 'is_used': code.is_used,
+                'is_revoked': code.is_revoked,
                 'created_at': code.created_at,
                 'created_by': {'id': code.created_by_id, 'username': code.created_by.username} if code.created_by_id else None,
                 'used_by': {'id': code.used_by_id, 'username': code.used_by.username} if code.used_by_id else None,
@@ -1009,6 +1067,7 @@ def generate_role_activation_codes(request, payload: RoleActivationCodeGenerateR
                 'code': code.code,
                 'role': code.role,
                 'is_used': code.is_used,
+                'is_revoked': code.is_revoked,
                 'created_at': code.created_at,
                 'created_by': {'id': code.created_by_id, 'username': code.created_by.username} if code.created_by_id else None,
                 'used_by': None,
@@ -1019,4 +1078,36 @@ def generate_role_activation_codes(request, payload: RoleActivationCodeGenerateR
             for code in codes
         ],
         'active_counts': _active_counts(),
+    }
+
+
+@router.post(
+    '/role-codes/{code_id}/revoke',
+    auth=JWTAuth(),
+    operation_id='revokeRoleActivationCode',
+    response={200: RoleActivationCodeResponse, 400: ErrorResponse, 401: ErrorResponse, 403: ErrorResponse, 404: ErrorResponse},
+)
+def revoke_role_activation_code(request, code_id: int):
+    require_permission(request, Permission.MANAGE_ROLE_CODES)
+
+    with transaction.atomic():
+        code = get_object_or_404(RoleActivationCode.objects.select_for_update(), id=code_id)
+        if code.is_used:
+            raise_api_error(HTTPStatus.BAD_REQUEST, 'Used activation codes cannot be revoked.')
+        if not code.is_revoked:
+            code.is_revoked = True
+            code.save(update_fields=['is_revoked'])
+
+    return {
+        'id': code.id,
+        'code': code.code,
+        'role': code.role,
+        'is_used': code.is_used,
+        'is_revoked': code.is_revoked,
+        'created_at': code.created_at,
+        'created_by': {'id': code.created_by_id, 'username': code.created_by.username} if code.created_by_id else None,
+        'used_by': {'id': code.used_by_id, 'username': code.used_by.username} if code.used_by_id else None,
+        'created_by_username': code.created_by.username if code.created_by_id else None,
+        'used_by_username': code.used_by.username if code.used_by_id else None,
+        'used_at': code.used_at,
     }

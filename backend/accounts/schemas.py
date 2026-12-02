@@ -245,6 +245,7 @@ class RoleActivationCodeResponse(Schema):
     code: str
     role: str
     is_used: bool
+    is_revoked: bool
     created_at: datetime
     created_by: Optional[UserShortResponse] = None
     used_by: Optional[UserShortResponse] = None

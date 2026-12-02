@@ -91,25 +91,6 @@ def get_available_jury(*, round_obj, include_assigned=True):
     return jury_queryset.exclude(id__in=assigned_jury_ids)
 
 
-def try_auto_evaluate_round(round_obj):
-    """Auto-mark a round as evaluated when all jury assignments have evaluations."""
-    if round_obj.status != Round.STATUS_SUBMISSION_CLOSED:
-        return
-
-    total = JuryAssignment.objects.filter(submission__round=round_obj).count()
-    if total == 0:
-        return
-
-    evaluated = JuryAssignment.objects.filter(
-        submission__round=round_obj,
-        evaluation__isnull=False,
-    ).count()
-
-    if total == evaluated:
-        from tournaments.services import mark_round_evaluated
-        mark_round_evaluated(round_obj)
-
-
 def apply_passing_count(round_obj) -> dict:
     """
     Apply automatic elimination based on passing_count.

@@ -1,4 +1,12 @@
+from datetime import date, datetime
+
 from ninja import Schema
+
+class PlayerEvaluationPointResponse(Schema):
+    id: int
+    evaluated_at: datetime
+    score: float
+
 
 class PlayerStatsResponse(Schema):
     total_tournaments: int
@@ -6,7 +14,16 @@ class PlayerStatsResponse(Schema):
     losses: int
     win_rate: float
     average_evaluation_score: float
+    evaluation_count: int
+    evaluation_history: list[PlayerEvaluationPointResponse]
     current_team_name: str | None
+
+
+class TeamMemberEvaluationResponse(Schema):
+    id: int
+    username: str
+    average_evaluation_score: float
+    evaluation_count: int
 
 
 class TopPlayerResponse(Schema):
@@ -24,6 +41,7 @@ class TeamStatsResponse(Schema):
     win_rate: float
     average_member_evaluation_score: float
     active_members_count: int
+    evaluated_members: list[TeamMemberEvaluationResponse]
     top_player: TopPlayerResponse | None
 
 
@@ -51,6 +69,11 @@ class RoleBreakdownResponse(Schema):
     count: int
 
 
+class RegistrationDayResponse(Schema):
+    date: date
+    count: int
+
+
 class AdminStatsResponse(Schema):
     total_users: int
     total_teams: int
@@ -60,3 +83,4 @@ class AdminStatsResponse(Schema):
     active_tournaments: int
     users_by_role: list[RoleBreakdownResponse]
     total_evaluation_records: int
+    registrations_by_day: list[RegistrationDayResponse]

@@ -51,9 +51,12 @@
 <script setup lang="ts">
 import UiButton from '@/components/ui/UiButton'
 import UiModal from '@/components/ui/UiModal'
+import Highlight from '@tiptap/extension-highlight'
+import Underline from '@tiptap/extension-underline'
 import StarterKit from '@tiptap/starter-kit'
 import { EditorContent, useEditor, type JSONContent } from '@tiptap/vue-3'
 import { ref, watch } from 'vue'
+import { SafeTiptapLink } from '@/lib/safeTiptapLink'
 
 interface Props {
   modelValue: boolean
@@ -76,7 +79,7 @@ const setActiveSection = (section: Section) => {
 }
 
 const descriptionEditor = useEditor({
-  extensions: [StarterKit],
+  extensions: [StarterKit, Underline, Highlight, SafeTiptapLink],
   content: props.description,
   editable: false,
   editorProps: {
@@ -88,7 +91,7 @@ const descriptionEditor = useEditor({
 })
 
 const requirementsEditor = useEditor({
-  extensions: [StarterKit],
+  extensions: [StarterKit, Underline, Highlight, SafeTiptapLink],
   content: props.technicalRequirements,
   editable: false,
   editorProps: {
@@ -100,7 +103,7 @@ const requirementsEditor = useEditor({
 })
 
 const mustHaveEditor = useEditor({
-  extensions: [StarterKit],
+  extensions: [StarterKit, Underline, Highlight, SafeTiptapLink],
   content: props.mustHave,
   editable: false,
   editorProps: {

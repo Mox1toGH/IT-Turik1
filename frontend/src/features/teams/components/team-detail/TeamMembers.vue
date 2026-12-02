@@ -3,7 +3,10 @@
     <div class="members-sections">
       <section class="members-section">
         <header v-if="props.members" class="section-subhead">
-          <span class="text-muted">{{ filteredMembers?.length }} people</span>
+          <span class="text-muted">
+            {{ filteredMembers?.length ?? 0 }}
+            {{ filteredMembers?.length === 1 ? 'person' : 'people' }}
+          </span>
         </header>
 
         <ui-query-block :query="props.query" title="team members">
@@ -27,7 +30,7 @@
               </div>
             </template>
 
-            <div class="member-list">
+            <div v-if="filteredMembers?.length" class="member-list">
               <article
                 class="member-card"
                 v-for="member in filteredMembers"
@@ -58,10 +61,8 @@
                 </div>
               </article>
 
-              <p v-if="filteredMembers?.length === 0" class="text-muted">
-                No accepted members match your search.
-              </p>
             </div>
+            <ui-empty-card v-else message="No accepted members match your search." />
           </ui-query-field>
         </ui-query-block>
       </section>
@@ -72,6 +73,7 @@
 <script setup lang="ts">
 import UiBadge from '@/components/ui/UiBadge'
 import UiCard from '@/components/ui/UiCard'
+import UiEmptyCard from '@/components/ui/UiEmptyCard'
 import UiSkeleton from '@/components/ui/UiSkeleton'
 import { UiQueryBlock, UiQueryField } from '@/components/query'
 import UserAvatar from '@/components/shared/UserAvatar.vue'
@@ -89,7 +91,7 @@ interface Props {
 
 const props = defineProps<Props>()
 
-const matches = (parts: (string | undefined)[]) => {
+const matches = (parts: (string | null | undefined)[]) => {
   const q = props.searchFilter?.trim().toLowerCase()
   if (!q) return true
   return parts.some((p) => p?.toLowerCase().includes(q))

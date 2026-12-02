@@ -83,16 +83,52 @@ export function useJuryAssign(tournamentId: MaybeRefOrGetter<number>) {
 
   const assignJuryForAll = ref<number[]>([])
   const assignedJury = reactive<Record<number, number[]>>({})
+  const savedAssignments = reactive<Record<number, number[]>>({})
+  const normalizedAssignments = (values: number[] | undefined) =>
+    [...(values ?? [])].sort((a, b) => a - b)
+  const isAssignmentPending = (submissionId: number) =>
+    JSON.stringify(normalizedAssignments(assignedJury[submissionId])) !==
+    JSON.stringify(normalizedAssignments(savedAssignments[submissionId]))
+  const hasUnsavedAssignments = computed(() =>
+    submissionItems.value.some((submission) => isAssignmentPending(submission.id)),
+  )
+  const hasUnassignedSubmissions = computed(() =>
+    submissionItems.value.some((submission) => !assignedJury[submission.id]?.length),
+  )
+  const hasUnequalJuryCounts = computed(() => {
+    const counts = new Set(
+      submissionItems.value.map((submission) => assignedJury[submission.id]?.length ?? 0),
+    )
+    return counts.size > 1
+  })
+  const assignmentIssueMessage = computed(() => {
+    if (hasUnassignedSubmissions.value) {
+      return 'Assign at least one jury member to every submission.'
+    }
+    if (hasUnequalJuryCounts.value) {
+      return 'Each submission must have the same number of jury members.'
+    }
+    return ''
+  })
+  const saveError = ref('')
+
+  watch(assignedJury, () => {
+    saveError.value = ''
+  })
+
   watch(
     submissionItems,
     (value) => {
       if (!value.length) return
       value.forEach((submission) => {
+        if (isAssignmentPending(submission.id)) return
         const nextAssigned = (submission.assignments ?? [])
           .map((assignment) => assignment.jury?.id)
           .filter((id): id is number => typeof id === 'number')
 
-        assignedJury[submission.id] = Array.from(new Set(nextAssigned))
+        const normalized = Array.from(new Set(nextAssigned)).sort((a, b) => a - b)
+        assignedJury[submission.id] = normalized
+        savedAssignments[submission.id] = [...normalized]
       })
     },
     { immediate: true },
@@ -109,7 +145,12 @@ export function useJuryAssign(tournamentId: MaybeRefOrGetter<number>) {
   }
 
   const handleAssignJury = (): void => {
-    if (!closedRound.value) return
+    if (!closedRound.value || !hasUnsavedAssignments.value) return
+    if (assignmentIssueMessage.value) {
+      saveError.value = assignmentIssueMessage.value
+      return
+    }
+    saveError.value = ''
     const payload = submissionItems.value.map((submission) => {
       return {
         submission: submission.id,
@@ -124,10 +165,17 @@ export function useJuryAssign(tournamentId: MaybeRefOrGetter<number>) {
       },
       {
         onError: (error) => {
-          showNotification(error?.message, 'error')
+          const details = error?.details
+          const detailMessage =
+            details && typeof details === 'object' ? Object.values(details).join(' ') : ''
+          saveError.value = detailMessage || error?.message || 'Could not save jury assignments.'
+          showNotification(saveError.value, 'error')
         },
         onSuccess: () => {
-          showNotification('Assigment was sucessfully replaced', 'success')
+          submissionItems.value.forEach((submission) => {
+            savedAssignments[submission.id] = normalizedAssignments(assignedJury[submission.id])
+          })
+          showNotification('Jury assignments saved.', 'success')
         },
       },
     )
@@ -158,6 +206,12 @@ export function useJuryAssign(tournamentId: MaybeRefOrGetter<number>) {
     isFailedToFetchJury,
     assignJuryForAll,
     assignedJury,
+    isAssignmentPending,
+    hasUnsavedAssignments,
+    hasUnassignedSubmissions,
+    hasUnequalJuryCounts,
+    assignmentIssueMessage,
+    saveError,
     isPending,
     applyJuryToAllSubmissions,
     handleAssignJury,

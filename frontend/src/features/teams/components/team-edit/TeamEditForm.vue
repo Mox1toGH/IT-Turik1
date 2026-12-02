@@ -1,21 +1,7 @@
 <template>
   <ui-card class="panel form-panel">
-    <template #header>
-      <div class="panel-header">
-        <div>
-          <h2>Team profile</h2>
-          <p class="text-muted">Core identity and contact details for the team directory.</p>
-        </div>
-      </div>
-    </template>
-
-    <form class="edit-form" @submit.prevent="handleSubmit">
+    <form class="edit-form" novalidate @submit.prevent="handleSubmit">
       <section class="form-section-grid identity-section">
-        <div class="section-heading">
-          <h3 class="section-title">Identity</h3>
-          <p class="text-muted">Public details shown across team pages.</p>
-        </div>
-
         <label class="form-item">
           <p class="form-label">Team name</p>
           <ui-input
@@ -60,11 +46,6 @@
       </section>
 
       <section class="form-section-grid contact-section">
-        <div class="section-heading">
-          <h3 class="section-title">Contact</h3>
-          <p class="text-muted">Optional channels members can use to coordinate.</p>
-        </div>
-
         <label class="form-item">
           <p class="form-label">Telegram</p>
           <ui-input
@@ -191,25 +172,6 @@ const handleSubmit = () => {
   border-top: 1px solid var(--border);
 }
 
-.section-heading {
-  grid-column: 1 / -1;
-  display: grid;
-  gap: 0.15rem;
-}
-
-.section-heading p {
-  margin: 0;
-}
-
-.section-title {
-  margin: 0;
-  color: var(--foreground);
-  font-family: var(--font-display);
-  font-size: var(--text-base);
-  line-height: var(--text-base--line-height);
-  font-weight: 800;
-}
-
 .form-actions {
   display: flex;
   align-items: center;
@@ -221,10 +183,6 @@ const handleSubmit = () => {
 }
 
 @media (max-width: 760px) {
-  .panel-header {
-    flex-wrap: wrap;
-  }
-
   .access-badge {
     margin-left: 0;
   }

@@ -70,7 +70,8 @@
             </template>
 
             <ui-badge variant="primary" class="info-badge">
-              {{ props.team?.members.length }} members
+              {{ props.team?.members.length ?? 0 }}
+              {{ props.team?.members.length === 1 ? 'member' : 'members' }}
             </ui-badge>
           </ui-query-field>
         </div>
@@ -95,12 +96,20 @@
         <ui-button
           v-if="props.team?.can_request_to_join && hasRole(user, 'team')"
           size="md"
-          :disabled="joinRequestLoading"
+          :disabled="joinRequestLoading || props.team?.is_in_active_tournament"
           @click="sendJoinRequest"
         >
           <LoaderCircle class="animate-spin" v-if="joinRequestLoading" :size="22" />
           {{ joinRequestLoading ? 'Sending...' : 'Request to join this team' }}
         </ui-button>
+        <ui-badge
+          v-if="props.team?.is_in_active_tournament && hasRole(user, 'team')"
+          variant="orange"
+          class="join-unavailable"
+          role="status"
+        >
+          Requests are unavailable while this team is in an active tournament.
+        </ui-badge>
 
         <ui-button
           v-if="canLeaveTeam"
@@ -175,7 +184,7 @@ const canLeaveTeam = computed(() => props.team?.is_member && !props.isCaptain)
 const { mutate: sendJoinRequestMutate, isPending: joinRequestLoading } = useCreateTeamJoinRequest()
 
 const sendJoinRequest = () => {
-  if (!props.team) return
+  if (!props.team || props.team.is_in_active_tournament || joinRequestLoading.value) return
   hideNotification()
 
   sendJoinRequestMutate(
@@ -186,7 +195,10 @@ const sendJoinRequest = () => {
         showNotification('Join request sent.', 'success')
       },
       onError: (error) => {
-        showNotification(error.message, 'error')
+        showNotification(
+          error.details?.team || error.message || 'Could not send the join request.',
+          'error',
+        )
       },
     },
   )
@@ -220,6 +232,16 @@ const leaveTeam = () => {
   display: flex;
   align-items: flex-start;
   gap: 0.85rem;
+}
+
+.join-unavailable {
+  max-width: 100%;
+  white-space: normal;
+  line-height: 1.4;
+}
+
+.join-unavailable :deep(.badge) {
+  border-radius: var(--radius-sm);
 }
 
 .panel-header h2 {

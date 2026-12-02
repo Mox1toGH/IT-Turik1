@@ -15,7 +15,7 @@ export default defineConfig({
       baseUrl: ORVAL_BASE_URL,
       override: {
         mutator: {
-          path: './src/lib/apiClient.ts',
+          path: './src/lib/apiClient/helpers.ts',
           name: 'customInstance',
         },
       },

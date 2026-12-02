@@ -1,14 +1,6 @@
 <template>
-  <form class="profile-form" @submit.prevent="handleSubmit">
+  <form class="profile-form" novalidate @submit.prevent="handleSubmit">
     <div class="form-panel">
-      <div class="panel-header">
-        <span class="step-marker">01</span>
-        <div>
-          <h3>Profile details</h3>
-          <p class="text-muted">Update the information shown on your account.</p>
-        </div>
-      </div>
-
       <ui-query-block :query="userQuery">
         <div class="row two">
           <label class="field">
@@ -99,14 +91,6 @@
       <ui-button
         type="button"
         variant="secondary"
-        :disabled="isFormDisabled"
-        @click="emit('change-password')"
-      >
-        Change password
-      </ui-button>
-      <ui-button
-        type="button"
-        variant="secondary"
         :disabled="isUpdatingProfile || isFormDisabled"
         @click="emit('cancel')"
       >
@@ -142,7 +126,6 @@ interface ProfileForm {
 
 const emit = defineEmits<{
   cancel: []
-  'change-password': []
   saved: []
 }>()
 
@@ -210,24 +193,6 @@ defineExpose({ isSubmitting: isUpdatingProfile })
 .form-panel {
   display: grid;
   gap: 14px;
-}
-
-.panel-header {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.7rem;
-}
-
-.panel-header h3 {
-  margin: 0;
-  color: var(--foreground);
-  font-family: var(--font-display);
-  font-size: var(--text-lg, 1.1rem);
-  font-weight: 800;
-}
-
-.panel-header p {
-  margin: 0.2rem 0 0;
 }
 
 .row.two {

@@ -15,7 +15,7 @@ from accounts.schemas import AvatarSchema
 class TeamMemberResponse(AvatarSchema):
     id: int
     username: str
-    email: str
+    email: Optional[str] = None
     full_name: Optional[str] = None
     role: UserRole
 

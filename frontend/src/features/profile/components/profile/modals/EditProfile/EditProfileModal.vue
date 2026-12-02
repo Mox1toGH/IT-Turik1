@@ -3,25 +3,11 @@
     <template #title>
       <div class="modal-title">
         <p class="section-eyebrow">Account</p>
-        <h2>{{ modalMode === 'profile' ? 'Edit profile' : 'Change password' }}</h2>
+        <h2>Edit profile</h2>
       </div>
     </template>
 
-    <profile-details-form
-      v-if="modalMode === 'profile'"
-      ref="profileFormRef"
-      @saved="close"
-      @cancel="close"
-      @change-password="modalMode = 'password'"
-    />
-
-    <password-change-form
-      v-else
-      ref="passwordFormRef"
-      :user-email="userEmail"
-      @saved="modalMode = 'profile'"
-      @back="modalMode = 'profile'"
-    />
+    <profile-details-form ref="profileFormRef" @saved="close" @cancel="close" />
   </ui-modal>
 </template>
 
@@ -29,8 +15,6 @@
 import { computed, ref } from 'vue'
 import UiModal from '@/components/ui/UiModal'
 import ProfileDetailsForm from './ProfileDetailsForm.vue'
-import PasswordChangeForm from './PasswordChangeForm.vue'
-import { useGetUserProfile } from '@/api/accounts/accounts'
 
 const props = withDefaults(
   defineProps<{
@@ -39,17 +23,10 @@ const props = withDefaults(
   { defaultOpen: false },
 )
 
-const { data: user } = useGetUserProfile()
-const userEmail = computed(() => user.value?.email)
-
 const isOpen = ref(props.defaultOpen)
-const modalMode = ref<'profile' | 'password'>('profile')
 const profileFormRef = ref<InstanceType<typeof ProfileDetailsForm> | null>(null)
-const passwordFormRef = ref<InstanceType<typeof PasswordChangeForm> | null>(null)
 
-const canCloseOnBackdrop = computed(
-  () => !profileFormRef.value?.isSubmitting && !passwordFormRef.value?.isSubmitting,
-)
+const canCloseOnBackdrop = computed(() => !profileFormRef.value?.isSubmitting)
 
 const open = () => {
   isOpen.value = true
@@ -58,8 +35,6 @@ const open = () => {
 const close = () => {
   if (!canCloseOnBackdrop.value) return
   isOpen.value = false
-  modalMode.value = 'profile'
-  passwordFormRef.value?.reset()
 }
 
 defineExpose({ open, close })

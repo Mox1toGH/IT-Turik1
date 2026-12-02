@@ -17,6 +17,7 @@
         {{ juryLabel(juryId) }}
       </ui-badge>
       <span v-if="!assigned?.length" class="empty-state">No jury assigned</span>
+      <span v-if="hasUnsavedAssignment" class="pending-label">Unsaved</span>
     </div>
 
     <div class="actions-cell">
@@ -30,6 +31,7 @@
         :is-error="isFailedToFetchJury"
         :error="juryFetchErrorMessage"
         :is-loading="isFetchingJury"
+        :disabled="isSaving"
       />
     </div>
   </div>
@@ -48,6 +50,8 @@ defineProps<{
   isFailedToFetchJury: boolean
   juryFetchErrorMessage?: string
   isFetchingJury: boolean
+  isSaving?: boolean
+  hasUnsavedAssignment?: boolean
   teamAbbr: (teamName: string) => string
   juryLabel: (value: number) => string
 }>()
@@ -102,6 +106,12 @@ const assigned = defineModel<number[]>('assigned', { default: [] })
 .submitted-on {
   margin: 0;
   color: var(--muted-foreground);
+}
+
+.pending-label {
+  color: var(--warning);
+  font-size: var(--text-xs);
+  font-weight: 600;
 }
 
 .assigned-cell {

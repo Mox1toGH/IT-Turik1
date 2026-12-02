@@ -1,7 +1,12 @@
 <template>
-  <div class="actions" v-if="user?.role === 'admin'">
-    <ui-button @click="openCreate">Create round</ui-button>
-    <CreateRoundModal v-model="isCreateOpen" :tournament-id="props.tournamentId" />
+  <div class="actions" v-if="canManageTournament">
+    <ui-button :disabled="!props.tournament" @click="openCreate">Create round</ui-button>
+    <CreateRoundModal
+      v-if="props.tournament"
+      v-model="isCreateOpen"
+      :tournament-id="props.tournamentId"
+      :tournament="props.tournament"
+    />
   </div>
 
   <section>
@@ -22,20 +27,27 @@
               <template #header>
                 <div class="round-header">
                   <h4>{{ truncateText(round.name ?? '-', 40) }}</h4>
-
                   <div class="header-right">
-                    <ui-badge :variant="badgeVariant(getEffectiveRoundStatus(round))">{{
-                      badgeStatus(getEffectiveRoundStatus(round))
-                    }}</ui-badge>
                     <round-actions-popover
-                      v-if="user?.role === 'admin'"
+                      v-if="canManageTournament"
                       :roundId="round.id"
                       :tournamentId="props.tournamentId"
                       :status="round.status"
+                      :is-first-round="round.id === firstRoundId"
+                      :registered-team-count="registeredTeamCount"
+                      :has-registration-count="registeredTeams !== undefined"
+                      :is-registration-count-loading="isLoadingRegisteredTeams"
                     />
                   </div>
                 </div>
               </template>
+
+              <div class="round-status">
+                <span>Status:</span>
+                <ui-badge :variant="badgeVariant(getEffectiveRoundStatus(round))">
+                  {{ badgeStatus(getEffectiveRoundStatus(round)) }}
+                </ui-badge>
+              </div>
 
               <div class="round-dates">
                 <p class="text-muted">
@@ -50,7 +62,7 @@
                 </ui-button>
 
                 <ui-button
-                  v-if="user?.role === 'admin' && round.status === 'draft'"
+                  v-if="canManageTournament && round.status === 'draft'"
                   size="sm"
                   variant="secondary"
                   @click="openEdit(round)"
@@ -74,7 +86,7 @@
                       >
                         View submission
                       </ui-button>
-                      <ui-button v-else size="sm" @click="openSubmissionForm(round.id)">
+                      <ui-button v-else size="sm" @click="openSubmissionForm(round)">
                         Submit
                       </ui-button>
                     </ui-query-field>
@@ -90,6 +102,7 @@
     <submit-modal
       v-if="selectedSubmitRoundId !== null"
       :roundId="selectedSubmitRoundId"
+      :round-name="selectedSubmitRoundName"
       :tournamentId="props.tournamentId"
       v-model="isSubmitOpen"
     />
@@ -123,26 +136,44 @@ import SubmitModal from '../modals/SubmitModal.vue'
 import RoundActionsPopover from './tournament-rounds/RoundActionsPopover.vue'
 import CreateRoundModal from './tournament-rounds/modals/CreateRoundModal.vue'
 import EditRoundModal from '../modals/EditRoundModal.vue'
+import UiSkeleton from '@/components/ui/UiSkeleton/UiSkeleton.vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useGetUserProfile } from '@/api/accounts/accounts'
-import { useListMyTeamSubmissions, useListRounds } from '@/api/tournaments/tournaments'
-import type { RoundResponse } from '@/api/backendAPINinja.schemas.ts'
+import {
+  useListMyTeamSubmissions,
+  useListRounds,
+  useListTournamentTeams,
+} from '@/api/tournaments/tournaments'
+import type { RoundResponse, TournamentResponse } from '@/api/backendAPINinja.schemas.ts'
 
 interface Props {
   tournamentId: number
+  tournament?: TournamentResponse
 }
 
 const props = defineProps<Props>()
 const profileQuery = useGetUserProfile()
 const { data: user } = profileQuery
+const canManageTournament = computed(
+  () => user.value?.role === 'admin' || user.value?.role === 'organizer',
+)
 const router = useRouter()
 const route = useRoute()
 
 const roundsQuery = useListRounds(props.tournamentId)
 const submissionsQuery = useListMyTeamSubmissions(props.tournamentId)
+const registeredTeamsQuery = useListTournamentTeams(props.tournamentId, { status: 'active' })
 const { data: submissions } = submissionsQuery
+const { data: registeredTeams, isLoading: isLoadingRegisteredTeams } = registeredTeamsQuery
 
 const rounds = computed(() => roundsQuery.data.value?.items ?? [])
+const firstRoundId = computed(
+  () =>
+    [...rounds.value].sort(
+      (a, b) => new Date(a.start_date).getTime() - new Date(b.start_date).getTime(),
+    )[0]?.id,
+)
+const registeredTeamCount = computed(() => registeredTeams.value?.count ?? 0)
 const submittedRoundIds = computed(
   () => new Set((submissions.value?.items ?? []).map((submission) => submission.round_details.id)),
 )
@@ -153,6 +184,9 @@ const isEditOpen = ref(false)
 const isSubmitOpen = ref(false)
 const selectedRound = ref<RoundResponse | null>(null)
 const selectedSubmitRoundId = ref<number | null>(null)
+const selectedSubmitRoundName = computed(
+  () => rounds.value.find((round) => round.id === selectedSubmitRoundId.value)?.name ?? 'round',
+)
 
 function getEffectiveRoundStatus(round: RoundResponse): RoundResponse['status'] {
   if (round.status !== 'active') return round.status
@@ -167,6 +201,7 @@ function openDetails(round: RoundResponse) {
 }
 
 function openCreate() {
+  if (!props.tournament) return
   isCreateOpen.value = true
 }
 
@@ -175,8 +210,8 @@ function openEdit(round: RoundResponse) {
   isEditOpen.value = true
 }
 
-function openSubmissionForm(roundId: number) {
-  selectedSubmitRoundId.value = roundId
+function openSubmissionForm(round: RoundResponse) {
+  selectedSubmitRoundId.value = round.id
   isSubmitOpen.value = true
 }
 
@@ -233,7 +268,8 @@ function badgeStatus(status: RoundResponse['status']) {
 
 .header-right {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: end;
   gap: 0.4rem;
 }
 
@@ -251,6 +287,12 @@ function badgeStatus(status: RoundResponse['status']) {
   gap: 0.25rem;
 }
 
+.round-status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 .round-card {
   min-width: 0;
 }
@@ -266,5 +308,4 @@ function badgeStatus(status: RoundResponse['status']) {
     grid-template-columns: 1fr;
   }
 }
-
 </style>

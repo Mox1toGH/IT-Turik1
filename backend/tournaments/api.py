@@ -66,10 +66,28 @@ def _submissions():
 
 
 def _criteria_data(criteria):
+    if not isinstance(criteria, list):
+        return []
     return [
         criterion.model_dump() if hasattr(criterion, 'model_dump') else criterion
         for criterion in criteria
     ]
+
+
+def _rich_text_data(value):
+    if isinstance(value, dict):
+        return value
+    if isinstance(value, str) and value.strip():
+        return {
+            'type': 'doc',
+            'content': [
+                {
+                    'type': 'paragraph',
+                    'content': [{'type': 'text', 'text': value}],
+                }
+            ],
+        }
+    return {}
 
 
 def _validation_error(error):
@@ -226,9 +244,9 @@ def _round_response_data(round_obj):
         'id': round_obj.id,
         'tournament': round_obj.tournament_id,
         'name': round_obj.name,
-        'description': round_obj.description,
-        'tech_requirements': round_obj.tech_requirements,
-        'must_have_requirements': round_obj.must_have_requirements,
+        'description': _rich_text_data(round_obj.description),
+        'tech_requirements': _rich_text_data(round_obj.tech_requirements),
+        'must_have_requirements': _rich_text_data(round_obj.must_have_requirements),
         'criteria': _criteria_data(round_obj.criteria),
         'start_date': round_obj.start_date,
         'end_date': round_obj.end_date,
@@ -373,7 +391,12 @@ def _team_participants(team: Team) -> list[User]:
     return list(participants.values())
 
 
-@router.patch('/manage/{id}/banner', operation_id='updateTournamentBanner', url_name='tournament_manage_banner', response={200: TournamentResponse, 400: ErrorResponse, 401: ErrorResponse, 403: ErrorResponse, 404: ErrorResponse})
+@router.patch(
+    '/manage/{id}/banner',
+    operation_id='updateTournamentBanner',
+    url_name='tournament_manage_banner',
+    response={200: TournamentResponse, 400: ErrorResponse, 401: ErrorResponse, 403: ErrorResponse, 404: ErrorResponse},
+)
 def update_tournament_banner(request, id: int, banner: UploadedFile = File(...)):
     require_permission(request, Permission.EDIT_TOURNAMENT)
     cleaned_banner, error = validate_and_clean_image(banner, max_size_bytes=5 * 1024 * 1024)
@@ -399,7 +422,12 @@ def update_tournament_banner(request, id: int, banner: UploadedFile = File(...))
     return _tournament_response_data(tournament, request)
 
 
-@router.delete('/manage/{id}/banner', operation_id='deleteTournamentBanner', url_name='tournament_manage_banner', response={200: TournamentResponse, 401: ErrorResponse, 403: ErrorResponse, 404: ErrorResponse})
+@router.delete(
+    '/manage/{id}/banner',
+    operation_id='deleteTournamentBanner',
+    url_name='tournament_manage_banner',
+    response={200: TournamentResponse, 401: ErrorResponse, 403: ErrorResponse, 404: ErrorResponse},
+)
 def delete_tournament_banner(request, id: int):
     require_permission(request, Permission.EDIT_TOURNAMENT)
     tournament = get_object_or_404(Tournament, pk=id)
@@ -418,7 +446,12 @@ def delete_tournament_banner(request, id: int):
     return _tournament_response_data(tournament, request)
 
 
-@router.get('/{id}/registrations/{registration_pk}', operation_id='getTournamentTeamRegistration', url_name='tournament_registration_detail', response={200: TeamRegistrationResponse, 401: ErrorResponse, 403: ErrorResponse, 404: ErrorResponse})
+@router.get(
+    '/{id}/registrations/{registration_pk}',
+    operation_id='getTournamentTeamRegistration',
+    url_name='tournament_registration_detail',
+    response={200: TeamRegistrationResponse, 401: ErrorResponse, 403: ErrorResponse, 404: ErrorResponse},
+)
 def get_tournament_team_registration(request, id: int, registration_pk: int):
     require_permission(request, Permission.MANAGE_PARTICIPANTS)
     logger.debug(
@@ -433,7 +466,12 @@ def get_tournament_team_registration(request, id: int, registration_pk: int):
     return _registration_response_data(registration)
 
 
-@router.patch('/{id}/registrations/{registration_pk}/disqualification', operation_id='disqualifyTeamFromTournament', url_name='tournament_registration_disqualification', response={200: DisqualificationResponse, 400: ErrorResponse, 401: ErrorResponse, 403: ErrorResponse, 404: ErrorResponse})
+@router.patch(
+    '/{id}/registrations/{registration_pk}/disqualification',
+    operation_id='disqualifyTeamFromTournament',
+    url_name='tournament_registration_disqualification',
+    response={200: DisqualificationResponse, 400: ErrorResponse, 401: ErrorResponse, 403: ErrorResponse, 404: ErrorResponse},
+)
 def disqualify_team_from_tournament(request, id: int, registration_pk: int, payload: DisqualificationRequest):
     require_permission(request, Permission.MANAGE_PARTICIPANTS)
     logger.info(
@@ -579,8 +617,9 @@ def get_my_calendar(request):
         'rounds': [
             {
                 'id': round_obj.id, 'tournament': round_obj.tournament_id, 'name': round_obj.name,
-                'description': round_obj.description, 'tech_requirements': round_obj.tech_requirements,
-                'must_have_requirements': round_obj.must_have_requirements,
+                'description': _rich_text_data(round_obj.description),
+                'tech_requirements': _rich_text_data(round_obj.tech_requirements),
+                'must_have_requirements': _rich_text_data(round_obj.must_have_requirements),
                 'criteria': _criteria_data(round_obj.criteria), 'start_date': round_obj.start_date,
                 'end_date': round_obj.end_date, 'passing_count': round_obj.passing_count,
                 'evaluation_criteria': round_obj.evaluation_criteria, 'materials': round_obj.materials,
@@ -750,18 +789,11 @@ def get_tournament_archive(request, id: int):
             Prefetch('leaderboard_entries', queryset=LeaderboardEntry.objects.filter(
                 round__isnull=True
             ).select_related('team').order_by('rank')),
-            Prefetch('team_registrations', queryset=TournamentTeamRegistration.objects.filter(
-                is_active=True
-            ).select_related('team').order_by('team__name')),
         ),
         pk=id,
         status=Tournament.STATUS_FINISHED,
     )
     response_data = _archive_base_response_data(tournament, request)
-    response_data['teams'] = [
-        _team_summary_response_data(registration.team)
-        for registration in tournament._prefetched_objects_cache.get('team_registrations', [])
-    ]
     response_data['rounds'] = [
         _round_short_response_data(round_obj)
         for round_obj in tournament._prefetched_objects_cache.get('rounds', [])
@@ -787,7 +819,12 @@ def get_tournament(request, id: int):
 
     return _tournament_response_data(tournament, request)
 
-@router.post('/manage', operation_id='createTournament', url_name='tournament_manage_create', response={201: TournamentResponse, 400: ErrorResponse, 401: ErrorResponse, 403: ErrorResponse})
+@router.post(
+    '/manage',
+    operation_id='createTournament',
+    url_name='tournament_manage_create',
+    response={201: TournamentResponse, 400: ErrorResponse, 401: ErrorResponse, 403: ErrorResponse},
+)
 def create_tournament(request, payload: TournamentCreateRequest):
     require_permission(request, Permission.CREATE_TOURNAMENT)
     tournament = _validate_model(Tournament(created_by=request.auth, **payload.model_dump()))
@@ -800,7 +837,12 @@ def create_tournament(request, payload: TournamentCreateRequest):
     return 201, _tournament_response_data(tournament, request)
 
 
-@router.get('/manage/{id}', operation_id='getTournamentForUpdate', url_name='tournament_manage_update', response={200: TournamentResponse, 401: ErrorResponse, 403: ErrorResponse, 404: ErrorResponse})
+@router.get(
+    '/manage/{id}',
+    operation_id='getTournamentForUpdate',
+    url_name='tournament_manage_update',
+    response={200: TournamentResponse, 401: ErrorResponse, 403: ErrorResponse, 404: ErrorResponse},
+)
 def get_tournament_for_update(request, id: int):
     require_permission(request, Permission.VIEW_TOURNAMENT)
     logger.debug(
@@ -830,14 +872,24 @@ def _save_tournament(request, pk, payload):
     return tournament
 
 
-@router.patch('/manage/{id}', operation_id='updateTournament', url_name='tournament_manage_update', response={200: TournamentResponse, 400: ErrorResponse, 401: ErrorResponse, 403: ErrorResponse, 404: ErrorResponse})
+@router.patch(
+    '/manage/{id}',
+    operation_id='updateTournament',
+    url_name='tournament_manage_update',
+    response={200: TournamentResponse, 400: ErrorResponse, 401: ErrorResponse, 403: ErrorResponse, 404: ErrorResponse},
+)
 def update_tournament(request, id: int, payload: TournamentUpdateRequest):
     tournament =_save_tournament(request, id, payload)
 
     return _tournament_response_data(tournament, request)
 
 
-@router.delete('/manage/{id}', operation_id='deleteTournament', url_name='tournament_manage_update', response={204: None, 401: ErrorResponse, 403: ErrorResponse, 404: ErrorResponse})
+@router.delete(
+    '/manage/{id}',
+    operation_id='deleteTournament',
+    url_name='tournament_manage_update',
+    response={204: None, 401: ErrorResponse, 403: ErrorResponse, 404: ErrorResponse},
+)
 def delete_tournament(request, id: int):
     require_permission(request, Permission.DELETE_TOURNAMENT)
     get_object_or_404(Tournament, pk=id).delete()
@@ -849,7 +901,12 @@ def delete_tournament(request, id: int):
     return 204, None
 
 
-@router.post('/{id}/start-registration', operation_id='startTournamentRegistration', url_name='tournament_start_registration', response={200: TournamentResponse, 400: ErrorResponse, 401: ErrorResponse, 403: ErrorResponse, 404: ErrorResponse})
+@router.post(
+    '/{id}/start-registration',
+    operation_id='startTournamentRegistration',
+    url_name='tournament_start_registration',
+    response={200: TournamentResponse, 400: ErrorResponse, 401: ErrorResponse, 403: ErrorResponse, 404: ErrorResponse},
+)
 def start_tournament_registration(request, id: int):
     require_permission(request, Permission.EDIT_TOURNAMENT)
     logger.info(
@@ -1080,7 +1137,18 @@ def list_rounds(request, tournament_pk: int, status: str | None = None):
     return [_round_response_data(item) for item in rounds]
 
 
-@router.post('/{tournament_pk}/rounds', operation_id='createRound', url_name='rounds', response={201: RoundResponse, 400: ErrorResponse, 401: ErrorResponse, 403: ErrorResponse, 404: ErrorResponse})
+@router.post(
+    '/{tournament_pk}/rounds',
+    operation_id='createRound',
+    url_name='rounds',
+    response={
+        201: RoundResponse,
+        400: ErrorResponse,
+        401: ErrorResponse,
+        403: ErrorResponse,
+        404: ErrorResponse,
+    },
+)
 def create_round(request, tournament_pk: int, payload: RoundCreateRequest):
     require_permission(request, Permission.MANAGE_ROUNDS)
 
@@ -1131,12 +1199,22 @@ def _save_round(request, pk, payload):
     return round_obj
 
 
-@router.patch('/rounds/{id}', operation_id='updateRound', url_name='round_detail', response={200: RoundResponse, 400: ErrorResponse, 401: ErrorResponse, 403: ErrorResponse, 404: ErrorResponse})
+@router.patch(
+    '/rounds/{id}',
+    operation_id='updateRound',
+    url_name='round_detail',
+    response={200: RoundResponse, 400: ErrorResponse, 401: ErrorResponse, 403: ErrorResponse, 404: ErrorResponse},
+)
 def update_round(request, id: int, payload: RoundUpdateRequest):
     return _round_response_data(_save_round(request, id, payload))
 
 
-@router.delete('/rounds/{id}', operation_id='deleteRound', url_name='round_detail', response={204: None, 400: ErrorResponse, 401: ErrorResponse, 403: ErrorResponse, 404: ErrorResponse})
+@router.delete(
+    '/rounds/{id}',
+    operation_id='deleteRound',
+    url_name='round_detail',
+    response={204: None, 400: ErrorResponse, 401: ErrorResponse, 403: ErrorResponse, 404: ErrorResponse},
+)
 def delete_round_view(request, id: int):
     require_permission(request, Permission.MANAGE_ROUNDS)
     logger.info('Deleting round', extra={'round_id': id, 'user_id': request.auth.id})
@@ -1150,7 +1228,12 @@ def delete_round_view(request, id: int):
     return 204, None
 
 
-@router.post('/rounds/{id}/start', operation_id='startRound', url_name='round_start', response={200: RoundResponse, 400: ErrorResponse, 401: ErrorResponse, 403: ErrorResponse, 404: ErrorResponse})
+@router.post(
+    '/rounds/{id}/start',
+    operation_id='startRound',
+    url_name='round_start',
+    response={200: RoundResponse, 400: ErrorResponse, 401: ErrorResponse, 403: ErrorResponse, 404: ErrorResponse},
+)
 def start_round_view(request, id: int):
     require_permission(request, Permission.MANAGE_ROUNDS)
     logger.info('Starting round', extra={'round_id': id, 'user_id': request.auth.id})
@@ -1164,7 +1247,12 @@ def start_round_view(request, id: int):
     return _round_response_data(round_obj)
 
 
-@router.post('/rounds/{id}/close-submissions', url_name='round_close_submissions', operation_id='closeRoundSubmissions', response={200: RoundResponse, 400: ErrorResponse, 401: ErrorResponse, 403: ErrorResponse, 404: ErrorResponse})
+@router.post(
+    '/rounds/{id}/close-submissions',
+    url_name='round_close_submissions',
+    operation_id='closeRoundSubmissions',
+    response={200: RoundResponse, 400: ErrorResponse, 401: ErrorResponse, 403: ErrorResponse, 404: ErrorResponse},
+)
 def close_round_submissions(request, id: int):
     require_permission(request, Permission.MANAGE_ROUNDS)
     logger.info('Closing round submissions', extra={'round_id': id, 'user_id': request.auth.id})
@@ -1178,7 +1266,12 @@ def close_round_submissions(request, id: int):
     return _round_response_data(round_obj)
 
 
-@router.post('/rounds/{id}/mark-evaluated', operation_id='markRoundEvaluated', url_name='round_mark_evaluated', response={200: RoundResponse, 400: ErrorResponse, 401: ErrorResponse, 403: ErrorResponse, 404: ErrorResponse})
+@router.post(
+    '/rounds/{id}/mark-evaluated',
+    operation_id='markRoundEvaluated',
+    url_name='round_mark_evaluated',
+    response={200: RoundResponse, 400: ErrorResponse, 401: ErrorResponse, 403: ErrorResponse, 404: ErrorResponse},
+)
 def mark_round_evaluated_view(request, id: int):
     require_permission(request, Permission.MANAGE_ROUNDS)
     logger.info('Marking round evaluated', extra={'round_id': id, 'user_id': request.auth.id})
@@ -1390,7 +1483,12 @@ def list_events(request, tournament: int | None = None):
     return [_event_response_data(event) for event in events]
 
 
-@router.post('/events', operation_id='createEvent', url_name="event", response={201: EventResponse, 400: ErrorResponse, 401: ErrorResponse, 403: ErrorResponse})
+@router.post(
+    '/events',
+    operation_id='createEvent',
+    url_name='event',
+    response={201: EventResponse, 400: ErrorResponse, 401: ErrorResponse, 403: ErrorResponse},
+)
 def create_event(request, payload: EventCreateRequest):
     require_permission(request, Permission.MANAGE_EVENTS)
     event = _save_event(request, payload)
@@ -1404,14 +1502,24 @@ def get_event(request, id: int):
     return _event_response_data(event)
 
 
-@router.patch('/events/{id}', operation_id='updateEvent', url_name="event", response={200: EventResponse, 400: ErrorResponse, 401: ErrorResponse, 403: ErrorResponse, 404: ErrorResponse})
+@router.patch(
+    '/events/{id}',
+    operation_id='updateEvent',
+    url_name='event',
+    response={200: EventResponse, 400: ErrorResponse, 401: ErrorResponse, 403: ErrorResponse, 404: ErrorResponse},
+)
 def update_event(request, id: int, payload: EventUpdateRequest):
     require_permission(request, Permission.MANAGE_EVENTS)
     event = _save_event(request, payload, get_object_or_404(Event, pk=id))
     return _event_response_data(event)
 
 
-@router.delete('/events/{id}', operation_id='deleteEvent', url_name="event", response={204: None, 401: ErrorResponse, 403: ErrorResponse, 404: ErrorResponse})
+@router.delete(
+    '/events/{id}',
+    operation_id='deleteEvent',
+    url_name='event',
+    response={204: None, 401: ErrorResponse, 403: ErrorResponse, 404: ErrorResponse},
+)
 def delete_event(request, id: int):
     require_permission(request, Permission.MANAGE_EVENTS)
     get_object_or_404(Event, pk=id).delete()

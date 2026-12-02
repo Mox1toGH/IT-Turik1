@@ -7,16 +7,6 @@
       </div>
 
       <ui-card class="form-panel">
-        <div class="panel-header">
-          <span class="step-marker">01</span>
-          <div>
-            <h3>Reset your password</h3>
-            <p class="text-muted">
-              Enter your account email and we will send you a password reset link.
-            </p>
-          </div>
-        </div>
-
         <form class="forgot-form" @submit.prevent="handleSubmit">
           <label class="field">
             <span class="label">Email</span>
@@ -89,24 +79,6 @@ const handleSubmit = () => {
 .form-panel.card {
   display: grid;
   gap: 14px;
-}
-
-.panel-header {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.7rem;
-}
-
-.panel-header h3 {
-  margin: 0;
-  color: var(--foreground);
-  font-family: var(--font-display);
-  font-size: var(--text-lg, 1.1rem);
-  font-weight: 800;
-}
-
-.panel-header p {
-  margin: 0.2rem 0 0;
 }
 
 .forgot-form {

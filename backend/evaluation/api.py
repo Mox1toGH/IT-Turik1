@@ -35,7 +35,7 @@ from .schemas import (
     UpdateJuryEvaluationResponse,
     TournamentLeaderboardResponse,
 )
-from .services import get_available_jury, replace_round_jury_assignments, try_auto_evaluate_round
+from .services import get_available_jury, replace_round_jury_assignments
 
 logger = logging.getLogger(__name__)
 
@@ -369,17 +369,6 @@ def _after_evaluation_saved(evaluation, reason: str):
             'round_id': round_obj.id
         }
     )
-    try:
-        try_auto_evaluate_round(round_obj)
-    except Exception:
-        logger.exception(
-            'Auto-evaluation of round failed',
-            extra={
-                'round_id': round_obj.id,
-                'evaluation_id': evaluation.id
-            }
-        )
-        raise
     emit_tournament_leaderboard_updated(
         tournament_id=round_obj.tournament_id,
         round_id=round_obj.id,

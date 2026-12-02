@@ -18,13 +18,11 @@ export const CreateTournamentSchema = v.pipe(
     startTime: TimeSchema,
     endDate: v.date(),
     endTime: TimeSchema,
-    max_teams: v.pipe(
-      v.number('must be a number'),
-      v.minValue(2, 'Maximum teams must be at least 2'),
+    max_teams: v.nullable(
+      v.pipe(v.number('must be a number'), v.minValue(2, 'Maximum teams must be at least 2')),
     ),
-    min_team_members: v.pipe(
-      v.number('must be a number'),
-      v.minValue(2, 'Minimum team members must be at least 2'),
+    min_team_members: v.nullable(
+      v.pipe(v.number('must be a number'), v.minValue(2, 'Minimum team members must be at least 2')),
     ),
   }),
 
@@ -45,7 +43,10 @@ export const CreateTournamentSchema = v.pipe(
   v.forward(
     v.partialCheck(
       [['max_teams'], ['min_team_members']],
-      (input) => input.max_teams >= input.min_team_members,
+      (input) =>
+        input.max_teams === null ||
+        input.min_team_members === null ||
+        input.max_teams >= input.min_team_members,
       'Maximum teams must be greater than or equal to minimum team members',
     ),
     ['max_teams'],
@@ -109,17 +110,30 @@ export const CreateRoundSchema = v.pipe(
 
 export const EditRoundSchema = CreateRoundSchema
 
-export const SubmitRoundSchema = v.object({
-  github_url: v.pipe(
-    v.string('GitHub URL is required'),
-    v.nonEmpty('GitHub URL cannot be empty'),
-    v.url('Invalid GitHub URL format'),
-  ),
+const webUrl = (requiredMessage: string, formatMessage: string, protocolMessage: string) =>
+  v.pipe(
+    v.string(),
+    v.nonEmpty(requiredMessage),
+    v.url(formatMessage),
+    v.check((value) => {
+      try {
+        return ['http:', 'https:'].includes(new URL(value).protocol)
+      } catch {
+        return false
+      }
+    }, protocolMessage),
+  )
 
-  demo_video_url: v.pipe(
-    v.string('Demo URL is required'),
-    v.nonEmpty('Demo URL cannot be empty'),
-    v.url('Invalid Demo URL format'),
+export const SubmitRoundSchema = v.object({
+  github_url: webUrl(
+    'GitHub URL is required',
+    'Invalid GitHub URL format',
+    'GitHub URL must use http:// or https://',
+  ),
+  demo_video_url: webUrl(
+    'Demo URL is required',
+    'Invalid Demo URL format',
+    'Demo URL must use http:// or https://',
   ),
 
   description: v.pipe(

@@ -1,5 +1,5 @@
 <template>
-  <div class="top-actions" v-if="user?.role === 'admin' && props.tournamentStatus !== 'finished'">
+  <div class="top-actions" v-if="canManageTournament && props.tournamentStatus !== 'finished'">
     <ui-button @click="isAddOpen = true">Add event</ui-button>
     <AddEventModal v-model="isAddOpen" :tournament-id="props.tournamentId" />
   </div>
@@ -26,7 +26,7 @@
                   </div>
 
                   <div class="event-info">
-                    <p class="event-title break-anywhere" :title="event.title">
+                    <p class="event-title" :title="event.title">
                       {{ truncateText(event.title, 30) }}
                     </p>
                     <ui-expandable-text :text="event.description ?? '-'" :lines="2" />
@@ -40,7 +40,7 @@
                 </div>
               </div>
 
-              <div class="event-actions" v-if="user?.role === 'admin'">
+              <div class="event-actions" v-if="canManageTournament">
                 <ui-popover min-width="150px" header="Event actions">
                   <template #trigger>
                     <ui-button size="sm" variant="secondary" aria-label="Event actions">
@@ -54,7 +54,7 @@
                         variant="secondary"
                         @click="
                           close();
-                          openEdit(event.id)
+                          openEdit(event.id);
                         "
                       >
                         Edit
@@ -64,7 +64,7 @@
                         variant="danger"
                         @click="
                           close();
-                          openDelete(event.id)
+                          openDelete(event.id);
                         "
                       >
                         Delete
@@ -127,6 +127,9 @@ interface Props {
 const props = defineProps<Props>()
 const userQuery = useGetUserProfile()
 const { data: user } = userQuery
+const canManageTournament = computed(
+  () => user.value?.role === 'admin' || user.value?.role === 'organizer',
+)
 
 const isAddOpen = ref(false)
 const isEditOpen = ref(false)
@@ -209,6 +212,7 @@ const events = computed(() => eventsQuery.data.value?.items ?? [])
 .event-title {
   margin: 0;
   font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .event-left-side,
@@ -237,6 +241,12 @@ const events = computed(() => eventsQuery.data.value?.items ?? [])
   border-top: 1px solid var(--border);
 }
 
-.event-menu-actions { display: grid; gap: 0.35rem; }
-.event-menu-actions :deep(button) { justify-content: flex-start; }
+.event-menu-actions {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.event-menu-actions :deep(button) {
+  justify-content: flex-start;
+}
 </style>

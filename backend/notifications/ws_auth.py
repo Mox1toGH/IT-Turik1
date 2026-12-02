@@ -1,16 +1,15 @@
 from http.cookies import SimpleCookie
 
-from asgiref.sync import sync_to_async
+from channels.db import database_sync_to_async
 from channels.middleware import BaseMiddleware
 from django.conf import settings
 from django.contrib.auth.models import AnonymousUser
-from django.db import close_old_connections
 from rest_framework.exceptions import AuthenticationFailed
 from rest_framework_simplejwt.authentication import JWTAuthentication
 from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
 
 
-@sync_to_async
+@database_sync_to_async
 def _get_user_for_token(token: str):
     jwt_auth = JWTAuthentication()
     try:
@@ -22,7 +21,6 @@ def _get_user_for_token(token: str):
 
 class JwtAuthMiddleware(BaseMiddleware):
     async def __call__(self, scope, receive, send):
-        close_old_connections()
         cookie_header = next(
             (value.decode('latin1') for key, value in scope.get('headers', []) if key == b'cookie'),
             '',

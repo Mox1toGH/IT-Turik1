@@ -128,6 +128,7 @@
 import { computed, onMounted, onUnmounted, ref, watch, type Component } from 'vue'
 import { useRoute } from 'vue-router'
 import {
+  Activity,
   Bell,
   CalendarDays,
   ChevronRight,
@@ -150,6 +151,7 @@ import UserAvatar from '@/components/shared/UserAvatar.vue'
 import { useGetUserProfile } from '@/api/accounts/accounts'
 import { useGetUnreadNotificationCount } from '@/api/notifications/notifications'
 import { hasRole } from '@/shared/lib/permissions'
+import { useUserStore } from '@/stores/user'
 
 type Props = {
   collapsed?: boolean
@@ -168,8 +170,12 @@ const mobileOpen = ref(false)
 const isDesktop = ref(true)
 let mediaQuery: MediaQueryList | null = null
 
-const { data: user } = useGetUserProfile()
-const { data: unreadCount } = useGetUnreadNotificationCount()
+const userStore = useUserStore()
+const isAuthenticated = computed(() => userStore.isAuthenticated)
+const { data: user } = useGetUserProfile({ query: { enabled: isAuthenticated } })
+const { data: unreadCount } = useGetUnreadNotificationCount({
+  query: { enabled: isAuthenticated },
+})
 
 const unreadTotal = computed(() => unreadCount.value?.unread_count ?? 0)
 const displayName = computed(() => user.value?.full_name || user.value?.username || 'User')
@@ -187,6 +193,7 @@ type Section =
   | 'tournaments'
   | 'news'
   | 'calendar'
+  | 'statistics'
   | 'evaluation'
   | 'profile'
   | 'notifications'
@@ -216,6 +223,9 @@ const navItems = computed<NavItem[]>(() => {
     { section: 'tournaments', to: '/tournaments', label: 'Tournaments', icon: Trophy },
     { section: 'news', to: '/news', label: 'News', icon: Newspaper },
     { section: 'calendar', to: '/calendar', label: 'Calendar', icon: CalendarDays },
+    ...(!isJury.value
+      ? [{ section: 'statistics', to: '/profile/statistics', label: 'Statistics', icon: Activity } as NavItem]
+      : []),
     ...(isJury.value
       ? [
           {
@@ -244,6 +254,7 @@ const isSectionActive = (section: Section) => {
   if (section === 'news') return path === '/news' || path.startsWith('/news/')
   if (section === 'tournaments') return path === '/tournaments' || path.startsWith('/tournaments/')
   if (section === 'calendar') return path === '/calendar'
+  if (section === 'statistics') return path === '/profile/statistics'
   if (section === 'evaluation') return path === '/evaluation' || path.startsWith('/evaluation/')
   if (section === 'notifications') return path.startsWith('/profile/notifications')
   if (section === 'profile')

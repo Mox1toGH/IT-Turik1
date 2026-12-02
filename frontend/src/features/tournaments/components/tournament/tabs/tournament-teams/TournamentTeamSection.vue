@@ -14,18 +14,20 @@
           </div>
         </template>
       </template>
-      <div v-else class="no-results">
-        <p class="no-results-text">No teams match your search</p>
-        <button type="button" class="clear-search-btn" @click="$emit('clear-search')">
-          Clear search
-        </button>
-      </div>
+      <ui-empty-card v-if="!filteredTeams.length" message="No teams match your search.">
+        <template #actions>
+          <button type="button" class="clear-search-btn" @click="$emit('clear-search')">
+            Clear search
+          </button>
+        </template>
+      </ui-empty-card>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import UiEmptyCard from '@/components/ui/UiEmptyCard'
 import type { TournamentTeamResponse } from '@/api/backendAPINinja.schemas'
 
 type Team = TournamentTeamResponse
@@ -104,21 +106,6 @@ const teamCountLabel = computed(
 
 .team-row:hover {
   background-color: var(--subtle);
-}
-
-.no-results {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 2rem 1rem;
-  text-align: center;
-}
-
-.no-results-text {
-  margin: 0;
-  font-size: var(--text-sm);
-  color: var(--muted-foreground);
 }
 
 .clear-search-btn {

@@ -5,6 +5,11 @@
       <header class="page-header">
         <div class="head">
           <div>
+            <div class="breadcrumb-label">
+              <span>Workspace</span>
+              <span aria-hidden="true">/</span>
+              <span>Activation Codes</span>
+            </div>
             <h1 class="section-title">Activation Codes</h1>
             <p class="section-subtitle">
               Generate and monitor one-time registration codes for restricted roles.
@@ -20,7 +25,7 @@
               <div class="counts">
                 <ui-card v-for="role in restrictedRoles" :key="role" class="statistic-card">
                   <template #header>
-                    <span class="card-label">{{ role }}</span>
+                    <span class="card-label">{{ roleLabels[role] }}</span>
                   </template>
 
                   <ui-skeleton variant="rect" width="100%" />
@@ -32,7 +37,7 @@
               <div class="counts">
                 <ui-card v-for="role in restrictedRoles" :key="role" class="statistic-card">
                   <template #header>
-                    <span class="card-label">{{ role }}</span>
+                    <span class="card-label">{{ roleLabels[role] }}</span>
                   </template>
 
                   <strong class="text-muted">{{ activeCounts?.[role] || 0 }}/10 active</strong>
@@ -118,23 +123,37 @@
                   <template #header>
                     <div class="code-head">
                       <strong class="mono">{{ code.code }}</strong>
-                      <ui-badge :variant="code.is_used ? 'gray' : 'green'">
-                        {{ code.is_used ? 'Used' : 'Active' }}
+                      <ui-badge :variant="code.is_used || code.is_revoked ? 'gray' : 'green'">
+                        {{ code.is_used ? 'Used' : code.is_revoked ? 'Revoked' : 'Active' }}
                       </ui-badge>
                     </div>
                   </template>
 
                   <div class="code-card-content">
-                    <p><strong>Role:</strong> {{ code.role }}</p>
-                    <p><strong>Created:</strong> {{ formatDateTime(code.created_at) }}</p>
-                    <p><strong>Created by:</strong> {{ code.created_by_username || '-' }}</p>
-                    <template v-if="code.is_used">
-                      <p><strong>Used by:</strong> {{ code.used_by_username }}</p>
-                      <p>
-                        <strong>Used at:</strong>
-                        {{ code.used_at ? formatDateTime(code.used_at) : '-' }}
-                      </p>
-                    </template>
+                    <div class="code-card-text">
+                      <p><strong>Role:</strong> {{ formatRole(code.role) }}</p>
+                      <p><strong>Created:</strong> {{ formatDateTime(code.created_at) }}</p>
+                      <p><strong>Created by:</strong> {{ code.created_by_username || '-' }}</p>
+                      <template v-if="code.is_used">
+                        <p><strong>Used by:</strong> {{ code.used_by_username }}</p>
+                        <p>
+                          <strong>Used at:</strong>
+                          {{ code.used_at ? formatDateTime(code.used_at) : '-' }}
+                        </p>
+                      </template>
+                    </div>
+                    <div class="code-card-actions">
+                      <ui-button
+                        v-if="!code.is_used && !code.is_revoked"
+                        variant="danger"
+                        class="revoke-btn"
+                        size="sm"
+                        :disabled="revokingCodeId === code.id"
+                        @click="openRevokeConfirmation(code.id, code.code)"
+                      >
+                        {{ revokingCodeId === code.id ? 'Revoking...' : 'Revoke' }}
+                      </ui-button>
+                    </div>
                   </div>
                 </ui-card>
               </div>
@@ -142,12 +161,30 @@
           </ui-query-field>
         </section>
       </ui-query-block>
+
+      <ui-confirm-modal
+        v-model="isRevokeConfirmationOpen"
+        title="Revoke activation code?"
+        confirm-text="Revoke"
+        confirm-variant="danger"
+        :loading="revokingCodeId !== null"
+        @confirm="handleRevoke"
+      >
+        <template #message>
+          <p>
+            Revoke activation code
+            <ui-badge variant="red">{{ selectedCodeToRevoke?.code }}</ui-badge
+            >? It will no longer be usable.
+          </p>
+        </template>
+      </ui-confirm-modal>
     </section>
   </section>
 </template>
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { useQueryClient } from '@tanstack/vue-query'
 import UiButton from '@/components/ui/UiButton'
 import PageBackLink from '@/components/shared/PageBackLink.vue'
 import UiNumberInput from '@/components/ui/UiNumberInput'
@@ -158,11 +195,14 @@ import { UiQueryBlock, UiQueryField } from '@/components/query'
 import UiSkeleton from '@/components/ui/UiSkeleton'
 import { useNotification } from '@/composables/useNotification'
 import UiBadge from '@/components/ui/UiBadge'
+import UiConfirmModal from '@/components/ui/UiConfirmModal'
 import {
   useGenerateRoleActivationCodes,
+  getListRoleActivationCodesQueryKey,
   useListRoleActivationCodes,
   type GenerateRoleActivationCodesMutationBody,
 } from '@/api/accounts/accounts'
+import { customInstance } from '@/lib/apiClient/helpers'
 import type { UserRole } from '@/shared/types/user'
 
 interface Errors {
@@ -173,6 +213,13 @@ interface Errors {
 const forbidden = ref(false)
 const errors = ref<Errors | null>(null)
 const restrictedRoles = ['jury', 'organizer', 'admin'] as const
+const roleLabels: Record<UserRole, string> = {
+  admin: 'Admin',
+  team: 'Team',
+  jury: 'Jury',
+  organizer: 'Organizer',
+}
+const formatRole = (role: string) => roleLabels[role as UserRole] ?? role
 const selectedRoleFilter = ref<string | 'all'>('all') // role
 const generateForm = ref({
   role: 'jury',
@@ -180,6 +227,10 @@ const generateForm = ref({
 })
 
 const { showNotification } = useNotification()
+const queryClient = useQueryClient()
+const revokingCodeId = ref<number | null>(null)
+const isRevokeConfirmationOpen = ref(false)
+const selectedCodeToRevoke = ref<{ id: number; code: string } | null>(null)
 
 const roleCodesQuery = useListRoleActivationCodes(
   computed(() => (selectedRoleFilter.value !== 'all' ? { role: selectedRoleFilter.value } : {})),
@@ -201,6 +252,30 @@ watch(getRoleCodesError, (err) => {
 })
 
 const { mutate: generateCodes, isPending: submitting } = useGenerateRoleActivationCodes()
+
+const openRevokeConfirmation = (id: number, code: string) => {
+  selectedCodeToRevoke.value = { id, code }
+  isRevokeConfirmationOpen.value = true
+}
+
+const handleRevoke = () => {
+  const selectedCode = selectedCodeToRevoke.value
+  if (!selectedCode) return
+
+  const { id } = selectedCode
+  revokingCodeId.value = id
+  customInstance({ url: `/api/accounts/role-codes/${id}/revoke`, method: 'POST' })
+    .then(() => {
+      showNotification('Activation code revoked.', 'success')
+      isRevokeConfirmationOpen.value = false
+      selectedCodeToRevoke.value = null
+      return queryClient.invalidateQueries({ queryKey: getListRoleActivationCodesQueryKey() })
+    })
+    .catch((error: Error) => showNotification(error.message, 'error'))
+    .finally(() => {
+      revokingCodeId.value = null
+    })
+}
 
 const handleGenerate = () => {
   generateCodes(
@@ -240,6 +315,19 @@ const formatDateTime = (value: string | number | Date) => {
   gap: 1rem;
 }
 
+.breadcrumb-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-bottom: 0.75rem;
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
 .counts {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -268,7 +356,23 @@ const formatDateTime = (value: string | number | Date) => {
 .code-card-content {
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
+  flex: 1;
   gap: 5px;
+}
+
+.code-card :deep(.card-body) {
+  flex: 1;
+}
+
+.code-card-text p {
+  margin: 0;
+}
+
+.code-card-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: auto;
 }
 
 .filters {

@@ -15,8 +15,16 @@
           v-model="scoresMap[criterion.id]"
           :min="0"
           :max="criterion.max_score"
+          :clamp="false"
           :is-invalid="hasCriterionError(criterion.id, criterion.max_score)"
         />
+        <small
+          v-if="hasCriterionError(criterion.id, criterion.max_score)"
+          class="score-error"
+          role="alert"
+        >
+          Score must be between 0 and {{ criterion.max_score }}
+        </small>
       </div>
     </div>
 
@@ -177,6 +185,11 @@ const handleSubmit = () => {
 
 .criterion-max {
   color: var(--muted-foreground);
+}
+
+.score-error {
+  color: var(--destructive);
+  font-size: var(--text-sm);
 }
 
 .totals {

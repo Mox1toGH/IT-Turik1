@@ -5,6 +5,11 @@ export const profileRoutes = [
     meta: { requiresAuth: true },
   },
   {
+    path: '/profile/statistics',
+    component: () => import('./pages/StatisticsPage.vue'),
+    meta: { requiresAuth: true, roles: ['admin', 'team', 'organizer'] },
+  },
+  {
     path: '/users/:id',
     component: () => import('./components/profile/sections/UserProfileSection.vue'),
     meta: { requiresAuth: true },

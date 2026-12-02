@@ -68,6 +68,13 @@ def start_round(round_obj):
     ).exists()
     if is_first_round and tournament.status != Tournament.STATUS_REGISTRATION:
         raise ValidationError({'tournament': 'First round can start only from registration status.'})
+    if is_first_round and not TournamentTeamRegistration.objects.filter(
+        tournament=tournament,
+        is_active=True,
+    ).exists():
+        raise ValidationError({
+            'tournament': 'At least one team must be registered before the first round can start.'
+        })
 
     if not is_first_round:
         prev_round = (

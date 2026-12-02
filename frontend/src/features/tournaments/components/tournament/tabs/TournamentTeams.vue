@@ -3,8 +3,7 @@
     <template #header>
       <div class="teams-header">
         <div class="teams-header-text">
-          <p class="section-eyebrow">Teams</p>
-          <h2 class="text-2xl">Teams info</h2>
+          <h2 class="text-2xl">Registered Teams</h2>
           <p class="section-subtitle text-base">Registered and disqualified teams.</p>
         </div>
         <span class="count-pill">{{ activeTeams.length }} active</span>
@@ -47,7 +46,7 @@
             @clear-search="search = ''"
           >
             <template #default="{ team }">
-              <TeamCard :team="team" :tournament="tournament" :is-admin="isAdmin" />
+              <TeamCard :team="team" :tournament="tournament" :can-manage="canManageTournament" />
             </template>
           </TournamentTeamSection>
 
@@ -59,7 +58,12 @@
             @clear-search="search = ''"
           >
             <template #default="{ team }">
-              <TeamCard :team="team" :tournament="tournament" :is-admin="isAdmin" is-disqualified />
+              <TeamCard
+                :team="team"
+                :tournament="tournament"
+                :can-manage="canManageTournament"
+                is-disqualified
+              />
             </template>
           </TournamentTeamSection>
         </ui-query-field>
@@ -104,7 +108,9 @@ const disqualifiedTeams = computed(() => disqualifiedTeamsData.value?.items ?? [
 
 const hasDisqualifiedTeams = computed(() => disqualifiedTeams.value.length > 0)
 const { data: user } = useGetUserProfile()
-const isAdmin = computed(() => user.value?.role === 'admin' || user.value?.role === 'organizer')
+const canManageTournament = computed(
+  () => user.value?.role === 'admin' || user.value?.role === 'organizer',
+)
 </script>
 
 <style scoped>
@@ -137,17 +143,6 @@ const isAdmin = computed(() => user.value?.role === 'admin' || user.value?.role 
 .teams-header-text .section-subtitle {
   margin: 0;
 }
-
-.section-eyebrow {
-  margin: 0;
-  font-size: var(--text-xs);
-  line-height: var(--text-xs--line-height);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--muted-foreground);
-}
-
 .count-pill {
   display: inline-flex;
   align-items: center;

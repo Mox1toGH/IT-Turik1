@@ -15,7 +15,7 @@ const props = withDefaults(defineProps<Props>(), { variant: 'gray' })
 <style scoped>
 .badge {
   display: inline-block;
-  border-radius: 999px;
+  border-radius: 8px;
   font-size: 0.74rem;
   font-weight: 700;
   padding: 0.2rem 0.5rem;

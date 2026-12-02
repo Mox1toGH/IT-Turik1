@@ -1,4 +1,5 @@
 import type { QueryClient } from '@tanstack/vue-query'
+import { AXIOS_INSTANCE } from './apiClient/config'
 import { getGetTournamentLeaderboardQueryKey } from '@/api/evaluation/evaluation'
 
 type LeaderboardEnvelope = {
@@ -20,7 +21,7 @@ const MAX_BACKOFF_MS = 30000
 
 function getWsUrl(): string {
   const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
-  const backend = new URL(import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000')
+  const backend = new URL(import.meta.env.VITE_API_BASE_URL || window.location.origin)
   return `${wsProtocol}//${backend.host}/ws/leaderboards/`
 }
 
@@ -84,8 +85,7 @@ function connectLeaderboardSocket() {
   socket.onclose = (event) => {
     socket = null
     if (event.code === 4401) {
-      import('@/lib/apiClient')
-        .then(({ AXIOS_INSTANCE }) => AXIOS_INSTANCE.get('/api/accounts/profile'))
+      AXIOS_INSTANCE.get('/api/accounts/profile')
         .then(() => {
           if (sessionAuthenticated) connectLeaderboardSocket()
         })

@@ -3,7 +3,7 @@
     <ui-button
       variant="secondary"
       size="lg"
-      :disabled="!hasUnread || isMarkingAll"
+      :disabled="!hasNotifications || !hasUnread || isMarkingAll"
       @click="emit('mark-all-read')"
     >
       Mark all read

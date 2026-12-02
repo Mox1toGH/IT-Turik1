@@ -2,6 +2,7 @@ import os
 from datetime import timedelta
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -38,20 +39,21 @@ GOOGLE_CALENDAR_REDIRECT_URI = os.getenv(
     "http://localhost:5173/calendar/google-callback",
 )
 
-SECRET_KEY = os.getenv(
-    "DJANGO_SECRET_KEY", "django-insecure-change-me-please-override-this-in-env"
-)
-DEBUG = env_bool("DJANGO_DEBUG", True)
+DJANGO_ENV = os.getenv("DJANGO_ENV", "production").strip().lower()
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
+if not SECRET_KEY:
+    if DJANGO_ENV != "development":
+        raise ImproperlyConfigured(
+            "DJANGO_SECRET_KEY must be set unless DJANGO_ENV is explicitly set to 'development'."
+        )
+    SECRET_KEY = "django-insecure-change-me-please-override-this-in-env"
 ALLOWED_HOSTS = [
     host for host in os.getenv("DJANGO_ALLOWED_HOSTS", "").split(",") if host
 ]
 
-# Dev profiling: django-debug-toolbar (/__debug__/ + admin) and django-silk (/silk/)
-PROFILING_ENABLED = env_bool("PROFILING_ENABLED", DEBUG)
-INTERNAL_IPS = [ip for ip in os.getenv("INTERNAL_IPS", "127.0.0.1").split(",") if ip]
+PROFILING_ENABLED = env_bool("PROFILING_ENABLED", False)
 
-LOG_LEVEL = os.getenv("DJANGO_LOG_LEVEL", "DEBUG" if DEBUG else "INFO").upper()
-DJANGO_DB_LOG_LEVEL = os.getenv("DJANGO_DB_LOG_LEVEL", "INFO")
+LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO").upper()
 
 PROJECT_LOGGERS = [
     "accounts",
@@ -84,18 +86,17 @@ LOGGING = {
             "formatter": "json",
         },
     },
-    "root": {"handlers": ["console"], "level": "WARNING"},
+    "root": {"handlers": ["console"], "level": LOG_LEVEL},
     "loggers": {
         **{
             name: {"handlers": ["console"], "level": LOG_LEVEL, "propagate": False}
             for name in PROJECT_LOGGERS
         },
-        "django.db.backends": {"level": DJANGO_DB_LOG_LEVEL},
+        "django.db.backends": {"level": LOG_LEVEL},
     },
 }
 
 INSTALLED_APPS = [
-    "daphne",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -115,9 +116,6 @@ INSTALLED_APPS = [
     "devtools",
 ]
 
-if PROFILING_ENABLED:
-    INSTALLED_APPS += ["debug_toolbar", "silk"]
-
 MIDDLEWARE = [
     "ninja.compatibility.files.fix_request_files_middleware",
     "corsheaders.middleware.CorsMiddleware",
@@ -132,18 +130,6 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
-if PROFILING_ENABLED:
-    # Silk records everything first; the debug toolbar must sit *after*
-    # GZipMiddleware (django-debug-toolbar check W003).
-    _gzip = "django.middleware.gzip.GZipMiddleware"
-    _after_gzip = MIDDLEWARE.index(_gzip) + 1
-    MIDDLEWARE = [
-        "silk.middleware.SilkyMiddleware",
-        *MIDDLEWARE[:_after_gzip],
-        "debug_toolbar.middleware.DebugToolbarMiddleware",
-        *MIDDLEWARE[_after_gzip:],
-    ]
-
 CORS_ALLOWED_ORIGINS = [
     origin
     for origin in os.getenv("CORS_ALLOWED_ORIGINS", "http://localhost:5173").split(",")
@@ -154,7 +140,7 @@ CORS_ALLOW_CREDENTIALS = True
 JWT_ACCESS_COOKIE_NAME = 'access_token'
 JWT_REFRESH_COOKIE_NAME = 'refresh_token'
 JWT_CSRF_COOKIE_NAME = 'csrf_token'
-JWT_COOKIE_SECURE = env_bool('JWT_COOKIE_SECURE', not DEBUG)
+JWT_COOKIE_SECURE = env_bool('JWT_COOKIE_SECURE', True)
 JWT_COOKIE_SAMESITE = os.getenv('JWT_COOKIE_SAMESITE', 'Lax')
 
 FRONTEND_URL = os.getenv("FRONTEND_URL", "")
@@ -268,20 +254,15 @@ else:
         }
     }
 
-    # Built-in psycopg3 connection pool (Django 5.1+; requires psycopg[pool]).
-    # Only used by the PostgreSQL backend; ignored for SQLite.
-    #
-    # Disable with DB_POOL_ENABLED=false when an external pooler (PgBouncer in
-    # transaction mode) sits in front: pools must not nest, otherwise every
-    # worker holds its full pool and the pooler cannot multiplex connections.
-    if env_bool("DB_POOL_ENABLED", True):
-        DATABASES["default"]["pool"] = {
+    DATABASES["default"]["OPTIONS"] = {
+        "pool": {
             "min_size": int(os.getenv("DB_POOL_MIN_SIZE", "2")),
             "max_size": int(os.getenv("DB_POOL_MAX_SIZE", "10")),
             "timeout": float(os.getenv("DB_POOL_TIMEOUT", "30")),
             "max_lifetime": int(os.getenv("DB_POOL_MAX_LIFETIME", "3600")),
             "max_idle": int(os.getenv("DB_POOL_MAX_IDLE", "600")),
-        }
+        },
+    }
 
 AUTH_PASSWORD_VALIDATORS = [
     {

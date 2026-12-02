@@ -216,7 +216,9 @@ const MUTATION_INVALIDATION_MAP: Record<string, InvalidationEntry[]> = {
   ],
   closeRoundSubmissions: [
     v(({ vars }) => getGetRoundQueryKey(vars.id as number)),
+    v(({ data }) => getGetTournamentQueryKey(data.tournament as number)),
     v(({ data }) => getListRoundsQueryKey(data.tournament as number)),
+    v(({ vars }) => getListRoundSubmissionsQueryKey(vars.id as number)),
     v(({ data }) => getGetCurrentTaskQueryKey({ tournament_id: data.tournament as number })),
   ],
   markRoundEvaluated: [
@@ -362,3 +364,9 @@ export const queryClient = new QueryClient({
     },
   }),
 })
+
+// Session bootstrap fetches the profile before the app mounts. Keep that cached
+// result fresh for a short window so profile observers (for example, the
+// sidebar) reuse it instead of immediately issuing the same request again.
+// Profile mutations invalidate this key through the mutation cache above.
+queryClient.setQueryDefaults(getGetUserProfileQueryKey(), { staleTime: 5 * 60 * 1000 })

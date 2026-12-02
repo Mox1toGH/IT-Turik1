@@ -46,8 +46,8 @@ import type {
   UpdateJuryEvaluationResponse
 } from '../backendAPINinja.schemas';
 
-import { customInstance } from '../../lib/apiClient';
-import type { ErrorType , BodyType } from '../../lib/apiClient';
+import { customInstance } from '../../lib/apiClient/helpers';
+import type { ErrorType , BodyType } from '../../lib/apiClient/helpers';
 
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];

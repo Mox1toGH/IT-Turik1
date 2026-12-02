@@ -10,7 +10,7 @@
       </template>
 
       <template #default>
-        <p v-if="isEmpty" class="state-text">You have no notifications.</p>
+        <ui-empty-card v-if="isEmpty" message="You have no notifications." />
         <div v-else class="notifications-feed">
           <notification-item
             v-for="notification in items"
@@ -46,6 +46,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import UiButton from '@/components/ui/UiButton'
+import UiEmptyCard from '@/components/ui/UiEmptyCard'
 import { UiQueryBlock, UiQueryField } from '@/components/query'
 import UiSkeleton from '@/components/ui/UiSkeleton'
 import NotificationItem from './NotificationItem.vue'
@@ -78,12 +79,6 @@ const isEmpty = computed(() => props.items.length === 0)
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
-}
-
-.state-text {
-  margin: 0;
-  color: var(--muted-foreground);
-  font-size: var(--text-base);
 }
 
 .notifications-feed {

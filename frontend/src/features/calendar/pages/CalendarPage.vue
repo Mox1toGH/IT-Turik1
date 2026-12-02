@@ -2,7 +2,11 @@
   <section class="page-shell calendar-page">
     <section class="calendar-hero">
       <div>
-        <p class="eyebrow">Schedule</p>
+        <div class="breadcrumb-label">
+          <span>Workspace</span>
+          <span aria-hidden="true">/</span>
+          <span>Calendar</span>
+        </div>
         <h1>Calendar</h1>
         <p class="sub">
           Events, consultations, deadlines and round milestones across your tournaments.
@@ -186,6 +190,19 @@ async function exportRound(roundId: number) {
   align-items: flex-end;
   gap: 1rem;
   flex-wrap: wrap;
+}
+
+.breadcrumb-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-bottom: 0.75rem;
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
 }
 
 .gcal-actions {
