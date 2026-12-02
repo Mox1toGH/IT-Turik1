@@ -73,10 +73,6 @@
           <ProfileOverviewSection :user="user" :is-loading="isLoading" :query="userQuery" />
         </div>
 
-        <div id="statistics" class="profile-group">
-          <StatsPreview :user="user" />
-        </div>
-
         <div id="account" class="profile-group">
           <management-action-card
             title="Delete account"
@@ -110,7 +106,6 @@ import ManagementActionCard from '@/components/shared/ManagementActionCard.vue'
 import { UiQueryBlock } from '@/components/query'
 import DeleteProfileModal from '../components/profile/modals/DeleteProfileModal.vue'
 import ProfileOverviewSection from '../components/profile/sections/ProfileOverviewSection.vue'
-import StatsPreview from '@/components/stats/StatsPreview.vue'
 import { useUserStore } from '@/stores/user'
 import { useGetUserProfile } from '@/api/accounts/accounts'
 
@@ -121,7 +116,6 @@ interface ProfileSection {
 
 const profileSections: ProfileSection[] = [
   { key: 'overview', label: 'Overview' },
-  { key: 'statistics', label: 'Statistics' },
   { key: 'account', label: 'Danger zone' },
 ]
 

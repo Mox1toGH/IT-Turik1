@@ -44,9 +44,9 @@
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import StatCard from './StatCard.vue'
-import MembersBarChart from './charts/MembersBarChart.vue'
-import WinRateRadial from './charts/WinRateRadial.vue'
-import SegmentedProgressChart from './charts/SegmentedProgressChart.vue'
+import MembersBarChart from '@/components/shared/charts/MembersBarChart.vue'
+import WinRateRadial from '@/components/shared/charts/WinRateRadial.vue'
+import SegmentedProgressChart from '@/components/shared/charts/SegmentedProgressChart.vue'
 
 interface TeamStats {
   win_rate: number

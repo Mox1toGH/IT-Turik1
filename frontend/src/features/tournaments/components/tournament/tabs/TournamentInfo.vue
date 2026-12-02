@@ -138,8 +138,18 @@
           <p v-if="isTeamsError && !registeredTeamId" class="team-registration-reason" role="alert">
             Failed to load teams. Please try again.
           </p>
-          <p v-if="user && !canManageRegistration && !registeredTeamId">
-            You cannot register for this tournament
+          <p
+            v-if="
+              user &&
+              !isLoadingTeams &&
+              !isTeamsError &&
+              !canManageRegistration &&
+              !registeredTeamId
+            "
+            class="team-registration-reason"
+            role="alert"
+          >
+            {{ registrationUnavailableReason }}
           </p>
           <div v-if="!registeredTeamId && canManageRegistration" class="join-controls">
             <ui-button :disabled="!canJoinSelectedTeam" @click="handleJoin">
@@ -273,6 +283,13 @@ const canManageRegistration = computed(
     user.value?.role === 'team' &&
     ((teams.value?.items.length ?? 0) > 0 || !!registeredTeamId.value),
 )
+const registrationUnavailableReason = computed(() => {
+  if (user.value?.role !== 'team') {
+    return 'Tournament registration is available only to team accounts. Sign in with a team account to register.'
+  }
+
+  return 'You do not captain any teams. Only team captains can register a team. Create a team or ask its captain to register.'
+})
 
 const statusBadgeVariant = computed(() => {
   if (tournament.value?.status === 'draft') return 'gray'

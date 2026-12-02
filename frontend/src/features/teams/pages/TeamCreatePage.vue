@@ -3,7 +3,6 @@
     <page-back-link to="/teams" label="Back to teams" />
     <header class="create-hero">
       <div>
-        <p class="section-eyebrow">Teams</p>
         <h1>Create new team</h1>
         <p class="section-subtitle">Add the team details and choose members to invite.</p>
       </div>
