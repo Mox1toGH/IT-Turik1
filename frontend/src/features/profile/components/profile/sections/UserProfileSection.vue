@@ -102,7 +102,7 @@
                     <span class="team-arrow" aria-hidden="true">↗</span>
                   </router-link>
                 </div>
-                <p v-else class="empty-copy">This user is not a member of any teams yet.</p>
+                <ui-empty-card v-else message="This user is not a member of any teams yet." />
               </ui-card>
 
               <ui-card v-if="user?.active_tournament" class="active-tournament-card">
@@ -138,6 +138,7 @@ import { useRoute } from 'vue-router'
 import UiBadge from '@/components/ui/UiBadge'
 import UiButton from '@/components/ui/UiButton'
 import UiCard from '@/components/ui/UiCard'
+import UiEmptyCard from '@/components/ui/UiEmptyCard'
 import { UiQueryBlock, UiQueryField } from '@/components/query'
 import UiSkeleton from '@/components/ui/UiSkeleton'
 import UserAvatar from '@/components/shared/UserAvatar.vue'
@@ -364,12 +365,6 @@ const { data: user } = userQuery
 
 .team-arrow {
   color: var(--muted-foreground);
-}
-
-.empty-copy {
-  margin: 0;
-  color: var(--muted-foreground);
-  font-size: var(--text-sm);
 }
 
 .tournament-link {

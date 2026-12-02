@@ -10,14 +10,6 @@
       </template>
       <form class="tournament-form" @submit.prevent="handleSubmit">
         <ui-card class="form-panel">
-          <div class="panel-header">
-            <span class="step-marker">01</span>
-            <div>
-              <h2>Basics</h2>
-              <p class="text-muted">Name the tournament and describe what teams are joining.</p>
-            </div>
-          </div>
-
           <div class="basics-fields-grid">
             <label class="form-item">
               <span class="form-label">Tournament name</span>
@@ -52,14 +44,6 @@
         </ui-card>
 
         <ui-card class="form-panel">
-          <div class="panel-header">
-            <span class="step-marker">02</span>
-            <div>
-              <h2>Capacity</h2>
-              <p class="text-muted">Control how many teams can enter and how large they must be.</p>
-            </div>
-          </div>
-
           <div class="settings-row">
             <div class="form-item">
               <span class="form-label">Max teams</span>
@@ -112,14 +96,6 @@
         </ui-card>
 
         <ui-card class="form-panel">
-          <div class="panel-header">
-            <span class="step-marker">03</span>
-            <div>
-              <h2>Schedule</h2>
-              <p class="text-muted">Choose when the tournament opens and closes.</p>
-            </div>
-          </div>
-
           <div class="schedule-column">
             <div class="date-time-group">
               <label class="form-item date-part">
@@ -359,10 +335,6 @@ function toggleLimit(field: 'max_teams' | 'min_team_members', event: Event) {
   gap: 0.45rem;
   margin-top: 0.45rem;
   font-size: 0.85rem;
-}
-
-.panel-header p {
-  margin: 0.25rem 0 0;
 }
 
 .basics-fields-grid {

@@ -73,14 +73,14 @@
           <ProfileOverviewSection :user="user" :is-loading="isLoading" :query="userQuery" />
         </div>
 
-        <div id="statistics" class="profile-group">
-          <StatsPreview :user="user" />
+        <div id="security" class="profile-group">
+          <PasswordSecuritySection />
         </div>
 
         <div id="account" class="profile-group">
           <management-action-card
-            title="Delete account"
-            description="Permanently delete your account and all associated data. This cannot be undone."
+            title="Deactivate and anonymize account"
+            description="Your profile and sign-in access will be disabled and personal details anonymized. Teams, submissions, and competition records are retained."
             danger
           >
             <template #action>
@@ -90,7 +90,7 @@
                 :disabled="isLoading"
                 @click="isDeleteModalOpen = true"
               >
-                Delete account
+                Deactivate account
               </ui-button>
             </template>
           </management-action-card>
@@ -110,7 +110,7 @@ import ManagementActionCard from '@/components/shared/ManagementActionCard.vue'
 import { UiQueryBlock } from '@/components/query'
 import DeleteProfileModal from '../components/profile/modals/DeleteProfileModal.vue'
 import ProfileOverviewSection from '../components/profile/sections/ProfileOverviewSection.vue'
-import StatsPreview from '@/components/stats/StatsPreview.vue'
+import PasswordSecuritySection from '../components/profile/sections/PasswordSecuritySection.vue'
 import { useUserStore } from '@/stores/user'
 import { useGetUserProfile } from '@/api/accounts/accounts'
 
@@ -121,7 +121,7 @@ interface ProfileSection {
 
 const profileSections: ProfileSection[] = [
   { key: 'overview', label: 'Overview' },
-  { key: 'statistics', label: 'Statistics' },
+  { key: 'security', label: 'Password and security' },
   { key: 'account', label: 'Danger zone' },
 ]
 

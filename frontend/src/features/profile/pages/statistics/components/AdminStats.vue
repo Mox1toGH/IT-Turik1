@@ -50,11 +50,11 @@
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import StatCard from './StatCard.vue'
-import MembersBarChart from './charts/MembersBarChart.vue'
-import RoleBreakdownPie from './charts/RoleBreakdownPie.vue'
-import UserGrowthChart from './charts/UserGrowthChart.vue'
-import HeatmapGridChart from './charts/HeatmapGridChart.vue'
-import SegmentedProgressChart from './charts/SegmentedProgressChart.vue'
+import MembersBarChart from '@/components/shared/charts/MembersBarChart.vue'
+import RoleBreakdownPie from '@/components/shared/charts/RoleBreakdownPie.vue'
+import UserGrowthChart from '@/components/shared/charts/UserGrowthChart.vue'
+import HeatmapGridChart from '@/components/shared/charts/HeatmapGridChart.vue'
+import SegmentedProgressChart from '@/components/shared/charts/SegmentedProgressChart.vue'
 
 interface AdminStats {
   total_users: number

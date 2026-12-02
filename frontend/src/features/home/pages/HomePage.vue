@@ -32,8 +32,6 @@
 
     <div class="home-rule" aria-hidden="true"></div>
 
-    <StatsPreview :user="user" />
-
     <section class="dashboard-grid" aria-label="Account overview">
       <template v-if="isTeamRole">
         <QuickAccessCard :user="user" :query="userQuery" />
@@ -50,7 +48,6 @@
 import { computed } from 'vue'
 import { UiQueryBlock, UiQueryField } from '@/components/query'
 import UiSkeleton from '@/components/ui/UiSkeleton'
-import StatsPreview from '@/components/stats/StatsPreview.vue'
 import { useGetUserProfile } from '@/api/accounts/accounts'
 import { hasRole } from '@/shared/lib/permissions'
 import AccountDetailsCard from '../components/AccountDetailsCard.vue'

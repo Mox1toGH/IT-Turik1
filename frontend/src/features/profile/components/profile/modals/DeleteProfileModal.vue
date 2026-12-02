@@ -1,12 +1,14 @@
 <template>
   <ui-modal v-model="isOpen">
     <template #title>
-      <h3>Delete account</h3>
+      <h3>Deactivate account</h3>
     </template>
 
     <p class="modal-text">
-      Deactivate and anonymize this <ui-badge variant="red">account</ui-badge>. Teams,
-      submissions, and competition results are preserved. Enter this username to confirm.
+      This deactivates and anonymizes your <ui-badge variant="red">account</ui-badge>,
+      removing sign-in access and personal profile details. Teams, submissions, and competition
+      results are retained as historical records, so this does not permanently erase all
+      account-related data. Enter this username to confirm.
     </p>
 
     <ui-query-block :query="userQuery">
@@ -32,7 +34,7 @@
       </ui-button>
       <ui-button size="sm" variant="danger" :disabled="!canDelete" @click="handleDeleteAccount">
         <LoaderCircle class="animate-spin" v-if="isDeleting" />
-        Deactivate account
+        Deactivate and anonymize
       </ui-button>
     </template>
   </ui-modal>

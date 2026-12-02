@@ -27,11 +27,7 @@
               <template #header>
                 <div class="round-header">
                   <h4>{{ truncateText(round.name ?? '-', 40) }}</h4>
-
                   <div class="header-right">
-                    <ui-badge :variant="badgeVariant(getEffectiveRoundStatus(round))">{{
-                      badgeStatus(getEffectiveRoundStatus(round))
-                    }}</ui-badge>
                     <round-actions-popover
                       v-if="canManageTournament"
                       :roundId="round.id"
@@ -45,6 +41,13 @@
                   </div>
                 </div>
               </template>
+
+              <div class="round-status">
+                <span>Status:</span>
+                <ui-badge :variant="badgeVariant(getEffectiveRoundStatus(round))">
+                  {{ badgeStatus(getEffectiveRoundStatus(round)) }}
+                </ui-badge>
+              </div>
 
               <div class="round-dates">
                 <p class="text-muted">
@@ -133,6 +136,7 @@ import SubmitModal from '../modals/SubmitModal.vue'
 import RoundActionsPopover from './tournament-rounds/RoundActionsPopover.vue'
 import CreateRoundModal from './tournament-rounds/modals/CreateRoundModal.vue'
 import EditRoundModal from '../modals/EditRoundModal.vue'
+import UiSkeleton from '@/components/ui/UiSkeleton/UiSkeleton.vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useGetUserProfile } from '@/api/accounts/accounts'
 import {
@@ -264,7 +268,8 @@ function badgeStatus(status: RoundResponse['status']) {
 
 .header-right {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: end;
   gap: 0.4rem;
 }
 
@@ -282,6 +287,12 @@ function badgeStatus(status: RoundResponse['status']) {
   gap: 0.25rem;
 }
 
+.round-status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 .round-card {
   min-width: 0;
 }
@@ -297,5 +308,4 @@ function badgeStatus(status: RoundResponse['status']) {
     grid-template-columns: 1fr;
   }
 }
-
 </style>

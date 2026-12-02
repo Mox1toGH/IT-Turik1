@@ -44,10 +44,7 @@ export function useTeamCreateForm(): UseTeamCreateFormReturn {
   const { data: users, isLoading: isLoadingUsers, isLoadingError } = useListUsers()
 
   const createCandidateUsers = computed(() => {
-    return users.value?.items.filter((u) => {
-      if (u.id === user.value?.id) return false
-      return [u.username, u.email, u.full_name || ''].join(' ').toLowerCase()
-    })
+    return users.value?.items.filter((candidate) => candidate.id !== user.value?.id)
   })
 
   const selectedMembersCount = computed(() => form.fields.value.member_ids?.length ?? 0)

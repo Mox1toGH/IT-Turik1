@@ -68,7 +68,6 @@
 </template>
 
 <script setup lang="ts">
-import { truncateText } from '@/lib/utils'
 import UiConfirmModal from '@/components/ui/UiConfirmModal'
 import { ref } from 'vue'
 import { useNotification } from '@/composables/useNotification'
@@ -106,7 +105,7 @@ const { mutate: updateRegistration, isPending: isUpdating } = useDisqualifyTeamF
 function openDisqualifyModal(team: TournamentTeam) {
   pendingAction.value = { team, action: 'disqualified' }
   disqualificationReason.value = ''
-  confirmModalTitle.value = `Disqualify ${truncateText(team.name, 10)}`
+  confirmModalTitle.value = `Disqualify ${team.name}`
   confirmModalConfirmText.value = 'Disqualify'
   confirmModalVariant.value = 'danger'
   showConfirmModal.value = true
@@ -114,7 +113,7 @@ function openDisqualifyModal(team: TournamentTeam) {
 
 function openReactivateModal(team: TournamentTeam) {
   pendingAction.value = { team, action: 'activated' }
-  confirmModalTitle.value = `Reactivate ${truncateText(team.name, 10)}`
+  confirmModalTitle.value = `Reactivate ${team.name}`
   confirmModalConfirmText.value = 'Reactivate'
   confirmModalConfirmMessage.value = 'Are you sure you want to reactivate this team?'
   confirmModalVariant.value = 'default'

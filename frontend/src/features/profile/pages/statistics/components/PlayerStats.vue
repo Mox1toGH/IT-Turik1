@@ -63,10 +63,10 @@
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import StatCard from './StatCard.vue'
-import WinLossDonut from './charts/WinLossDonut.vue'
-import ScoreAreaChart from './charts/ScoreAreaChart.vue'
-import SegmentedProgressChart from './charts/SegmentedProgressChart.vue'
-import HeatmapGridChart from './charts/HeatmapGridChart.vue'
+import WinLossDonut from '@/components/shared/charts/WinLossDonut.vue'
+import ScoreAreaChart from '@/components/shared/charts/ScoreAreaChart.vue'
+import SegmentedProgressChart from '@/components/shared/charts/SegmentedProgressChart.vue'
+import HeatmapGridChart from '@/components/shared/charts/HeatmapGridChart.vue'
 
 interface PlayerStats {
   total_tournaments: number

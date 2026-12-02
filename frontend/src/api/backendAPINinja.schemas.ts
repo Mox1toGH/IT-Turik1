@@ -1526,7 +1526,6 @@ export interface TournamentArchiveDetailResponse {
   end_date: string;
   status: TournamentStatus;
   banner?: TournamentArchiveDetailResponseBanner;
-  teams: TeamSummaryResponse[];
   standings: ArchiveStandingResponse[];
   rounds: RoundShortResponse[];
 }

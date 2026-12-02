@@ -6,14 +6,6 @@
 
     <form id="round-form" class="round-form" @submit.prevent="handleSubmit">
       <div class="form-section">
-        <div class="form-section-heading">
-          <span class="step-marker">01</span>
-          <div>
-            <h3>Round details</h3>
-            <p>Give the round a clear name and describe what participants should expect.</p>
-          </div>
-        </div>
-
         <div class="form-grid">
           <label class="form-item title-field">
             <span class="form-label">Name</span>
@@ -46,14 +38,6 @@
       </div>
 
       <div class="form-section">
-        <div class="form-section-heading">
-          <span class="step-marker">02</span>
-          <div>
-            <h3>Schedule</h3>
-            <p>Choose when the round opens and when it ends.</p>
-          </div>
-        </div>
-
         <div class="schedule-grid">
           <label class="form-item">
             <span class="form-label">Start date/time</span>
@@ -110,14 +94,6 @@
       </div>
 
       <div class="form-section">
-        <div class="form-section-heading">
-          <span class="step-marker">03</span>
-          <div>
-            <h3>Requirements</h3>
-            <p>Define the technical expectations and required participant qualifications.</p>
-          </div>
-        </div>
-
         <div class="requirements-grid">
           <label class="form-item">
             <span class="form-label">Technical requirements</span>
@@ -152,14 +128,6 @@
       </div>
 
       <div class="form-section">
-        <div class="form-section-heading">
-          <span class="step-marker">04</span>
-          <div>
-            <h3>Evaluation</h3>
-            <p>Set the passing threshold and criteria used to evaluate submissions.</p>
-          </div>
-        </div>
-
         <div class="evaluation-grid">
           <label class="form-item passing-count-field">
             <span class="form-label">Passing count</span>
@@ -365,29 +333,6 @@ function handleSubmit() {
   border-bottom: 0;
 }
 
-.form-section-heading {
-  display: flex;
-  align-items: flex-start;
-  gap: 1rem;
-  margin-bottom: 1.4rem;
-}
-
-.form-section-heading h3 {
-  margin: 0;
-  color: var(--foreground);
-  font-family: var(--font-display);
-  font-size: var(--text-xl);
-  line-height: var(--text-xl--line-height);
-  font-weight: 800;
-}
-
-.form-section-heading p {
-  margin: 0.3rem 0 0;
-  color: var(--muted-foreground);
-  font-size: var(--text-sm);
-  line-height: var(--text-sm--line-height);
-}
-
 .form-grid,
 .schedule-grid,
 .requirements-grid,
@@ -432,8 +377,5 @@ function handleSubmit() {
     grid-template-columns: 1fr;
   }
 
-  .form-section-heading {
-    gap: 0.7rem;
-  }
 }
 </style>

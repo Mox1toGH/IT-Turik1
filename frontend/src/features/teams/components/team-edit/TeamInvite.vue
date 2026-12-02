@@ -17,7 +17,7 @@
             <template #skeleton>
               <ui-skeleton variant="rect" height="40px" width="100%" />
             </template>
-            <p v-if="userOptions.length === 0" class="text-muted">No users available to invite.</p>
+            <ui-empty-card v-if="userOptions.length === 0" message="No users available to invite." />
             <ui-select-search
               v-else
               placeholder="Select user"
@@ -43,6 +43,7 @@
 <script setup lang="ts">
 import UiButton from '@/components/ui/UiButton'
 import UiCard from '@/components/ui/UiCard'
+import UiEmptyCard from '@/components/ui/UiEmptyCard'
 import { UiQueryBlock, UiQueryField } from '@/components/query'
 import UiSkeleton from '@/components/ui/UiSkeleton'
 import { useNotification } from '@/composables/useNotification'

@@ -19,16 +19,6 @@
 
     <div>
       <ui-card class="register-card">
-        <template #header>
-          <div class="panel-header">
-            <span class="step-marker">01</span>
-            <div>
-              <p class="section-eyebrow">Join the platform</p>
-              <h2>Account details</h2>
-            </div>
-          </div>
-        </template>
-
         <div v-if="isSuccess" class="notice success">
           Registration completed. Check <strong>{{ form.fields.value.email }}</strong> to activate
           your account.
@@ -106,14 +96,6 @@
             </label>
 
             <div class="profile-fields">
-              <div class="panel-header profile-header">
-                <span class="step-marker">02</span>
-                <div>
-                  <p class="section-eyebrow">Profile</p>
-                  <h2>Additional info</h2>
-                </div>
-              </div>
-
               <label class="form-item">
                 <p class="form-label full-width">Full name</p>
                 <ui-input
@@ -342,16 +324,6 @@ function handleRegister() {
   display: flex;
   flex-direction: column;
   gap: 0.9rem;
-}
-
-.profile-fields {
-  margin-top: 0.2rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--border);
-}
-
-.profile-header {
-  margin-bottom: 0.1rem;
 }
 
 .full-width {

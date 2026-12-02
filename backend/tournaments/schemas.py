@@ -92,7 +92,6 @@ class TournamentArchiveDetailResponse(Schema):
     end_date: datetime
     status: TournamentStatus
     banner: str | None = None
-    teams: list[TeamSummaryResponse]
     standings: list[ArchiveStandingResponse]
     rounds: list[RoundShortResponse]
 

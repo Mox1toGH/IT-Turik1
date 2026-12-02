@@ -54,18 +54,20 @@
                     size="sm"
                     variant="secondary"
                     style="width: 100%"
-                    :disabled="loadingIds.has(team.id)"
+                    :disabled="loadingIds.has(team.id) || team.is_in_active_tournament"
                     @click="sendJoinRequest(team.id)"
                   >
                     <LoaderCircle class="animate-spin" v-if="loadingIds.has(team.id)" />
                     Request to join
                   </ui-button>
-                  <p
-                    v-else-if="team.is_in_active_tournament && user?.role === 'team'"
+                  <ui-badge
+                    v-if="team.is_in_active_tournament && user?.role === 'team'"
+                    variant="orange"
                     class="join-unavailable"
+                    role="status"
                   >
                     Requests are unavailable while this team is in an active tournament.
-                  </p>
+                  </ui-badge>
                   <ui-button asLink variant="secondary" size="sm" :to="`/teams/${team.id}`">
                     Open workspace
                   </ui-button>
@@ -90,6 +92,7 @@
 
 <script setup lang="ts">
 import UiButton from '@/components/ui/UiButton'
+import UiBadge from '@/components/ui/UiBadge'
 import UiCard from '@/components/ui/UiCard'
 import UiEmptyCard from '@/components/ui/UiEmptyCard'
 import UiPagination from '@/components/ui/UiPagination'
@@ -141,6 +144,9 @@ const otherTeamsPageItems = computed(() => {
 const { mutate: sendJoinRequestMutate } = useCreateTeamJoinRequest()
 
 const sendJoinRequest = (teamId: number) => {
+  const team = otherTeams.value.find((candidate) => candidate.id === teamId)
+  if (team?.is_in_active_tournament || loadingIds.value.has(teamId)) return
+
   loadingIds.value.add(teamId)
   sendJoinRequestMutate(
     { pk: teamId },
@@ -176,11 +182,13 @@ const sendJoinRequest = (teamId: number) => {
 }
 
 .join-unavailable {
-  margin: 0;
-  color: var(--muted-foreground);
-  font-size: var(--text-sm);
-  line-height: var(--text-sm--line-height);
-  text-align: center;
+  max-width: 100%;
+  white-space: normal;
+  line-height: 1.4;
+}
+
+.join-unavailable :deep(.badge) {
+  border-radius: var(--radius-sm);
 }
 
 .team-grid {

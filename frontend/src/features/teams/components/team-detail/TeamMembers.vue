@@ -30,7 +30,7 @@
               </div>
             </template>
 
-            <div class="member-list">
+            <div v-if="filteredMembers?.length" class="member-list">
               <article
                 class="member-card"
                 v-for="member in filteredMembers"
@@ -61,10 +61,8 @@
                 </div>
               </article>
 
-              <p v-if="filteredMembers?.length === 0" class="text-muted">
-                No accepted members match your search.
-              </p>
             </div>
+            <ui-empty-card v-else message="No accepted members match your search." />
           </ui-query-field>
         </ui-query-block>
       </section>
@@ -75,6 +73,7 @@
 <script setup lang="ts">
 import UiBadge from '@/components/ui/UiBadge'
 import UiCard from '@/components/ui/UiCard'
+import UiEmptyCard from '@/components/ui/UiEmptyCard'
 import UiSkeleton from '@/components/ui/UiSkeleton'
 import { UiQueryBlock, UiQueryField } from '@/components/query'
 import UserAvatar from '@/components/shared/UserAvatar.vue'

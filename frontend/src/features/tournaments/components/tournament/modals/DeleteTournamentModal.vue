@@ -16,9 +16,9 @@
         <ui-query-field>
           <template #skeleton><ui-skeleton variant="rect" width="100%" height="40px" /></template>
           <div class="delete-confirmation">
-            <ui-badge :title="tournament?.name" variant="red">{{
-              truncateText(tournament?.name || `Tournament ${props.tournamentId}`, 15)
-            }}</ui-badge>
+            <ui-badge :title="tournament?.name" variant="red">
+              {{ tournament?.name || `Tournament ${props.tournamentId}` }}
+            </ui-badge>
             <ui-input
               v-model="deleteConfirmInput"
               :placeholder="tournament?.name"
@@ -65,7 +65,6 @@ import UiSkeleton from '@/components/ui/UiSkeleton'
 import { useNotification } from '@/composables/useNotification'
 import { computed, ref } from 'vue'
 import { LoaderCircle } from 'lucide-vue-next'
-import { truncateText } from '@/lib/utils'
 import { useDeleteTournament, useGetTournament } from '@/api/tournaments/tournaments'
 import { useRouter } from 'vue-router'
 

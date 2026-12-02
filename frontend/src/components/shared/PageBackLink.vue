@@ -1,13 +1,6 @@
 <template>
   <div class="page-back-link-row">
-    <ui-button
-      v-if="to"
-      as-link
-      :to="to"
-      variant="link"
-      size="sm"
-      class="page-back-link"
-    >
+    <ui-button v-if="to" as-link :to="to" variant="link" size="sm" class="page-back-link">
       <ArrowLeft :size="17" aria-hidden="true" />
       {{ label }}
     </ui-button>
@@ -38,7 +31,7 @@ defineEmits<{
   align-items: center;
   width: 100%;
   padding-bottom: 0.75rem;
-  margin-bottom: 0.75rem;
+  margin-bottom: 1rem;
   border-bottom: 1px solid var(--border);
 }
 
