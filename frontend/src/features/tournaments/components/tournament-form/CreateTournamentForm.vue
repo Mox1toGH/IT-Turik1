@@ -1,0 +1,55 @@
+<template>
+  <tournament-form-fields
+    :form="form"
+    :pending="isPending"
+    pending-text="Creating..."
+    submit-text="Create tournament"
+    @submit="handleSubmit"
+  />
+</template>
+
+<script setup lang="ts">
+import { unref } from 'vue'
+import { useRouter } from 'vue-router'
+import { useCreateTournament } from '@/api/tournaments/tournaments'
+import { useForm } from '@/composables/useForm'
+import { useNotification } from '@/composables/useNotification'
+import { CreateTournamentSchema } from '@/schemas/tournaments.schema'
+import TournamentFormFields from './TournamentFormFields.vue'
+import {
+  createTournamentFormDefaults,
+  toTournamentPayload,
+  type TournamentFormFields as TournamentFormValues,
+} from '../../composables/useTournamentForm'
+
+const router = useRouter()
+const { showNotification } = useNotification()
+const form = useForm<TournamentFormValues>(
+  CreateTournamentSchema as never,
+  createTournamentFormDefaults(),
+)
+const { mutate: createTournament, isPending } = useCreateTournament()
+
+function handleSubmit() {
+  const values = unref(form.fields)
+  if (!form.validate()) return
+
+  createTournament(
+    { data: toTournamentPayload(values) },
+    {
+      onSuccess() {
+        void router.push('/tournaments')
+      },
+      onError(error) {
+        for (const [field, messages] of Object.entries(error?.details ?? {})) {
+          form.setError(
+            field,
+            Array.isArray(messages) ? (messages[0] ?? 'Invalid value') : messages,
+          )
+        }
+        showNotification(error.message, 'error')
+      },
+    },
+  )
+}
+</script>
