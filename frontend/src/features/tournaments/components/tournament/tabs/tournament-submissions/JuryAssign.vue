@@ -97,6 +97,7 @@
 import UiButton from '@/components/ui/UiButton'
 import UiCard from '@/components/ui/UiCard'
 import UiEmptyCard from '@/components/ui/UiEmptyCard'
+import UiSkeleton from '@/components/ui/UiSkeleton'
 import { UiQueryBlock, UiQueryField } from '@/components/query'
 import { onBeforeUnmount, onMounted } from 'vue'
 import { onBeforeRouteLeave, onBeforeRouteUpdate } from 'vue-router'
