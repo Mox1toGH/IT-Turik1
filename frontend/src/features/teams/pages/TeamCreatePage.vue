@@ -11,10 +11,6 @@
     <form class="team-form" @submit.prevent="teamForm.handleFormSubmit">
       <ui-card class="team-form-panel">
         <div class="team-form-section">
-          <div class="section-header">
-            <h2>Identity</h2>
-            <p>Add the essentials people will see in the team directory.</p>
-          </div>
           <div class="identity-grid">
             <label class="form-item">
               <p class="form-label">Team name</p>
@@ -80,10 +76,6 @@
 
       <ui-card class="team-form-panel">
         <div class="team-form-section">
-          <div class="section-header">
-            <h2>Contact</h2>
-            <p>Add optional handles for quick communication.</p>
-          </div>
           <div class="contact-grid">
             <label class="form-item">
               <p class="form-label">Telegram</p>
