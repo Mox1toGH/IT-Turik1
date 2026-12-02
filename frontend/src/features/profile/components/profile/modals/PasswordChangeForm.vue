@@ -15,6 +15,20 @@
         </small>
       </label>
 
+      <div class="reset-hint">
+        <span>Forgot your current password?</span>
+        <ui-button
+          type="button"
+          variant="link"
+          size="sm"
+          :disabled="isSendingReset"
+          @click="sendResetEmail"
+        >
+          <LoaderCircle class="animate-spin" v-if="isSendingReset" :size="13" />
+          Send reset email
+        </ui-button>
+      </div>
+
       <label class="field">
         <span class="label">New password</span>
         <ui-password-field
@@ -42,20 +56,9 @@
           {{ form.errors.value.confirm_password }}
         </small>
       </label>
-
-      <div class="reset-hint">
-        <span>Forgot your current password?</span>
-        <ui-button type="button" size="sm" :disabled="isSendingReset" @click="sendResetEmail">
-          <LoaderCircle class="animate-spin" v-if="isSendingReset" />
-          Send reset email
-        </ui-button>
-      </div>
     </div>
 
     <div class="footer-actions">
-      <ui-button v-if="showBack" type="button" variant="secondary" @click="emit('back')">
-        Back to profile
-      </ui-button>
       <ui-button type="submit" :disabled="isChangingPassword">
         <LoaderCircle class="animate-spin" v-if="isChangingPassword" />
         Update password
@@ -79,16 +82,11 @@ interface PasswordForm {
   confirm_password: string
 }
 
-const props = withDefaults(
-  defineProps<{
-    userEmail?: string
-    showBack?: boolean
-  }>(),
-  { showBack: true },
-)
+const props = defineProps<{
+  userEmail?: string
+}>()
 
 const emit = defineEmits<{
-  back: []
   saved: []
 }>()
 
@@ -176,23 +174,20 @@ defineExpose({ reset: form.reset, isSubmitting: isChangingPassword })
 .reset-hint {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.8rem;
-  border-radius: var(--radius-sm);
-  background: var(--subtle);
+  flex-wrap: wrap;
+  gap: 0.15rem 0.4rem;
+  margin-top: -0.35rem;
 }
 
 .reset-hint span {
   color: var(--muted-foreground);
-  font-size: var(--text-sm);
-  line-height: var(--text-sm--line-height);
-  font-weight: 600;
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
 }
 
 .reset-hint :deep(button) {
-  flex-shrink: 0;
   width: auto;
+  font-size: var(--text-xs) !important;
 }
 
 .footer-actions {
@@ -200,13 +195,6 @@ defineExpose({ reset: form.reset, isSubmitting: isChangingPassword })
   justify-content: flex-end;
   gap: 8px;
   flex-wrap: wrap;
-}
-
-@media (max-width: 480px) {
-  .reset-hint {
-    justify-content: center;
-    text-align: center;
-  }
 }
 
 @media (max-width: 760px) {

@@ -91,14 +91,6 @@
       <ui-button
         type="button"
         variant="secondary"
-        :disabled="isFormDisabled"
-        @click="emit('change-password')"
-      >
-        Change password
-      </ui-button>
-      <ui-button
-        type="button"
-        variant="secondary"
         :disabled="isUpdatingProfile || isFormDisabled"
         @click="emit('cancel')"
       >
@@ -134,7 +126,6 @@ interface ProfileForm {
 
 const emit = defineEmits<{
   cancel: []
-  'change-password': []
   saved: []
 }>()
 
