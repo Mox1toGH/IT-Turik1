@@ -26,7 +26,6 @@
         </template>
         <template v-if="user">
           <section class="stats-shell">
-            <h2 class="stats-title">{{ sectionTitle }}</h2>
             <ui-query-block v-if="hasStats" :query="activeQuery">
               <template #error>
                 <p class="error-text">Unable to load stats right now. Please try again.</p>
@@ -92,15 +91,9 @@ const { data: user } = userQuery
 const isAdmin = computed(() => Boolean(user.value?.is_staff))
 const isTeamRole = computed(() => hasRole(user.value, 'team'))
 const isOrganizer = computed(() => hasRole(user.value, 'organizer'))
-const isJury = computed(() => hasRole(user.value, 'jury'))
 const isPlayerActive = computed(() => !!user.value && isTeamRole.value && !isAdmin.value)
 const hasStats = computed(() => isAdmin.value || isTeamRole.value)
-const sectionTitle = computed(() => {
-  if (isAdmin.value) return 'System Stats'
-  if (isOrganizer.value) return 'Organizer workspace'
-  if (isJury.value) return 'Jury workspace'
-  return 'My stats'
-})
+
 const roleSummary = computed(() =>
   isOrganizer.value
     ? 'Participant statistics do not apply to organizer accounts.'
