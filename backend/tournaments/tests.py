@@ -611,7 +611,7 @@ class TournamentApiTests(APITestCase):
         returned_ids = {item['id'] for item in data}
         self.assertIn(own_submission.id, returned_ids)
 
-    def test_tournament_submissions_excludes_disqualified_team_submissions(self):
+    def test_admin_tournament_submissions_exclude_disqualified_team_submissions(self):
         tournament = Tournament.objects.create(
             created_by=self.admin,
             status=Tournament.STATUS_RUNNING,
@@ -651,13 +651,12 @@ class TournamentApiTests(APITestCase):
             created_by=other_captain,
         )
 
-        authenticate(self.client, self.captain)
+        authenticate(self.client, self.admin)
         url = reverse('ninja-api:tournament_submissions', kwargs={'id': tournament.id})
         response = self.client.get(url)
 
-        data = response.json()['items']
-
         self.assertEqual(response.status_code, status.HTTP_200_OK)
+        data = response.json()['items']
         self.assertEqual(len(data), 0)
 
     def test_admin_tournament_submissions_do_not_include_other_tournament_submissions(self):
