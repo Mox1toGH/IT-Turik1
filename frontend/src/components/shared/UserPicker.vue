@@ -10,7 +10,7 @@
       autocomplete="off"
     />
 
-    <section v-if="selectedUsers.length" class="selected-users" aria-live="polite">
+    <section class="selected-users" aria-live="polite">
       <p class="selected-heading">{{ selectedLabel }} ({{ selectedUsers.length }})</p>
       <ul class="selected-list">
         <li v-for="user in selectedUsers" :key="user.id" class="selected-user">
@@ -146,6 +146,7 @@ function toggleUser(userId: number) {
 .selected-users {
   display: grid;
   gap: 0.5rem;
+  min-height: 4.5rem;
 }
 
 .selected-heading,
@@ -157,11 +158,13 @@ function toggleUser(userId: number) {
 
 .selected-list {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 0.45rem;
   margin: 0;
   padding: 0;
   list-style: none;
+  min-width: 0;
+  overflow-x: auto;
 }
 
 .selected-user {

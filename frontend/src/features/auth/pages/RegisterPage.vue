@@ -24,7 +24,7 @@
           your account.
         </div>
 
-        <form v-else @submit.prevent="handleRegister" class="register-form">
+        <form v-else novalidate @submit.prevent="handleRegister" class="register-form">
           <div class="register-fields">
             <div class="form-grid">
               <label class="form-item">

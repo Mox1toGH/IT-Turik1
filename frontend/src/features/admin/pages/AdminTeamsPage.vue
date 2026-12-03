@@ -56,7 +56,7 @@
     <ui-modal v-model="isRenameModalOpen" @close="selectedTeam = null">
       <template #title>Rename team · {{ selectedTeam?.name }}</template>
       <div v-if="selectedTeam" class="modal-content">
-        <form class="form-field" @submit.prevent="renameTeam">
+        <form class="form-field" novalidate @submit.prevent="renameTeam">
           <label for="team-name">Team name</label>
           <ui-input id="team-name" v-model="nameDraft" autofocus required maxlength="255" />
         </form>

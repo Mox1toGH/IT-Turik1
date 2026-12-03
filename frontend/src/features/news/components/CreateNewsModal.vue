@@ -11,7 +11,7 @@
       <span class="text-muted">Admins and organizers only</span>
     </div>
 
-    <form class="create-form" @submit.prevent="handleSubmit">
+    <form class="create-form" novalidate @submit.prevent="handleSubmit">
       <label class="form-item">
         <span class="form-label">Title</span>
         <ui-input

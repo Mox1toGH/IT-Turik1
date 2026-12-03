@@ -4,7 +4,7 @@
       <h3>Edit event</h3>
     </template>
 
-    <form class="edit-form">
+    <form class="edit-form" novalidate>
       <label class="form-item">
         <p class="form-label">Title</p>
         <ui-input

@@ -12,7 +12,7 @@
       </template>
 
       <ui-query-block :query="userQuery">
-        <form class="form-grid" @submit.prevent="handleSubmit">
+        <form class="form-grid" novalidate @submit.prevent="handleSubmit">
           <div class="form-item">
             <label class="form-label"> Username </label>
             <ui-query-field>

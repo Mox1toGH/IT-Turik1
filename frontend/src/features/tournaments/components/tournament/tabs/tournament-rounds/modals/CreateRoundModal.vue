@@ -4,7 +4,7 @@
       <h2>Create round</h2>
     </template>
 
-    <form id="round-form" class="round-form" @submit.prevent="handleSubmit">
+    <form id="round-form" class="round-form" novalidate @submit.prevent="handleSubmit">
       <div class="form-section">
         <div class="form-grid">
           <label class="form-item title-field">

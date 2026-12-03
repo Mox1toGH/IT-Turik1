@@ -8,7 +8,7 @@
       </div>
     </header>
 
-    <form class="team-form" @submit.prevent="teamForm.handleFormSubmit">
+    <form class="team-form" novalidate @submit.prevent="teamForm.handleFormSubmit">
       <ui-card class="team-form-panel">
         <div class="team-form-section">
           <div class="identity-grid">
@@ -118,7 +118,7 @@
           :is-loading="teamForm.isLoadingUsers.value"
           :is-error="isLoadingError"
         />
-        <small v-if="teamForm.form.errors.value.member_ids" class="text-error">
+        <small class="team-field-error text-error" role="alert">
           {{ teamForm.form.errors.value.member_ids }}
         </small>
       </ui-card>
@@ -230,6 +230,11 @@ const isLoadingError = computed(
 .form-actions {
   display: flex;
   justify-content: flex-end;
+}
+
+.team-field-error {
+  display: block;
+  min-height: 1.25rem;
 }
 
 @media (max-width: 760px) {

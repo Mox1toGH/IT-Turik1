@@ -46,7 +46,7 @@
             </template>
           </ui-query-field>
 
-          <form class="generator" @submit.prevent="handleGenerate">
+          <form class="generator" novalidate @submit.prevent="handleGenerate">
             <div class="form-item">
               <label class="form-label"> Role </label>
               <ui-select

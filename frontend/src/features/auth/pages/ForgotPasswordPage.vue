@@ -7,7 +7,7 @@
       </div>
 
       <ui-card class="form-panel">
-        <form class="forgot-form" @submit.prevent="handleSubmit">
+        <form class="forgot-form" novalidate @submit.prevent="handleSubmit">
           <label class="field">
             <span class="label">Email</span>
             <ui-input
@@ -35,7 +35,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 
 import UiButton from '@/components/ui/UiButton'
 import UiCard from '@/components/ui/UiCard'
@@ -47,7 +47,14 @@ import { useRequestPasswordReset } from '@/api/accounts/accounts'
 const email = ref('')
 
 const { showNotification } = useNotification()
-const { mutate: forgotPassword, isPending: isLoading, error } = useRequestPasswordReset()
+const {
+  mutate: forgotPassword,
+  isPending: isLoading,
+  error,
+  reset: resetRequest,
+} = useRequestPasswordReset()
+
+watch(email, () => resetRequest())
 
 const handleSubmit = () => {
   forgotPassword(

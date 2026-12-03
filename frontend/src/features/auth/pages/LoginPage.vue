@@ -8,7 +8,7 @@
         </header>
       </template>
 
-      <form @submit.prevent="handleLogin" class="auth-form">
+      <form novalidate @submit.prevent="handleLogin" class="auth-form">
         <label class="form-item">
           <p class="form-label">Username</p>
           <ui-input
