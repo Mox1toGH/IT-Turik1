@@ -3,6 +3,7 @@ import logging
 from urllib.parse import urlencode
 
 import httpx
+import phonenumbers
 from asgiref.sync import sync_to_async
 from django.conf import settings
 from django.contrib.auth import authenticate
@@ -482,6 +483,39 @@ def get_user_profile(request):
 def update_user_profile(request, payload: UserUpdateRequest):
     user = request.user
     data = payload.model_dump(exclude_unset=True)
+
+    profile_errors = {}
+    for field, max_length in (('full_name', 255), ('city', 100)):
+        if field not in data:
+            continue
+        value = data[field]
+        if value is None or not value.strip():
+            profile_errors[field] = 'This field cannot be empty.'
+        elif len(value) > max_length:
+            profile_errors[field] = f'Ensure this field has no more than {max_length} characters.'
+        else:
+            data[field] = value.strip()
+
+    if 'phone' in data:
+        phone = data['phone']
+        if phone is None or not phone.strip():
+            profile_errors['phone'] = 'Enter a valid phone number.'
+        elif len(phone.strip()) > 20:
+            profile_errors['phone'] = 'Ensure this field has no more than 20 characters.'
+        else:
+            phone = phone.strip()
+            try:
+                parsed_phone = phonenumbers.parse(phone, 'UA')
+            except phonenumbers.NumberParseException:
+                profile_errors['phone'] = 'Enter a valid phone number.'
+            else:
+                if not phonenumbers.is_valid_number(parsed_phone):
+                    profile_errors['phone'] = 'Enter a valid phone number.'
+                else:
+                    data['phone'] = phone
+
+    if profile_errors:
+        raise_api_error(HTTPStatus.BAD_REQUEST, 'Validation failed.', profile_errors)
 
     if "role" in data:
         raise_api_error(
