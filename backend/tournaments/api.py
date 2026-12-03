@@ -363,6 +363,7 @@ def _archive_base_response_data(tournament, request):
         'description': tournament.description,
         'start_date': tournament.start_date,
         'end_date': tournament.end_date,
+        'finished_at': tournament.finished_at,
         'status': tournament.status,
         'banner': absolute_media_url(tournament.banner, {'request': request}),
         'standings': [_archive_standing_response_data(entry) for entry in entries],

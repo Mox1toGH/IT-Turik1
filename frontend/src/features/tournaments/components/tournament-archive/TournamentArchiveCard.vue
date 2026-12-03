@@ -15,9 +15,9 @@
       <div class="archive-meta">
         <div class="archive-date">
           <p>Finished:</p>
-          <p>{{ formatDate(tournament.end_date) }}</p>
+          <p>{{ formatDate(tournament.finished_at ?? tournament.end_date, { showHours: true }) }}</p>
         </div>
-        <p class="archive-count">{{ tournament.standings.length }} standings</p>
+        <p class="archive-count">{{ standingsLabel }}</p>
       </div>
     </div>
 
@@ -36,6 +36,7 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import type { TournamentArchive } from '@/features/tournaments/types'
 import UiCard from '@/components/ui/UiCard'
 import UiButton from '@/components/ui/UiButton'
@@ -46,7 +47,12 @@ interface Props {
   tournament: TournamentArchive
 }
 
-defineProps<Props>()
+const props = defineProps<Props>()
+const standingsLabel = computed(() => {
+  const count = props.tournament.standings.length
+  if (count === 0) return 'No standings'
+  return `${count} ${count === 1 ? 'standing' : 'standings'}`
+})
 </script>
 
 <style scoped>

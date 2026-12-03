@@ -4,7 +4,7 @@
       <h3>Submit round</h3>
     </template>
 
-    <form class="submit-form">
+    <form class="submit-form" novalidate>
       <label class="form-item">
         <p class="form-label">GitHub repository URL (required)</p>
         <ui-input

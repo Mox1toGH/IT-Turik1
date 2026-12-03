@@ -56,6 +56,16 @@
               <p class="text-muted invitation-date">
                 Invited {{ formatDate(invitation.created_at, { showHours: true }) }}
               </p>
+
+              <ui-button
+                v-if="invitation.status === 'invited'"
+                size="sm"
+                variant="danger"
+                :disabled="revokingInvitationId === invitation.id"
+                @click="revokeInvitation(invitation.id)"
+              >
+                {{ revokingInvitationId === invitation.id ? 'Canceling...' : 'Cancel invitation' }}
+              </ui-button>
             </ui-card>
           </div>
         </template>
@@ -71,17 +81,25 @@ import UiEmptyCard from '@/components/ui/UiEmptyCard'
 import { UiQueryBlock, UiQueryField } from '@/components/query'
 import UiSkeleton from '@/components/ui/UiSkeleton'
 import UserAvatar from '@/components/shared/UserAvatar.vue'
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { formatDate } from '@/lib/date'
 import type { TeamInvitation } from '@/features/teams/types'
 import type { QueryLike } from '@/composables/useQueryState'
+import UiButton from '@/components/ui/UiButton'
+import { useRevokeTeamInvitation } from '@/api/teams/teams'
+import { useNotification } from '@/composables/useNotification'
 
 interface Props {
+  teamId: number
   invitations: TeamInvitation[]
   query: QueryLike
+  refetch?: () => Promise<unknown>
 }
 
 const props = defineProps<Props>()
+const { showNotification } = useNotification()
+const { mutate: revoke } = useRevokeTeamInvitation()
+const revokingInvitationId = ref<number | null>(null)
 
 const isEmpty = computed(() => props.invitations.length === 0)
 
@@ -93,6 +111,24 @@ const invitationVariant = (status: string): Variants => {
   if (status === 'accepted') return 'green'
   if (status === 'declined') return 'red'
   return 'orange'
+}
+
+function revokeInvitation(invitationId: number) {
+  if (revokingInvitationId.value !== null) return
+  revokingInvitationId.value = invitationId
+  revoke(
+    { pk: props.teamId, invitationId },
+    {
+      onSuccess: () => {
+        showNotification('Invitation canceled.', 'success')
+        void props.refetch?.()
+      },
+      onError: (error) => showNotification(error.message || 'Unable to cancel invitation.', 'error'),
+      onSettled: () => {
+        revokingInvitationId.value = null
+      },
+    },
+  )
 }
 </script>
 

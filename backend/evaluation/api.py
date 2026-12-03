@@ -69,6 +69,7 @@ def _round_short_response_data(round_obj):
             for criterion in round_obj.criteria
         ],
         'tournament': round_obj.tournament_id,
+        'tournament_name': round_obj.tournament.name,
     }
 
 

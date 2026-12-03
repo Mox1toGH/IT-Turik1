@@ -22,7 +22,7 @@
           <a :href="githubUrl" target="_blank" rel="noopener noreferrer">{{ githubUrl }}</a>
         </p>
         <p v-if="demoVideoUrl" class="link-row">
-          <span class="link-label">Demo Video:</span>
+          <span class="link-label">Demo URL:</span>
           <a :href="demoVideoUrl" target="_blank" rel="noopener noreferrer">{{ demoVideoUrl }}</a>
         </p>
         <p v-if="liveDemoUrl" class="link-row">

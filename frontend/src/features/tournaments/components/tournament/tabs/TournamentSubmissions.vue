@@ -23,7 +23,16 @@
           <submissions-list-skeleton />
         </template>
 
-        <ui-empty-card v-if="isEmpty" :title="emptyText" :message="emptyHint" />
+        <ui-empty-card v-if="isEmpty" :title="emptyText" :message="emptyHint">
+          <template #actions>
+            <ui-button
+              v-if="submissions.length === 0 && activeRound"
+              @click="isSubmitOpen = true"
+            >
+              Submit for {{ activeRound.name }}
+            </ui-button>
+          </template>
+        </ui-empty-card>
         <div v-else class="submissions-list">
           <div
             v-for="submission in filteredSubmissions"
@@ -162,6 +171,13 @@
         </div>
       </ui-query-field>
     </ui-query-block>
+    <SubmitModal
+      v-if="activeRound"
+      v-model="isSubmitOpen"
+      :round-id="activeRound.id"
+      :round-name="activeRound.name"
+      :tournament-id="props.tournamentId"
+    />
   </ui-card>
 </template>
 
@@ -179,6 +195,7 @@ import { FileCheck } from 'lucide-vue-next'
 import { formatDate } from '@/lib/date'
 import { computed, ref } from 'vue'
 import EditSubmissionModal from './tournament-submissions/EditSubmissionModal.vue'
+import SubmitModal from '../modals/SubmitModal.vue'
 import { useListMyTeamSubmissions, useListRounds } from '@/api/tournaments/tournaments'
 import { getErrorCode } from '@/composables/useQueryState'
 import type { RoundStatus } from '@/api/backendAPINinja.schemas.ts'
@@ -189,6 +206,7 @@ interface Props {
 
 const props = defineProps<Props>()
 const isEditOpen = ref(false)
+const isSubmitOpen = ref(false)
 
 const submissionsQuery = useListMyTeamSubmissions(props.tournamentId)
 const submissions = computed(() => submissionsQuery.data.value?.items ?? [])
@@ -216,6 +234,10 @@ const filterOptions = computed(() =>
     value: round.name ?? '',
     label: round.name ?? '',
   })),
+)
+
+const activeRound = computed(
+  () => rounds.value?.items.find((round) => round.status === 'active') ?? null,
 )
 
 const filterOption = ref<string[]>([])

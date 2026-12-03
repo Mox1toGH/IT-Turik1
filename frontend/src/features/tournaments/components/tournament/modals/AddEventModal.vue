@@ -4,7 +4,7 @@
       <h3>Create event</h3>
     </template>
 
-    <form class="add-form">
+    <form class="add-form" novalidate>
       <label class="form-item">
         <p class="form-label">Title</p>
         <ui-input

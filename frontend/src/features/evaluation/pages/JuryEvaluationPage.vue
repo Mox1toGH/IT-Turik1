@@ -38,9 +38,8 @@
                 min-width="220px"
                 placeholder="Filter by tournament"
                 align-to="left"
-                :is-loading="isLoading || isTournamentsLoading"
-                :is-error="isError || isTournamentsError"
-                error="Failed to fetch tournaments"
+                :is-loading="isLoading"
+                :is-error="isError"
               />
               <ui-select
                 v-model="evaluationStatus"
@@ -95,7 +94,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useListJuryAssignments } from '@/api/evaluation/evaluation'
-import { useListTournaments } from '@/api/tournaments/tournaments'
 import UiPagination from '@/components/ui/UiPagination'
 import UiSelect from '@/components/ui/UiSelect'
 import UiCard from '@/components/ui/UiCard'
@@ -110,19 +108,7 @@ import {
 const assignmentsQuery = useListJuryAssignments()
 const { data: assignmentsResponse, isLoading, isError, refetch } = assignmentsQuery
 
-const {
-  data: tournamentsResponse,
-  isLoading: isTournamentsLoading,
-  isError: isTournamentsError,
-} = useListTournaments(
-  computed(() => ({
-    page: 1,
-    page_size: 200,
-  })),
-)
-
 const assignments = computed(() => assignmentsResponse.value?.items ?? [])
-const tournaments = computed(() => tournamentsResponse.value?.data ?? [])
 
 const evaluationStatusOptions = EVALUATION_STATUS_OPTIONS
 
@@ -138,7 +124,7 @@ const {
   totalCount,
   evaluatedCount,
   progressPercent,
-} = useEvaluationFilters(assignments, tournaments)
+} = useEvaluationFilters(assignments)
 </script>
 
 <style scoped>

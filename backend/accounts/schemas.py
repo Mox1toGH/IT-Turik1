@@ -203,6 +203,20 @@ class UserUpdateRequest(Schema):
     city: Optional[str] = None
     password: str | None = None
 
+
+class AdminUserResponse(Schema):
+    id: int
+    username: str
+    email: str
+    full_name: str
+    role: UserRole
+    is_active: bool
+
+
+class AdminUserUpdateRequest(Schema):
+    role: UserRole | None = None
+    is_active: bool | None = None
+
 class UserAvatarResponse(AvatarSchema):
     pass
 

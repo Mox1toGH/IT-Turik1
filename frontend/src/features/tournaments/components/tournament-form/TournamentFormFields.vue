@@ -1,5 +1,5 @@
 <template>
-  <form class="tournament-form" @submit.prevent="$emit('submit')">
+  <form class="tournament-form" novalidate @submit.prevent="$emit('submit')">
     <ui-card class="form-panel">
       <div class="basics-fields-grid">
         <label class="form-item">

@@ -28,6 +28,8 @@ def validation_error_handler(request, exc):
     for error in exc.errors:
         loc = error.get("loc", [])
         message = error.get("msg", "Invalid value.")
+        if message.startswith("Value error, "):
+            message = message.removeprefix("Value error, ")
 
         if loc:
             field = loc[-1]

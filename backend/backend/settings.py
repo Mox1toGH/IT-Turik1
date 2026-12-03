@@ -55,6 +55,27 @@ PROFILING_ENABLED = env_bool("PROFILING_ENABLED", False)
 
 LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO").upper()
 
+# Authentication throttling uses Django's default cache (Redis in deployments
+# configured with REDIS_URL). Rates use Django Ninja's number/period format.
+AUTH_LOGIN_RATE = os.getenv("AUTH_LOGIN_RATE", "5/min")
+AUTH_LOGIN_IP_RATE = os.getenv("AUTH_LOGIN_IP_RATE", "30/min")
+AUTH_REGISTER_IP_RATE = os.getenv("AUTH_REGISTER_IP_RATE", "5/hour")
+AUTH_PASSWORD_RESET_RATE = os.getenv("AUTH_PASSWORD_RESET_RATE", "3/hour")
+AUTH_PASSWORD_RESET_IP_RATE = os.getenv("AUTH_PASSWORD_RESET_IP_RATE", "10/hour")
+AUTH_PASSWORD_RESET_CONFIRM_IP_RATE = os.getenv(
+    "AUTH_PASSWORD_RESET_CONFIRM_IP_RATE", "20/hour"
+)
+AUTH_CHANGE_PASSWORD_USER_RATE = os.getenv("AUTH_CHANGE_PASSWORD_USER_RATE", "5/15m")
+AUTH_CHANGE_PASSWORD_IP_RATE = os.getenv("AUTH_CHANGE_PASSWORD_IP_RATE", "20/hour")
+
+# Set to the number of trusted reverse proxies in front of Django so forwarded
+# client IPs are parsed correctly. Use 0 when clients connect directly.
+NINJA_NUM_PROXIES = (
+    int(os.environ["NINJA_NUM_PROXIES"])
+    if os.getenv("NINJA_NUM_PROXIES")
+    else None
+)
+
 PROJECT_LOGGERS = [
     "accounts",
     "teams",

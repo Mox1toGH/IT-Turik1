@@ -124,11 +124,36 @@ const webUrl = (requiredMessage: string, formatMessage: string, protocolMessage:
     }, protocolMessage),
   )
 
+const githubRepositoryUrl = webUrl(
+  'GitHub repository URL is required',
+  'Invalid GitHub repository URL format',
+  'GitHub repository URL must use http:// or https://',
+)
+
+const isGithubRepositoryUrl = (value: string) => {
+  try {
+    const url = new URL(value)
+    return (
+      url.protocol === 'https:' &&
+      url.hostname.toLowerCase() === 'github.com' &&
+      !url.username &&
+      !url.password &&
+      !url.search &&
+      !url.hash &&
+      /^\/[\w-]+\/[\w-]+(?:\/tree\/[\w-]+)?\/?$/.test(url.pathname)
+    )
+  } catch {
+    return false
+  }
+}
+
 export const SubmitRoundSchema = v.object({
-  github_url: webUrl(
-    'GitHub URL is required',
-    'Invalid GitHub URL format',
-    'GitHub URL must use http:// or https://',
+  github_url: v.pipe(
+    githubRepositoryUrl,
+    v.check(
+      isGithubRepositoryUrl,
+      'Enter a GitHub URL in the format https://github.com/owner/repository or https://github.com/owner/repository/tree/branch.',
+    ),
   ),
   demo_video_url: webUrl(
     'Demo URL is required',

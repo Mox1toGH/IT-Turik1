@@ -102,6 +102,7 @@ class RoundShortResponse(Schema):
     status: str
     criteria: list[CriterionResponse]
     tournament: int
+    tournament_name: str
 
 class JuryAssignmentResponse(Schema):
     id: int

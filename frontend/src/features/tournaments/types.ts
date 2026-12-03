@@ -59,6 +59,7 @@ export interface TournamentArchive {
   description: string
   start_date: string
   end_date: string
+  finished_at?: string | null
   status: TournamentStatus
   banner?: string | null
   standings: ArchiveStanding[]

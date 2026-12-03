@@ -22,7 +22,7 @@ describe('toTournamentUpdatePayload', () => {
   })
 
   it('sends null when a numeric capacity limit is cleared', () => {
-    const original = createTournamentFormDefaults()
+    const original = { ...createTournamentFormDefaults(), max_teams: 8 }
     const values = { ...original, max_teams: null }
 
     expect(toTournamentUpdatePayload(values, original)).toEqual({ max_teams: null })

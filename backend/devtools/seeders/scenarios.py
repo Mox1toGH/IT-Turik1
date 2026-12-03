@@ -21,6 +21,7 @@ from __future__ import annotations
 from collections import OrderedDict
 
 from django.db import transaction
+from django.utils import timezone
 
 from evaluation.leaderboard_service import save_leaderboard_snapshot
 from evaluation.models import JuryAssignment, SubmissionEvaluation
@@ -751,7 +752,8 @@ def seed_evaluated_rounds(rng: Rng, users: dict, tournaments: OrderedDict, teams
     # writes both the per-round entries and the tournament-level standings that
     # the archive view reads.
     finished.status = Tournament.STATUS_FINISHED
-    finished.save(update_fields=['status', 'updated_at'])
+    finished.finished_at = timezone.now()
+    finished.save(update_fields=['status', 'finished_at', 'updated_at'])
     finished.refresh_from_db()
     save_leaderboard_snapshot(tournament_id=finished.id, round_id=last_round.id)
 

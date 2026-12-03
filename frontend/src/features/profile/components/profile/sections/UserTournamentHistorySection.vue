@@ -39,7 +39,7 @@
                   <div class="history-head">
                     <h3 class="history-title">{{ item.tournament_name }}</h3>
                     <ui-badge :variant="statusVariant(item.tournament_status)">
-                      {{ item.tournament_status }}
+                      {{ statusLabel(item.tournament_status) }}
                     </ui-badge>
                   </div>
                 </template>
@@ -148,6 +148,14 @@ const statusVariant = (status?: string) => {
   if (status === 'running') return 'green'
   if (status === 'registration') return 'orange'
   return 'gray'
+}
+
+const statusLabel = (status?: string) => {
+  if (status === 'registration') return 'Registration open'
+  if (status === 'running') return 'In progress'
+  if (status === 'finished') return 'Finished'
+  if (status === 'draft') return 'Draft'
+  return 'Unknown'
 }
 </script>
 

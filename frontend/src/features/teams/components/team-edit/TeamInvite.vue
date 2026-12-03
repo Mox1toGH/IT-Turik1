@@ -4,7 +4,11 @@
       <div class="panel-header">
         <div>
           <h2>Invite someone</h2>
-          <p class="text-muted">Add a teammate by invitation.</p>
+          <p class="text-muted">
+            {{ props.team.is_in_active_tournament
+              ? 'Invitations are unavailable while this team is in an active tournament.'
+              : 'Add a teammate by invitation.' }}
+          </p>
         </div>
       </div>
     </template>
@@ -23,6 +27,7 @@
               placeholder="Select user"
               v-model="addMemberSelection"
               :options="userOptions"
+              :disabled="props.team.is_in_active_tournament"
             />
           </ui-query-field>
         </ui-query-block>
@@ -30,7 +35,7 @@
 
       <ui-button
         class="invite-btn"
-        :disabled="addMemberLoading || isLoadingUsers || !addMemberSelection"
+        :disabled="props.team.is_in_active_tournament || addMemberLoading || isLoadingUsers || !addMemberSelection"
         @click="addMember"
       >
         <LoaderCircle class="animate-spin" v-if="addMemberLoading" />

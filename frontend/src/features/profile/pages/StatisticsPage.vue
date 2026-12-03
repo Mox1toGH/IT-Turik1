@@ -94,7 +94,7 @@ const hasStats = computed(() => isTeamRole.value)
 
 const roleSummary = computed(() => {
   if (isAdmin.value) return 'System statistics are available in the Admin section.'
-  if (isOrganizer.value) return 'Participant statistics do not apply to organizer accounts.'
+  if (isOrganizer.value) return 'Manage your tournaments and team registrations from the Tournaments page.'
   if (hasRole(user.value, 'jury')) return 'Participant statistics do not apply to jury accounts.'
   return 'Participant statistics are not available for this account.'
 })

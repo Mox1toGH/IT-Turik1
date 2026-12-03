@@ -47,10 +47,23 @@
                     Invited by: {{ invitation.invited_by?.username || 'Unknown user' }}
                   </ui-badge>
                 </div>
+                <p class="team-preview-meta">
+                  Captain: {{ invitation.team.captain_name }} ·
+                  {{ invitation.team.members_count }}
+                  {{ invitation.team.members_count === 1 ? 'member' : 'members' }}
+                </p>
               </div>
 
               <template #footer>
                 <div class="row-actions">
+                  <ui-button
+                    as-link
+                    variant="secondary"
+                    size="sm"
+                    :to="`/teams/${invitation.team.id}`"
+                  >
+                    Preview team
+                  </ui-button>
                   <ui-button
                     size="sm"
                     :disabled="loadingIds.has(invitation.id)"
@@ -160,6 +173,12 @@ const respondToInvitation = (invitationId: number, action: 'accept' | 'decline')
   gap: 0.75rem;
   min-width: 0;
   padding: 1rem 1.25rem;
+}
+
+.team-preview-meta {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
 }
 
 .team-item-skeleton {

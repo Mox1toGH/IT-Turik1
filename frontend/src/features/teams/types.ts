@@ -12,7 +12,9 @@ export interface Team {
   contact_discord?: string
   banner?: string | null
   members: TeamMember[]
+  members_count?: number
   is_member: boolean
+  is_invited?: boolean
   can_request_to_join: boolean
   is_in_active_tournament: boolean
 }

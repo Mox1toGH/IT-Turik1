@@ -12,7 +12,7 @@
       </template>
 
       <ui-query-block :query="userQuery">
-        <form class="form-grid" @submit.prevent="handleSubmit">
+        <form class="form-grid" novalidate @submit.prevent="handleSubmit">
           <div class="form-item">
             <label class="form-label"> Username </label>
             <ui-query-field>
@@ -147,7 +147,7 @@
 
 <script setup lang="ts">
 import { computed, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 
 import PhoneField from '@/components/shared/PhoneField.vue'
 import UiPasswordField from '@/components/ui/UiPasswordField'
@@ -163,6 +163,7 @@ import { CompleteProfileSchema } from '@/schemas/profile.schema'
 import { useGetUserProfile, useUpdateUserProfile } from '@/api/accounts/accounts'
 import { useNotification } from '@/composables/useNotification'
 import { useUserStore } from '@/stores/user'
+import { getSafeInternalRedirect } from '@/shared/lib/safeRedirect'
 import type { UserRole } from '@/shared/types/user'
 
 interface Form {
@@ -176,6 +177,7 @@ interface Form {
 }
 
 const router = useRouter()
+const route = useRoute()
 const userQuery = useGetUserProfile()
 const { data: user } = userQuery
 
@@ -231,7 +233,7 @@ const handleSubmit = async () => {
     {
       onSuccess: () => {
         store.setSession({ authenticated: true, onboarding_required: false })
-        router.push('/')
+        void router.replace(getSafeInternalRedirect(route.query.redirect))
       },
       onError: (error) => {
         for (const [field, message] of Object.entries(error?.details || {})) {

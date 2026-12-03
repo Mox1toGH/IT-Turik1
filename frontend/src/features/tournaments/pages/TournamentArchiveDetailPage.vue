@@ -20,6 +20,7 @@
             :banner="archive.banner"
             :start-date="archive.start_date"
             :end-date="archive.end_date"
+            :finished-at="archive.finished_at"
           />
 
           <ui-card title="About this tournament" class="description-card">
