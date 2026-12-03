@@ -109,6 +109,7 @@ INSTALLED_APPS = [
     "tournaments",
     "corsheaders",
     "rest_framework_simplejwt",
+    "rest_framework_simplejwt.token_blacklist",
     "notifications",
     "stats",
     "news",

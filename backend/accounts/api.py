@@ -29,6 +29,7 @@ from backend.auth_cookies import auth_response, clear_auth_cookies, csrf_respons
 from backend.permissions import Permission, is_platform_admin, require_permission
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
 
 from evaluation.models import LeaderboardEntry
 from teams.models import Team, TeamMember
@@ -92,6 +93,14 @@ def get_csrf_token(request):
 @router.post('/logout', auth=None, operation_id='logout')
 def logout(request):
     require_csrf(request)
+    refresh_token = request.COOKIES.get(settings.JWT_REFRESH_COOKIE_NAME)
+    if refresh_token:
+        try:
+            RefreshToken(refresh_token).blacklist()
+        except TokenError:
+            # The browser should still be logged out if its refresh token is
+            # already expired or malformed.
+            pass
     return clear_auth_cookies(JsonResponse({'detail': 'Logged out.'}))
 
 # --------------------------------------------------------------------------
@@ -99,6 +108,11 @@ def logout(request):
 # --------------------------------------------------------------------------
 
 logger = logging.getLogger(__name__)
+
+
+def _blacklist_user_refresh_tokens(user):
+    for outstanding in OutstandingToken.objects.filter(user=user).iterator():
+        BlacklistedToken.objects.get_or_create(token=outstanding)
 
 
 def _user_response_data(user, request, teams=None):
@@ -986,9 +1000,11 @@ def confirm_password_reset(request, uidb64: str, token: str, payload: PasswordRe
     _check_password_or_400(payload.new_password, user)
 
     user.set_password(payload.new_password)
-    user.save(update_fields=['password'])
+    with transaction.atomic():
+        user.save(update_fields=['password'])
+        _blacklist_user_refresh_tokens(user)
 
-    logger.info('Password reset completed', extra={'user_id': request.user.id})
+    logger.info('Password reset completed', extra={'user_id': user.id})
     
     return {'message': 'Password has been reset successfully.'}
 
@@ -1014,7 +1030,9 @@ def change_password(request, payload: ChangePasswordRequest):
     _check_password_or_400(payload.new_password, user)
 
     user.set_password(payload.new_password)
-    user.save(update_fields=['password'])
+    with transaction.atomic():
+        user.save(update_fields=['password'])
+        _blacklist_user_refresh_tokens(user)
 
     logger.info('Password changed', extra={'user_id': user.id})
 
