@@ -49,7 +49,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
-import StatCard from './StatCard.vue'
+import StatCard from '@/components/shared/statistics/StatCard.vue'
 import MembersBarChart from '@/components/shared/charts/MembersBarChart.vue'
 import RoleBreakdownPie from '@/components/shared/charts/RoleBreakdownPie.vue'
 import UserGrowthChart from '@/components/shared/charts/UserGrowthChart.vue'
@@ -87,15 +87,29 @@ const registrationHeatmap = computed(() =>
 const focusSegments = computed(() => [
   {
     label: 'Active / total tournaments',
-    percent: Math.min(Math.max((props.stats.active_tournaments / Math.max(props.stats.total_tournaments, 1)) * 100, 0), 100),
+    percent: Math.min(
+      Math.max((props.stats.active_tournaments / Math.max(props.stats.total_tournaments, 1)) * 100, 0),
+      100,
+    ),
   },
   {
     label: 'Registrations: 7d / 30d',
-    percent: Math.min(Math.max((props.stats.new_registrations_last_7_days / Math.max(props.stats.new_registrations_last_30_days, 1)) * 100, 0), 100),
+    percent: Math.min(
+      Math.max(
+        (props.stats.new_registrations_last_7_days /
+          Math.max(props.stats.new_registrations_last_30_days, 1)) *
+          100,
+        0,
+      ),
+      100,
+    ),
   },
   {
     label: 'Teams / users',
-    percent: Math.min(Math.max((props.stats.total_teams / Math.max(props.stats.total_users, 1)) * 100, 0), 100),
+    percent: Math.min(
+      Math.max((props.stats.total_teams / Math.max(props.stats.total_users, 1)) * 100, 0),
+      100,
+    ),
   },
 ])
 </script>

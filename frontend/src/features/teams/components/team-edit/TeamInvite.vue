@@ -74,7 +74,7 @@ const availableUsers = computed(() => {
 const userOptions = computed(() => [
   ...(availableUsers.value?.map((user) => ({
     value: String(user.id),
-    label: `${user.username} (${user.email})`,
+    label: `@${user.username}`,
   })) || []),
 ])
 

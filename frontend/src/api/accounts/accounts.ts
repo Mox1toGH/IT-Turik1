@@ -32,8 +32,8 @@ import type {
   ActivationResponse,
   ChangePasswordRequest,
   ErrorResponse,
+  GetUser200,
   GetUserProfileResponse,
-  GetUserResponse,
   GoogleAuthRequest,
   GoogleAuthResponse,
   GoogleCalendarCallbackRequest,
@@ -44,7 +44,7 @@ import type {
   ListUsersParams,
   LoginRequest,
   LoginResponse,
-  PagedTeamUserListResponse,
+  PagedTeamUserListResponseOrPublicUserResponse,
   PagedUserTournamentHistoryItemResponse,
   PasswordChangedResponse,
   PasswordResetCompletedResponse,
@@ -57,6 +57,7 @@ import type {
   RoleActivationCodeGenerateRequest,
   RoleActivationCodeGenerateResponse,
   RoleActivationCodeListResponse,
+  RoleActivationCodeResponse,
   TokenRefreshResponse,
   UpdateUserAvatarBody,
   UpdateUserProfileResponse,
@@ -1102,7 +1103,7 @@ export const listUsers = (
 ) => {
       params = unref(params);
       
-      return customInstance<PagedTeamUserListResponse>(
+      return customInstance<PagedTeamUserListResponseOrPublicUserResponse>(
       {url: `http://localhost:8000/api/accounts/users`, method: 'GET',
         params: unref(params), signal
     },
@@ -1171,7 +1172,7 @@ export const getUser = (
 ) => {
       pk = unref(pk);
       
-      return customInstance<GetUserResponse>(
+      return customInstance<GetUser200>(
       {url: `http://localhost:8000/api/accounts/users/${pk}`, method: 'GET', signal
     },
       options);
@@ -1706,4 +1707,65 @@ export const useGenerateRoleActivationCodes = <TError = ErrorType<ErrorResponse>
 
       return useMutation(mutationOptions, queryClient);
     }
-    
+    /**
+ * @summary Revoke Role Activation Code
+ */
+export const revokeRoleActivationCode = (
+    codeId: MaybeRef<number>,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      codeId = unref(codeId);
+
+      return customInstance<RoleActivationCodeResponse>(
+      {url: `http://localhost:8000/api/accounts/role-codes/${codeId}/revoke`, method: 'POST', signal
+    },
+      options);
+    }
+
+
+
+export const getRevokeRoleActivationCodeMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeRoleActivationCode>>, TError,{codeId: number}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof revokeRoleActivationCode>>, TError,{codeId: number}, TContext> => {
+
+const mutationKey = ['revokeRoleActivationCode'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof revokeRoleActivationCode>>, {codeId: number}> = (props) => {
+          const {codeId} = props ?? {};
+
+          return  revokeRoleActivationCode(codeId,requestOptions)
+        }
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RevokeRoleActivationCodeMutationResult = NonNullable<Awaited<ReturnType<typeof revokeRoleActivationCode>>>
+
+    export type RevokeRoleActivationCodeMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Revoke Role Activation Code
+ */
+export const useRevokeRoleActivationCode = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeRoleActivationCode>>, TError,{codeId: number}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationReturnType<
+        Awaited<ReturnType<typeof revokeRoleActivationCode>>,
+        TError,
+        {codeId: number},
+        TContext
+      > => {
+
+      const mutationOptions = getRevokeRoleActivationCodeMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
