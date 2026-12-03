@@ -167,6 +167,7 @@ export interface EvaluationSchemasRoundShortResponse {
   status: string;
   criteria: CriterionResponse[];
   tournament: number;
+  tournament_name: string;
 }
 
 export type EvaluationSchemasSubmissionEvaluationResponseTotalScore = number | null;
