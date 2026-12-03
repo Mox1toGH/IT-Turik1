@@ -1975,14 +1975,6 @@ page?: number;
 page_size?: number | null;
 };
 
-export type ListTournamentArchiveSubmissionsParams = {
-/**
- * @minimum 1
- */
-page?: number;
-page_size?: number | null;
-};
-
 export type ListEligibleTeamsForTournamentParams = {
 /**
  * @minimum 1
