@@ -49,6 +49,18 @@ const sections = [
     to: '/admin/role-codes',
     cta: 'Open Activation Codes',
   },
+  {
+    title: 'Users',
+    description: 'Review account roles and deactivate abusive accounts.',
+    to: '/admin/users',
+    cta: 'Manage Users',
+  },
+  {
+    title: 'Teams',
+    description: 'Rename or remove teams that violate the rules.',
+    to: '/admin/teams',
+    cta: 'Manage Teams',
+  },
 ]
 </script>
 

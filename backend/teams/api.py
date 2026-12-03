@@ -420,7 +420,8 @@ def get_team(request, pk: int):
 
 def apply_team_update(request, pk: int, payload: TeamUpdateRequest):
     team = get_accessible_team(request, pk)
-    if team.captain_id != request.auth.id:
+    is_admin = is_platform_admin(request.auth)
+    if team.captain_id != request.auth.id and not is_admin:
         logger.warning(
             'Team update rejected, not captain',
             extra={'team_id': pk, 'user_id': request.auth.id},
@@ -439,7 +440,7 @@ def apply_team_update(request, pk: int, payload: TeamUpdateRequest):
         },
     )
 
-    if 'name' in data or 'is_public' in data:
+    if ('name' in data or 'is_public' in data) and not is_admin:
         assert_team_not_in_active_tournament(team)
 
     if 'contact_telegram' in data:
@@ -494,7 +495,8 @@ def update_team(request, pk: int, payload: TeamUpdateRequest):
 )
 def delete_team(request, pk: int):
     team = get_accessible_team(request, pk)
-    if team.captain_id != request.auth.id:
+    is_admin = is_platform_admin(request.auth)
+    if team.captain_id != request.auth.id and not is_admin:
         logger.warning(
             'Team delete rejected, not captain',
             extra={'team_id': pk, 'user_id': request.auth.id},

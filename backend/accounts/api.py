@@ -50,6 +50,8 @@ from backend.errors import raise_api_error
 from http import HTTPStatus
 from .schemas import (
     ActivationResponse,
+    AdminUserResponse,
+    AdminUserUpdateRequest,
     ChangePasswordRequest,
     GoogleAuthRequest,
     GoogleAuthResponse,
@@ -857,6 +859,62 @@ def list_users(request, filters: UserListFilters = Query(...)):
         )
     users = list(queryset)
     return [_team_user_list_data(user, request) for user in users]
+
+
+@router.get(
+    '/admin/users',
+    auth=JWTAuth(),
+    operation_id='listAdminUsers',
+    response={200: list[AdminUserResponse], 401: ErrorResponse, 403: ErrorResponse},
+)
+def list_admin_users(request):
+    if not is_platform_admin(request.auth):
+        raise_api_error(HTTPStatus.FORBIDDEN, 'Only platform admins can manage users.')
+    return User.objects.filter(is_superuser=False).order_by('id').values(
+        'id', 'username', 'email', 'full_name', 'role', 'is_active'
+    )
+
+
+@router.patch(
+    '/admin/users/{int:pk}',
+    auth=JWTAuth(),
+    operation_id='updateAdminUser',
+    response={200: AdminUserResponse, 400: ErrorResponse, 401: ErrorResponse, 403: ErrorResponse, 404: ErrorResponse},
+)
+def update_admin_user(request, pk: int, payload: AdminUserUpdateRequest):
+    if not is_platform_admin(request.auth):
+        raise_api_error(HTTPStatus.FORBIDDEN, 'Only platform admins can manage users.')
+
+    user = get_object_or_404(User.objects.filter(is_superuser=False), pk=pk)
+    data = payload.model_dump(exclude_unset=True, exclude_none=True)
+    if not data:
+        return user
+    if user.id == request.auth.id and (
+        data.get('role', user.role) != 'admin' or not data.get('is_active', user.is_active)
+    ):
+        raise_api_error(HTTPStatus.BAD_REQUEST, 'You cannot remove your own admin access.')
+
+    if user.role == 'admin' and user.is_active and (
+        data.get('role', user.role) != 'admin' or not data.get('is_active', user.is_active)
+    ):
+        has_another_active_admin = User.objects.filter(
+            role='admin', is_active=True, is_superuser=False
+        ).exclude(pk=user.pk).exists() or User.objects.filter(is_superuser=True, is_active=True).exists()
+        if not has_another_active_admin:
+            raise_api_error(HTTPStatus.BAD_REQUEST, 'At least one active platform admin must remain.')
+
+    for field, value in data.items():
+        setattr(user, field, value.value if hasattr(value, 'value') else value)
+    user.save(update_fields=[*data.keys()])
+    logger.info(
+        'Admin updated user account',
+        extra={
+            'admin_user_id': request.auth.id,
+            'target_user_id': user.id,
+            'fields': sorted(data.keys()),
+        },
+    )
+    return user
 
 
 @router.get(
