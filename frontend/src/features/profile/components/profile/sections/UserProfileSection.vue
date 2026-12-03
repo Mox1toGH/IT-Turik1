@@ -34,7 +34,7 @@
             <div class="hero-actions">
               <div class="joined-meta">
                 <span class="field-label">Joined</span>
-                <strong>{{ user?.created_at ? formatDate(user.created_at) : 'N/A' }}</strong>
+                <strong>{{ profile?.created_at ? formatDate(profile.created_at) : 'N/A' }}</strong>
               </div>
               <ui-button
                 as-link
@@ -61,7 +61,7 @@
               <dl class="details-grid">
                 <div class="detail-item">
                   <dt>Email</dt>
-                  <dd>{{ user?.email || '—' }}</dd>
+                  <dd>{{ profile?.email || '—' }}</dd>
                 </div>
                 <div class="detail-item">
                   <dt>Full name</dt>
@@ -69,11 +69,11 @@
                 </div>
                 <div class="detail-item">
                   <dt>City</dt>
-                  <dd>{{ user?.city || '—' }}</dd>
+                  <dd>{{ profile?.city || '—' }}</dd>
                 </div>
                 <div class="detail-item">
                   <dt>Phone</dt>
-                  <dd>{{ user?.phone || '—' }}</dd>
+                  <dd>{{ profile?.phone || '—' }}</dd>
                 </div>
               </dl>
             </ui-card>
@@ -86,13 +86,13 @@
                       <p class="section-eyebrow">Membership</p>
                       <h2>Teams</h2>
                     </div>
-                    <span class="count-pill">{{ user?.teams?.length ?? 0 }}</span>
+                    <span class="count-pill">{{ profile?.teams?.length ?? 0 }}</span>
                   </div>
                 </template>
 
-                <div v-if="user?.teams?.length" class="team-list">
+                <div v-if="profile?.teams?.length" class="team-list">
                   <router-link
-                    v-for="team in user.teams"
+                    v-for="team in profile.teams"
                     :key="team.id"
                     :to="`/teams/${team.id}`"
                     class="team-link"
@@ -105,7 +105,7 @@
                 <ui-empty-card v-else message="This user is not a member of any teams yet." />
               </ui-card>
 
-              <ui-card v-if="user?.active_tournament" class="active-tournament-card">
+              <ui-card v-if="profile?.active_tournament" class="active-tournament-card">
                 <template #header>
                   <div>
                     <p class="section-eyebrow">Currently competing</p>
@@ -113,15 +113,15 @@
                   </div>
                 </template>
                 <router-link
-                  :to="`/tournaments/${user.active_tournament.id}`"
+                  :to="`/tournaments/${profile.active_tournament.id}`"
                   class="tournament-link"
                 >
-                  <span class="tournament-name">{{ user.active_tournament.name }}</span>
+                  <span class="tournament-name">{{ profile.active_tournament.name }}</span>
                   <span class="tournament-dates">
-                    {{ formatDate(user.active_tournament.start_date) }} —
-                    {{ formatDate(user.active_tournament.end_date) }}
+                    {{ formatDate(profile.active_tournament.start_date) }} —
+                    {{ formatDate(profile.active_tournament.end_date) }}
                   </span>
-                  <ui-badge variant="primary">{{ tournamentStatusLabel(user.active_tournament.status) }}</ui-badge>
+                  <ui-badge variant="primary">{{ tournamentStatusLabel(profile.active_tournament.status) }}</ui-badge>
                 </router-link>
               </ui-card>
             </div>
@@ -149,6 +149,10 @@ const route = useRoute()
 const userId = computed(() => Number(route.params.id))
 const userQuery = useGetUser(userId)
 const { data: user } = userQuery
+const profile = computed(() => {
+  const response = user.value
+  return response && 'created_at' in response ? response : undefined
+})
 const roleLabel = computed(() => {
   const labels: Record<string, string> = {
     team: 'Team',
@@ -156,7 +160,7 @@ const roleLabel = computed(() => {
     organizer: 'Organizer',
     admin: 'Admin',
   }
-  return labels[user.value?.role ?? ''] ?? 'Member'
+  return labels[profile.value?.role ?? ''] ?? 'Member'
 })
 const tournamentStatusLabel = (status: string) => {
   if (status === 'registration') return 'Registration open'
