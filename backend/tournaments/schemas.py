@@ -80,6 +80,7 @@ class TournamentArchiveListResponse(Schema):
     description: str
     start_date: datetime
     end_date: datetime
+    finished_at: datetime | None = None
     status: TournamentStatus
     banner: str | None = None
     standings: list[ArchiveStandingResponse]
@@ -90,6 +91,7 @@ class TournamentArchiveDetailResponse(Schema):
     description: str
     start_date: datetime
     end_date: datetime
+    finished_at: datetime | None = None
     status: TournamentStatus
     banner: str | None = None
     standings: list[ArchiveStandingResponse]

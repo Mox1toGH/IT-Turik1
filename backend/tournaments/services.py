@@ -26,7 +26,8 @@ def _set_tournament_finished_if_all_rounds_evaluated(*, tournament, rounds=None)
         )
 
     tournament.status = Tournament.STATUS_FINISHED
-    tournament.save(update_fields=['status', 'updated_at'])
+    tournament.finished_at = timezone.now()
+    tournament.save(update_fields=['status', 'finished_at', 'updated_at'])
     if last_round:
         from evaluation.leaderboard_service import save_leaderboard_snapshot
         save_leaderboard_snapshot(tournament_id=tournament.id, round_id=last_round.id)

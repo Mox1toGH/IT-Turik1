@@ -15,7 +15,7 @@
       <div class="archive-meta">
         <div class="archive-date">
           <p>Finished:</p>
-          <p>{{ formatDate(tournament.end_date) }}</p>
+          <p>{{ formatDate(tournament.finished_at ?? tournament.end_date, { showHours: true }) }}</p>
         </div>
         <p class="archive-count">{{ tournament.standings.length }} standings</p>
       </div>

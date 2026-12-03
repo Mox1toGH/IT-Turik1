@@ -34,6 +34,7 @@
                       :tournamentId="props.tournamentId"
                       :status="round.status"
                       :is-first-round="round.id === firstRoundId"
+                      :finishes-tournament="finishesTournamentWhenEvaluated(round.id)"
                       :registered-team-count="registeredTeamCount"
                       :has-registration-count="registeredTeams !== undefined"
                       :is-registration-count-loading="isLoadingRegisteredTeams"
@@ -167,6 +168,14 @@ const { data: submissions } = submissionsQuery
 const { data: registeredTeams, isLoading: isLoadingRegisteredTeams } = registeredTeamsQuery
 
 const rounds = computed(() => roundsQuery.data.value?.items ?? [])
+function finishesTournamentWhenEvaluated(roundId: number): boolean {
+  return (
+    props.tournament?.status === 'running' &&
+    rounds.value.some((round) => round.id === roundId) &&
+    rounds.value.every((round) => round.id === roundId || round.status === 'evaluated')
+  )
+}
+
 const firstRoundId = computed(
   () =>
     [...rounds.value].sort(

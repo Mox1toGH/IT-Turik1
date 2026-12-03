@@ -29,15 +29,21 @@ export interface TournamentFormPayload {
 }
 
 export function createTournamentFormDefaults(): TournamentFormFields {
+  const startDateTime = new Date()
+  startDateTime.setHours(startDateTime.getHours() + 1, 0, 0, 0)
+
+  const endDateTime = new Date(startDateTime)
+  endDateTime.setDate(endDateTime.getDate() + 1)
+
   return {
     name: '',
     description: '',
-    startDate: new Date(),
-    startTime: '00:00',
-    endDate: new Date(),
-    endTime: '00:00',
-    max_teams: 2,
-    min_team_members: 2,
+    startDate: startDateTime,
+    startTime: toTime(startDateTime),
+    endDate: endDateTime,
+    endTime: toTime(endDateTime),
+    max_teams: null,
+    min_team_members: null,
   }
 }
 

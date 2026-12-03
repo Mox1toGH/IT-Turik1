@@ -57,6 +57,7 @@ import type {
   RoleActivationCodeGenerateRequest,
   RoleActivationCodeGenerateResponse,
   RoleActivationCodeListResponse,
+  RoleActivationCodeResponse,
   TokenRefreshResponse,
   UpdateUserAvatarBody,
   UpdateUserProfileResponse,
@@ -1703,6 +1704,68 @@ export const useGenerateRoleActivationCodes = <TError = ErrorType<ErrorResponse>
       > => {
 
       const mutationOptions = getGenerateRoleActivationCodesMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    /**
+ * @summary Revoke Role Activation Code
+ */
+export const revokeRoleActivationCode = (
+    codeId: MaybeRef<number>,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      codeId = unref(codeId);
+      
+      return customInstance<RoleActivationCodeResponse>(
+      {url: `http://localhost:8000/api/accounts/role-codes/${codeId}/revoke`, method: 'POST', signal
+    },
+      options);
+    }
+  
+
+
+export const getRevokeRoleActivationCodeMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeRoleActivationCode>>, TError,{codeId: number}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof revokeRoleActivationCode>>, TError,{codeId: number}, TContext> => {
+
+const mutationKey = ['revokeRoleActivationCode'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof revokeRoleActivationCode>>, {codeId: number}> = (props) => {
+          const {codeId} = props ?? {};
+
+          return  revokeRoleActivationCode(codeId,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RevokeRoleActivationCodeMutationResult = NonNullable<Awaited<ReturnType<typeof revokeRoleActivationCode>>>
+    
+    export type RevokeRoleActivationCodeMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Revoke Role Activation Code
+ */
+export const useRevokeRoleActivationCode = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeRoleActivationCode>>, TError,{codeId: number}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationReturnType<
+        Awaited<ReturnType<typeof revokeRoleActivationCode>>,
+        TError,
+        {codeId: number},
+        TContext
+      > => {
+
+      const mutationOptions = getRevokeRoleActivationCodeMutationOptions(options);
 
       return useMutation(mutationOptions, queryClient);
     }

@@ -6,6 +6,9 @@
         <p class="hero-kicker">Tournament Archive</p>
         <h1 class="hero-title">{{ name }}</h1>
         <p class="hero-dates">{{ formatDateRange(startDate, endDate) }}</p>
+        <p v-if="finishedAt" class="hero-dates">
+          Finished: {{ formatDate(finishedAt, { showHours: true }) }}
+        </p>
         <div class="hero-actions">
           <ui-button asLink :to="`/tournaments/${tournamentId}`" size="sm" variant="secondary"
             >Open tournament</ui-button
@@ -21,6 +24,7 @@ import { computed } from 'vue'
 import UiButton from '@/components/ui/UiButton'
 import UiCard from '@/components/ui/UiCard'
 import { formatDateRange } from './lib/format'
+import { formatDate } from '@/lib/date'
 
 const props = defineProps<{
   tournamentId: number
@@ -28,6 +32,7 @@ const props = defineProps<{
   banner?: string | null
   startDate?: string | null
   endDate?: string | null
+  finishedAt?: string | null
 }>()
 
 const heroStyle = computed(() => {

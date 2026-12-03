@@ -117,6 +117,7 @@ interface Props {
   tournamentId: number
   status: RoundStatus
   isFirstRound: boolean
+  finishesTournament: boolean
   registeredTeamCount: number
   hasRegistrationCount: boolean
   isRegistrationCountLoading: boolean
@@ -164,8 +165,10 @@ const confirmation = computed(() => {
       }
     case 'evaluate':
       return {
-        title: 'Mark round evaluated?',
-        message: 'This marks the round as evaluated and finalizes its results.',
+        title: props.finishesTournament ? 'Mark final round evaluated?' : 'Mark round evaluated?',
+        message: props.finishesTournament
+          ? 'This is the last round: the tournament will be finished.'
+          : 'This marks the round as evaluated and finalizes its results.',
         confirmText: 'Mark evaluated',
       }
     default:

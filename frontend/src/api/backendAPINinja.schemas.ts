@@ -1503,6 +1503,8 @@ export interface RoundBreakdownResponse {
   jury_breakdown?: RoundBreakdownResponseJuryBreakdown;
 }
 
+export type TournamentArchiveListResponseFinishedAt = string | null;
+
 export type TournamentArchiveListResponseBanner = string | null;
 
 export interface TournamentArchiveListResponse {
@@ -1511,10 +1513,13 @@ export interface TournamentArchiveListResponse {
   description: string;
   start_date: string;
   end_date: string;
+  finished_at?: TournamentArchiveListResponseFinishedAt;
   status: TournamentStatus;
   banner?: TournamentArchiveListResponseBanner;
   standings: ArchiveStandingResponse[];
 }
+
+export type TournamentArchiveDetailResponseFinishedAt = string | null;
 
 export type TournamentArchiveDetailResponseBanner = string | null;
 
@@ -1524,6 +1529,7 @@ export interface TournamentArchiveDetailResponse {
   description: string;
   start_date: string;
   end_date: string;
+  finished_at?: TournamentArchiveDetailResponseFinishedAt;
   status: TournamentStatus;
   banner?: TournamentArchiveDetailResponseBanner;
   standings: ArchiveStandingResponse[];
