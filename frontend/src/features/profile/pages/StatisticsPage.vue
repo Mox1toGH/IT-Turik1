@@ -42,8 +42,7 @@
                   </div>
                 </template>
 
-                <AdminStats v-if="isAdmin && adminStats" :stats="adminStats" />
-                <div v-else class="stats-results">
+                <div class="stats-results">
                   <PlayerStats
                     v-if="playerStats"
                     :stats="playerStats"
@@ -80,40 +79,48 @@ import { useGetUserProfile } from '@/api/accounts/accounts'
 import UiSkeleton from '@/components/ui/UiSkeleton'
 import { UiQueryBlock, UiQueryField } from '@/components/query'
 import { hasRole } from '@/shared/lib/permissions'
-import { useGetAdminStats, useGetPlayerStats, useGetTeamStats } from '@/api/stats/stats'
-import AdminStats from './statistics/components/AdminStats.vue'
+import { useGetPlayerStats, useGetTeamStats } from '@/api/stats/stats'
 import PlayerStats from './statistics/components/PlayerStats.vue'
 import TeamStats from './statistics/components/TeamStats.vue'
 import './statistics/components/styles/stats.css'
 
 const userQuery = useGetUserProfile()
 const { data: user } = userQuery
-const isAdmin = computed(() => Boolean(user.value?.is_staff))
+const isAdmin = computed(() => hasRole(user.value, 'admin'))
 const isTeamRole = computed(() => hasRole(user.value, 'team'))
 const isOrganizer = computed(() => hasRole(user.value, 'organizer'))
-const isPlayerActive = computed(() => !!user.value && isTeamRole.value && !isAdmin.value)
-const hasStats = computed(() => isAdmin.value || isTeamRole.value)
+const isPlayerActive = computed(() => !!user.value && isTeamRole.value)
+const hasStats = computed(() => isTeamRole.value)
 
-const roleSummary = computed(() =>
-  isOrganizer.value
-    ? 'Participant statistics do not apply to organizer accounts.'
-    : 'Participant statistics do not apply to jury accounts.',
-)
-const roleDestination = computed(() => (isOrganizer.value ? '/tournaments' : '/evaluation'))
-const roleAction = computed(() => (isOrganizer.value ? 'Manage tournaments' : 'Open evaluations'))
+const roleSummary = computed(() => {
+  if (isAdmin.value) return 'System statistics are available in the Admin section.'
+  if (isOrganizer.value) return 'Participant statistics do not apply to organizer accounts.'
+  if (hasRole(user.value, 'jury')) return 'Participant statistics do not apply to jury accounts.'
+  return 'Participant statistics are not available for this account.'
+})
+const roleDestination = computed(() => {
+  if (isAdmin.value) return '/admin/statistics'
+  if (isOrganizer.value) return '/tournaments'
+  if (hasRole(user.value, 'jury')) return '/evaluation'
+  return '/profile'
+})
+const roleAction = computed(() => {
+  if (isAdmin.value) return 'Open Admin statistics'
+  if (isOrganizer.value) return 'Manage tournaments'
+  if (hasRole(user.value, 'jury')) return 'Open evaluations'
+  return 'Open profile'
+})
 const firstTeamId = computed(() => user.value?.teams?.[0]?.id ?? 0)
 const isTeamActive = computed(() => isTeamRole.value && firstTeamId.value > 0)
 
-const adminQuery = useGetAdminStats({ query: { enabled: isAdmin } })
 const playerQuery = useGetPlayerStats({ query: { enabled: isPlayerActive } })
 const teamQuery = useGetTeamStats(firstTeamId, {
   query: { enabled: isTeamActive, retry: false },
 })
 
-const { data: adminStats } = adminQuery
 const { data: playerStats } = playerQuery
 const { data: teamStats } = teamQuery
-const activeQuery = computed(() => (isAdmin.value ? adminQuery : playerQuery))
+const activeQuery = playerQuery
 const currentTeamTo = computed(() => {
   const teamName = playerStats.value?.current_team_name
   if (!teamName) return undefined
@@ -124,7 +131,7 @@ const currentTeamTo = computed(() => {
 })
 
 const pageTitle = computed(() => {
-  if (user.value?.is_staff) return 'System statistics'
+  if (isAdmin.value) return 'Admin statistics'
   if (user.value?.role === 'organizer') return 'Organizer workspace'
   if (user.value?.role === 'jury') return 'Jury workspace'
   return 'My statistics'

@@ -9,4 +9,9 @@ export const adminRoutes = [
     component: () => import('./pages/RoleCodesPage.vue'),
     meta: { requiresAuth: true, roles: ['admin'] },
   },
+  {
+    path: '/admin/statistics',
+    component: () => import('./pages/AdminStatisticsPage.vue'),
+    meta: { requiresAuth: true, roles: ['admin'] },
+  },
 ]
