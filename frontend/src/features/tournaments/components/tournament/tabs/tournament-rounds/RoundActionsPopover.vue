@@ -12,12 +12,14 @@
           variant="secondary"
           :disabled="
             props.status !== 'draft' ||
+            isBeforeStartDate ||
             (props.isFirstRound &&
               (props.isRegistrationCountLoading ||
                 (props.hasRegistrationCount && props.registeredTeamCount === 0)))
           "
           size="sm"
           class="action-btn"
+          :title="isBeforeStartDate ? `Starts on ${formattedStartDate}` : undefined"
           @click="
             () => {
               close()
@@ -26,6 +28,9 @@
           "
           >Start round</ui-button
         >
+        <p v-if="props.status === 'draft' && isBeforeStartDate" class="registration-note">
+          Starts on {{ formattedStartDate }}.
+        </p>
         <p
           v-if="
             props.status === 'draft' &&
@@ -110,12 +115,13 @@ import UiPopover from '@/components/ui/UiPopover'
 import UiConfirmModal from '@/components/ui/UiConfirmModal'
 import { useNotification } from '@/composables/useNotification'
 import { MoreHorizontal } from 'lucide-vue-next'
-import { computed, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 
 interface Props {
   roundId: number
   tournamentId: number
   status: RoundStatus
+  startDate: string
   isFirstRound: boolean
   finishesTournament: boolean
   registeredTeamCount: number
@@ -135,6 +141,24 @@ const { mutate: markEvaluated } = useMarkRoundEvaluated()
 const isConfirmOpen = ref(false)
 const pendingAction = ref<'start' | 'close' | 'evaluate' | 'delete' | null>(null)
 const isPending = ref(false)
+const currentTime = ref(Date.now())
+let clockTimer: ReturnType<typeof setInterval> | undefined
+
+const isBeforeStartDate = computed(() => new Date(props.startDate).getTime() > currentTime.value)
+const formattedStartDate = computed(() =>
+  new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(
+    new Date(props.startDate),
+  ),
+)
+
+onMounted(() => {
+  clockTimer = setInterval(() => {
+    currentTime.value = Date.now()
+  }, 30_000)
+})
+onUnmounted(() => {
+  if (clockTimer) clearInterval(clockTimer)
+})
 
 const confirmation = computed(() => {
   switch (pendingAction.value) {

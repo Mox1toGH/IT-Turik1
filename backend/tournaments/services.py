@@ -55,7 +55,8 @@ def start_round(round_obj):
         raise ValidationError({'status': 'Only draft rounds can be started.'})
 
     if round_obj.start_date > now:
-        raise ValidationError({'start_date': 'Round start_date has not been reached yet.'})
+        starts_at = timezone.localtime(round_obj.start_date).strftime('%d %b %Y, %H:%M')
+        raise ValidationError({'start_date': f"This round can't start before {starts_at}."})
 
     if round_obj.end_date <= now:
         raise ValidationError({'end_date': 'Round already passed its deadline.'})

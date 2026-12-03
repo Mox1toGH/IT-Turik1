@@ -33,6 +33,7 @@
                       :roundId="round.id"
                       :tournamentId="props.tournamentId"
                       :status="round.status"
+                      :start-date="round.start_date"
                       :is-first-round="round.id === firstRoundId"
                       :finishes-tournament="finishesTournamentWhenEvaluated(round.id)"
                       :registered-team-count="registeredTeamCount"
