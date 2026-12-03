@@ -44,6 +44,15 @@ class ListTeamsItemResponse(Schema):
     can_request_to_join: bool
     is_in_active_tournament: bool
 
+
+class AdminTeamListItemResponse(ListTeamsItemResponse):
+    active_tournament_name: str | None = None
+
+
+class PagedAdminTeamsResponse(Schema):
+    items: list[AdminTeamListItemResponse]
+    count: int
+
 class CreateTeamResponse(Schema):
     id: int
     name: str

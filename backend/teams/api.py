@@ -33,6 +33,7 @@ from .schemas import (
     InviteMemberResponse,
     LeaveTeamResponse,
     ListTeamsItemResponse,
+    PagedAdminTeamsResponse,
     TeamBannerResponse,
     TeamCreateRequest,
     TeamInvitationInboxResponse,
@@ -344,6 +345,38 @@ def list_teams(request):
 
     teams = list(queryset)
     return [_team_response_data(team, request) for team in teams]
+
+
+@router.get(
+    '/admin',
+    operation_id='listAdminTeams',
+    response={200: PagedAdminTeamsResponse, 401: ErrorResponse, 403: ErrorResponse},
+)
+def list_admin_teams(request, search: str | None = None, page: int = 1, page_size: int = 20):
+    if not is_platform_admin(request.auth):
+        raise_api_error(HTTPStatus.FORBIDDEN, 'Only platform admins can manage teams.')
+
+    queryset = get_team_queryset()
+    search = (search or '').strip()
+    if search:
+        queryset = queryset.filter(
+            Q(name__icontains=search)
+            | Q(email__icontains=search)
+            | Q(captain__username__icontains=search)
+        )
+
+    page = max(page, 1)
+    page_size = min(max(page_size, 1), 100)
+    count = queryset.count()
+    start = (page - 1) * page_size
+    teams = list(queryset.order_by('id')[start : start + page_size])
+    items = []
+    for team in teams:
+        item = _team_response_data(team, request)
+        registrations = getattr(team, '_active_tournament_registrations', [])
+        item['active_tournament_name'] = registrations[0].tournament.name if registrations else None
+        items.append(item)
+    return {'items': items, 'count': count}
 
 
 @router.post(

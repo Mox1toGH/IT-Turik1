@@ -7,7 +7,18 @@
       <p class="section-subtitle">Rename teams or remove teams that violate the rules.</p>
     </header>
 
-    <ui-input v-model="search" placeholder="Search team, captain, or email" />
+    <div class="table-toolbar">
+      <ui-input v-model="search" placeholder="Search team, captain, or email" />
+      <label class="page-size-control">
+        Rows per page
+        <ui-select
+          v-model="pageSizeModel"
+          :options="pageSizeOptions"
+          side="top"
+          min-width="120px"
+        />
+      </label>
+    </div>
     <ui-query-block :query="teamsQuery" title="teams">
       <ui-query-field>
         <template #skeleton>
@@ -38,11 +49,13 @@
         </div>
       </ui-query-field>
     </ui-query-block>
+    <div class="table-controls">
+      <ui-pagination v-model="page" :total-items="totalTeams" :page-size="pageSize" />
+    </div>
 
     <ui-modal v-model="isRenameModalOpen" @close="selectedTeam = null">
-      <template #title>Rename team</template>
+      <template #title>Rename team · {{ selectedTeam?.name }}</template>
       <div v-if="selectedTeam" class="modal-content">
-        <p>{{ selectedTeam.name }}</p>
         <form class="form-field" @submit.prevent="renameTeam">
           <label for="team-name">Team name</label>
           <ui-input id="team-name" v-model="nameDraft" autofocus required maxlength="255" />
@@ -59,8 +72,8 @@
     <ui-confirm-modal
       v-if="pendingDelete"
       v-model="isDeleteModalOpen"
-      title="Delete team?"
-      :message="`This permanently deletes ${pendingDelete.name} and its team records.`"
+      :title="`Delete ${pendingDelete.name}?`"
+      message="This permanently deletes the team and its team records."
       confirm-text="Delete team"
       confirm-variant="danger"
       :loading="isDeleting"
@@ -71,7 +84,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, h, ref } from 'vue'
+import { computed, h, ref, watch } from 'vue'
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-vue-next'
 import {
   createSortedRowModel,
@@ -81,20 +94,43 @@ import {
   useTable,
 } from '@tanstack/vue-table'
 import type { Column, ColumnDef } from '@tanstack/vue-table'
-import { useListTeams, useUpdateTeam, useDeleteTeam } from '@/api/teams/teams'
-import type { ListTeamsItemResponse } from '@/api/backendAPINinja.schemas'
+import { useUpdateTeam, useDeleteTeam } from '@/api/teams/teams'
+import type { AdminTeamListItemResponse } from '@/api/backendAPINinja.schemas'
 import { UiQueryBlock, UiQueryField } from '@/components/query'
 import PageBackLink from '@/components/shared/PageBackLink.vue'
 import UiButton from '@/components/ui/UiButton'
 import UiConfirmModal from '@/components/ui/UiConfirmModal'
 import UiInput from '@/components/ui/UiInput'
 import UiModal from '@/components/ui/UiModal'
+import UiPagination from '@/components/ui/UiPagination'
+import UiSelect, { type SelectOption, type SelectOptionValue } from '@/components/ui/UiSelect'
 import UiSkeleton from '@/components/ui/UiSkeleton'
+import UiTruncate from '@/components/ui/UiTruncate'
 import { useNotification } from '@/composables/useNotification'
+import { useAdminTeams } from '../api/moderation'
 import TeamActionsPopover from '../components/TeamActionsPopover.vue'
 
-const teamsQuery = useListTeams({ page: 1, page_size: 100 })
+const page = ref(1)
+const pageSize = ref(20)
+const pageSizeOptions: SelectOption[] = [10, 20, 50, 100].map((value) => ({
+  value,
+  label: String(value),
+}))
+const pageSizeModel = computed<SelectOptionValue | SelectOptionValue[] | null>({
+  get: () => pageSize.value,
+  set: (value) => {
+    if (Array.isArray(value)) return
+    const nextPageSize = Number(value)
+    if (Number.isInteger(nextPageSize) && nextPageSize > 0) {
+      pageSize.value = nextPageSize
+      page.value = 1
+    }
+  },
+})
+const search = ref('')
+const teamsQuery = useAdminTeams(page, pageSize, search)
 const teams = computed(() => teamsQuery.data.value?.items ?? [])
+const totalTeams = computed(() => teamsQuery.data.value?.count ?? 0)
 const features = tableFeatures({
   rowSortingFeature,
   sortedRowModel: createSortedRowModel(),
@@ -102,27 +138,28 @@ const features = tableFeatures({
 const { mutateAsync: updateTeamRequest } = useUpdateTeam()
 const { mutateAsync: deleteTeamRequest } = useDeleteTeam()
 const { showNotification } = useNotification()
-const search = ref('')
-const selectedTeam = ref<ListTeamsItemResponse | null>(null)
-const pendingDelete = ref<ListTeamsItemResponse | null>(null)
+const selectedTeam = ref<AdminTeamListItemResponse | null>(null)
+const pendingDelete = ref<AdminTeamListItemResponse | null>(null)
 const nameDraft = ref('')
 const isRenameModalOpen = ref(false)
 const isDeleteModalOpen = ref(false)
 const isSaving = ref(false)
 const isDeleting = ref(false)
 
-const filteredTeams = computed(() => {
-  const needle = search.value.trim().toLowerCase()
-  if (!needle) return teams.value
-  return teams.value.filter(
-    (team) =>
-      [team.name, team.email].some((value) => value.toLowerCase().includes(needle)) ||
-      String(team.captain_id).includes(needle),
-  )
+watch([search, pageSize], () => {
+  page.value = 1
+})
+watch(totalTeams, (count) => {
+  const lastPage = Math.max(1, Math.ceil(count / pageSize.value))
+  if (page.value > lastPage) page.value = lastPage
 })
 
-const columns: ColumnDef<typeof features, ListTeamsItemResponse>[] = [
-  { accessorKey: 'name', header: ({ column }) => sortableHeader('Team', column) },
+const columns: ColumnDef<typeof features, AdminTeamListItemResponse>[] = [
+  {
+    accessorKey: 'name',
+    header: ({ column }) => sortableHeader('Team', column),
+    cell: ({ row }) => h(UiTruncate, { text: row.original.name, class: 'team-name-truncate' }),
+  },
   { accessorKey: 'email', header: ({ column }) => sortableHeader('Contact email', column) },
   {
     accessorKey: 'captain_id',
@@ -132,7 +169,12 @@ const columns: ColumnDef<typeof features, ListTeamsItemResponse>[] = [
   {
     accessorKey: 'is_in_active_tournament',
     header: ({ column }) => sortableHeader('Tournament', column),
-    cell: ({ getValue }) => h('span', getValue() ? 'Active tournament' : 'None'),
+    cell: ({ row }) => {
+      const name = row.original.active_tournament_name
+      if (!name)
+        return h('span', row.original.is_in_active_tournament ? 'Active tournament' : 'None')
+      return h(UiTruncate, { text: name, class: 'tournament-name-truncate' })
+    },
   },
   {
     id: 'actions',
@@ -146,9 +188,9 @@ const columns: ColumnDef<typeof features, ListTeamsItemResponse>[] = [
   },
 ]
 
-const table = useTable({ features, data: filteredTeams, columns })
+const table = useTable({ features, data: teams, columns })
 
-function sortableHeader(label: string, column: Column<typeof features, ListTeamsItemResponse>) {
+function sortableHeader(label: string, column: Column<typeof features, AdminTeamListItemResponse>) {
   const sort = column.getIsSorted()
   const SortIcon = sort === 'asc' ? ArrowUp : sort === 'desc' ? ArrowDown : ArrowUpDown
   return h('button', { class: 'sort-button', onClick: column.getToggleSortingHandler() }, [
@@ -157,13 +199,13 @@ function sortableHeader(label: string, column: Column<typeof features, ListTeams
   ])
 }
 
-function openRenameModal(team: ListTeamsItemResponse) {
+function openRenameModal(team: AdminTeamListItemResponse) {
   selectedTeam.value = team
   nameDraft.value = team.name
   isRenameModalOpen.value = true
 }
 
-function openDeleteModal(team: ListTeamsItemResponse) {
+function openDeleteModal(team: AdminTeamListItemResponse) {
   pendingDelete.value = team
   isDeleteModalOpen.value = true
 }
@@ -239,6 +281,12 @@ h1 {
   border-bottom: 1px solid var(--border);
   white-space: nowrap;
 }
+.team-name-truncate {
+  max-width: 240px;
+}
+.tournament-name-truncate {
+  max-width: 20ch;
+}
 .moderation-table th {
   color: var(--muted-foreground);
   font-size: 0.85rem;
@@ -266,6 +314,27 @@ h1 {
 .table-skeleton {
   display: grid;
   gap: 0.5rem;
+}
+.table-controls {
+  margin-top: 0.25rem;
+}
+.table-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.page-size-control {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .table-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
 }
 .modal-content {
   display: grid;

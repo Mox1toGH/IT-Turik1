@@ -765,6 +765,10 @@ export interface PagedListTeamsItemResponse {
   count: number;
 }
 
+export interface AdminTeamListItemResponse extends ListTeamsItemResponse {
+  active_tournament_name?: string | null;
+}
+
 export type TeamMemberResponseAvatar = string | null;
 
 export interface TeamMemberResponse {

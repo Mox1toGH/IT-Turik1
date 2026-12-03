@@ -1,4 +1,6 @@
+import { computed, type Ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import type { AdminTeamListItemResponse } from '@/api/backendAPINinja.schemas'
 import { customInstance } from '@/lib/apiClient/helpers'
 
 export type ModeratedUser = {
@@ -12,11 +14,44 @@ export type ModeratedUser = {
 
 export type AdminUserUpdate = Partial<Pick<ModeratedUser, 'role' | 'is_active'>>
 
-export const useAdminUsers = () =>
+export type PagedAdminUsers = {
+  items: ModeratedUser[]
+  count: number
+}
+
+export type PagedAdminTeams = {
+  items: AdminTeamListItemResponse[]
+  count: number
+}
+
+export const useAdminUsers = (page: Ref<number>, pageSize: Ref<number>, search: Ref<string>) =>
   useQuery({
-    queryKey: ['admin', 'users'],
+    queryKey: computed(() => ['admin', 'users', page.value, pageSize.value, search.value.trim()]),
     queryFn: () =>
-      customInstance<ModeratedUser[]>({ url: '/api/accounts/admin/users', method: 'GET' }),
+      customInstance<PagedAdminUsers>({
+        url: '/api/accounts/admin/users',
+        method: 'GET',
+        params: {
+          page: page.value,
+          page_size: pageSize.value,
+          search: search.value.trim() || undefined,
+        },
+      }),
+  })
+
+export const useAdminTeams = (page: Ref<number>, pageSize: Ref<number>, search: Ref<string>) =>
+  useQuery({
+    queryKey: computed(() => ['admin', 'teams', page.value, pageSize.value, search.value.trim()]),
+    queryFn: () =>
+      customInstance<PagedAdminTeams>({
+        url: '/api/teams/admin',
+        method: 'GET',
+        params: {
+          page: page.value,
+          page_size: pageSize.value,
+          search: search.value.trim() || undefined,
+        },
+      }),
   })
 
 export const useUpdateAdminUser = () => {

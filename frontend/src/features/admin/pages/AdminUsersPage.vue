@@ -7,7 +7,18 @@
       <p class="section-subtitle">Change account roles and deactivate abusive accounts.</p>
     </header>
 
-    <ui-input v-model="search" placeholder="Search username, name, or email" />
+    <div class="table-toolbar">
+      <ui-input v-model="search" placeholder="Search username, name, or email" />
+      <label class="page-size-control">
+        Rows per page
+        <ui-select
+          v-model="pageSizeModel"
+          :options="pageSizeOptions"
+          side="top"
+          min-width="120px"
+        />
+      </label>
+    </div>
     <ui-query-block :query="usersQuery" title="users">
       <ui-query-field>
         <template #skeleton>
@@ -38,15 +49,24 @@
         </div>
       </ui-query-field>
     </ui-query-block>
+    <div class="table-controls">
+      <ui-pagination v-model="page" :total-items="totalUsers" :page-size="pageSize" />
+    </div>
 
     <ui-modal v-model="isRoleModalOpen" @close="selectedUser = null">
-      <template #title>Change user role</template>
+      <template #title>
+        Change role · {{ selectedUser?.full_name || 'user' }}
+      </template>
       <div v-if="selectedUser" class="modal-content">
-        <p>{{ selectedUser.full_name || selectedUser.username }} ({{ selectedUser.username }})</p>
         <label class="form-field">
           <span>Role</span>
           <ui-select v-model="roleDraft" :options="roleOptions" />
         </label>
+        <div class="role-info">
+          <strong>{{ roleLabel(roleDraft as ModeratedUser['role']) }} access</strong>
+          <p>{{ roleDescriptions[roleDraft as ModeratedUser['role']] }}</p>
+          <small>Permissions update when you save.</small>
+        </div>
       </div>
       <template #footer>
         <ui-button variant="secondary" @click="isRoleModalOpen = false">Cancel</ui-button>
@@ -59,19 +79,25 @@
     <ui-confirm-modal
       v-if="pendingStatusUser"
       v-model="isStatusModalOpen"
-      :title="pendingStatusUser.is_active ? 'Deactivate user?' : 'Activate user?'"
-      :message="`Are you sure you want to ${pendingStatusUser.is_active ? 'deactivate' : 'activate'} ${pendingStatusUser.username}?`"
+      :title="`${pendingStatusUser.is_active ? 'Deactivate' : 'Activate'} ${pendingStatusUser.full_name || 'user'}?`"
       :confirm-text="pendingStatusUser.is_active ? 'Deactivate' : 'Activate'"
       :confirm-variant="pendingStatusUser.is_active ? 'danger' : 'default'"
       :loading="isSaving"
       @confirm="toggleUserStatus"
       @cancel="pendingStatusUser = null"
-    />
+    >
+      <template #message>
+        <p>
+          {{ pendingStatusUser.is_active ? 'This account will lose access' : 'This account will regain access' }}
+          to the platform.
+        </p>
+      </template>
+    </ui-confirm-modal>
   </section>
 </template>
 
 <script setup lang="ts">
-import { computed, h, ref } from 'vue'
+import { computed, h, ref, watch } from 'vue'
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-vue-next'
 import {
   createSortedRowModel,
@@ -85,7 +111,8 @@ import UiButton from '@/components/ui/UiButton'
 import UiConfirmModal from '@/components/ui/UiConfirmModal'
 import UiInput from '@/components/ui/UiInput'
 import UiModal from '@/components/ui/UiModal'
-import UiSelect from '@/components/ui/UiSelect'
+import UiPagination from '@/components/ui/UiPagination'
+import UiSelect, { type SelectOption, type SelectOptionValue } from '@/components/ui/UiSelect'
 import UiSkeleton from '@/components/ui/UiSkeleton'
 import { UiQueryBlock, UiQueryField } from '@/components/query'
 import PageBackLink from '@/components/shared/PageBackLink.vue'
@@ -94,8 +121,27 @@ import { useGetUserProfile } from '@/api/accounts/accounts'
 import { useAdminUsers, useUpdateAdminUser, type ModeratedUser } from '../api/moderation'
 import UserActionsPopover from '../components/UserActionsPopover.vue'
 
-const usersQuery = useAdminUsers()
-const users = computed(() => usersQuery.data.value ?? [])
+const page = ref(1)
+const pageSize = ref(20)
+const pageSizeOptions: SelectOption[] = [10, 20, 50, 100].map((value) => ({
+  value,
+  label: String(value),
+}))
+const pageSizeModel = computed<SelectOptionValue | SelectOptionValue[] | null>({
+  get: () => pageSize.value,
+  set: (value) => {
+    if (Array.isArray(value)) return
+    const nextPageSize = Number(value)
+    if (Number.isInteger(nextPageSize) && nextPageSize > 0) {
+      pageSize.value = nextPageSize
+      page.value = 1
+    }
+  },
+})
+const search = ref('')
+const usersQuery = useAdminUsers(page, pageSize, search)
+const users = computed(() => usersQuery.data.value?.items ?? [])
+const totalUsers = computed(() => usersQuery.data.value?.count ?? 0)
 const features = tableFeatures({
   rowSortingFeature,
   sortedRowModel: createSortedRowModel(),
@@ -104,7 +150,6 @@ const profileQuery = useGetUserProfile()
 const currentUserId = computed(() => profileQuery.data.value?.id)
 const { mutateAsync: updateUser } = useUpdateAdminUser()
 const { showNotification } = useNotification()
-const search = ref('')
 const isSaving = ref(false)
 const isRoleModalOpen = ref(false)
 const isStatusModalOpen = ref(false)
@@ -117,15 +162,15 @@ const roleOptions: { value: ModeratedUser['role']; label: string }[] = [
   { value: 'organizer', label: 'Organizer' },
   { value: 'admin', label: 'Admin' },
 ]
+const roleDescriptions: Record<ModeratedUser['role'], string> = {
+  team: 'Participates in teams, tournaments, and submissions.',
+  jury: 'Evaluates assigned tournament submissions.',
+  organizer: 'Manages tournaments, rounds, and registrations.',
+  admin: 'Manages platform users, teams, and settings.',
+}
 
-const filteredUsers = computed(() => {
-  const needle = search.value.trim().toLowerCase()
-  if (!needle) return users.value
-  return users.value.filter((user) =>
-    [user.username, user.full_name, user.email].some((value) =>
-      value.toLowerCase().includes(needle),
-    ),
-  )
+watch(search, () => {
+  page.value = 1
 })
 
 const columns: ColumnDef<typeof features, ModeratedUser>[] = [
@@ -159,7 +204,7 @@ const columns: ColumnDef<typeof features, ModeratedUser>[] = [
   },
 ]
 
-const table = useTable({ features, data: filteredUsers, columns })
+const table = useTable({ features, data: users, columns })
 
 function sortableHeader(label: string, column: Column<typeof features, ModeratedUser>) {
   const sort = column.getIsSorted()
@@ -284,6 +329,27 @@ h1 {
   display: grid;
   gap: 0.5rem;
 }
+.table-controls {
+  margin-top: 0.25rem;
+}
+.table-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.page-size-control {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .table-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}
 .modal-content {
   display: grid;
   gap: 1rem;
@@ -291,6 +357,26 @@ h1 {
 .modal-content p {
   margin: 0;
   color: var(--muted-foreground);
+}
+.role-info {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--subtle);
+}
+.role-info strong {
+  font-size: 0.9rem;
+}
+.role-info p,
+.role-info small {
+  margin: 0;
+  color: var(--muted-foreground);
+  line-height: 1.4;
+}
+.role-info small {
+  font-size: 0.8rem;
 }
 .form-field {
   display: grid;

@@ -867,10 +867,19 @@ def list_users(request, filters: UserListFilters = Query(...)):
     operation_id='listAdminUsers',
     response={200: list[AdminUserResponse], 401: ErrorResponse, 403: ErrorResponse},
 )
-def list_admin_users(request):
+@paginate(APIPageNumberPagination)
+def list_admin_users(request, filters: UserListFilters = Query(...)):
     if not is_platform_admin(request.auth):
         raise_api_error(HTTPStatus.FORBIDDEN, 'Only platform admins can manage users.')
-    return User.objects.filter(is_superuser=False).order_by('id').values(
+    queryset = User.objects.filter(is_superuser=False).order_by('id')
+    search = (filters.search or '').strip()
+    if search:
+        queryset = queryset.filter(
+            Q(username__icontains=search)
+            | Q(full_name__icontains=search)
+            | Q(email__icontains=search)
+        )
+    return queryset.values(
         'id', 'username', 'email', 'full_name', 'role', 'is_active'
     )
 
