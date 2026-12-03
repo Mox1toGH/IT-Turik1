@@ -1,5 +1,5 @@
 <template>
-  <form class="form" @submit.prevent="handleSubmit">
+  <form class="form" novalidate @submit.prevent="handleSubmit">
     <div class="criteria-list">
       <div
         v-for="criterion in assignment.round_details.criteria"
@@ -30,9 +30,15 @@
 
     <div class="totals">
       <p>
-        Total: <strong>{{ total }}</strong>
+        Total: <strong>{{ total ?? '—' }}</strong>
       </p>
-      <p class="hint">All scores must be within criterion limits</p>
+      <p class="hint">
+        {{
+          hasAnyError
+            ? 'Correct highlighted scores to see the total.'
+            : 'All scores must be within criterion limits'
+        }}
+      </p>
     </div>
 
     <div class="field">
@@ -94,8 +100,6 @@ const scoreItems = computed<EvaluationScore[]>(() =>
   })),
 )
 
-const total = computed(() => scoreItems.value.reduce((sum, item) => sum + item.score, 0))
-
 const hasCriterionError = (criterionId: string, maxScore: number) => {
   const score = Number(scoresMap[criterionId])
   return Number.isNaN(score) || score < 0 || score > maxScore
@@ -105,6 +109,10 @@ const hasAnyError = computed(() =>
   props.assignment.round_details.criteria.some((criterion) =>
     hasCriterionError(criterion.id, criterion.max_score),
   ),
+)
+
+const total = computed(() =>
+  hasAnyError.value ? null : scoreItems.value.reduce((sum, item) => sum + item.score, 0),
 )
 
 const createMutation = useCreateJuryEvaluation()

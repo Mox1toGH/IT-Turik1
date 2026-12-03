@@ -19,7 +19,7 @@
         </div>
 
         <ui-badge :variant="statusBadgeVariant(tournament.status)">
-          {{ tournament.status }}
+          {{ statusLabel(tournament.status) }}
         </ui-badge>
       </div>
     </div>
@@ -55,6 +55,14 @@ const statusBadgeVariant = (status?: TournamentStatus) => {
   if (status === 'registration') return 'orange'
 
   return 'gray'
+}
+
+const statusLabel = (status?: TournamentStatus) => {
+  if (status === 'draft') return 'Draft'
+  if (status === 'registration') return 'Registration open'
+  if (status === 'running') return 'In progress'
+  if (status === 'finished') return 'Finished'
+  return 'Unknown'
 }
 </script>
 

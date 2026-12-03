@@ -11,22 +11,12 @@ interface RoundDetailsLike {
   id: number | string
   name?: string | null
   tournament?: number | null
+  tournament_name?: string | null
 }
 
 interface AssignmentLike {
   round_details: RoundDetailsLike
   is_evaluated: boolean
-}
-
-interface TournamentRoundLike {
-  id: number | string
-  name?: string | null
-}
-
-interface TournamentLike {
-  id: number | string
-  name: string
-  rounds?: TournamentRoundLike[] | null
 }
 
 export interface EvaluationFilters<TAssignment extends AssignmentLike = AssignmentLike> {
@@ -52,10 +42,8 @@ export const EVALUATION_STATUS_OPTIONS: EvaluationFilterOption[] = [
 
 export function useEvaluationFilters<
   TAssignment extends AssignmentLike,
-  TTournament extends TournamentLike,
 >(
   assignments: Ref<TAssignment[]>,
-  tournaments: Ref<TTournament[]>,
   pageSize = 10,
 ): EvaluationFilters<TAssignment> {
   const selectedRounds = ref<string[]>([])
@@ -73,28 +61,19 @@ export function useEvaluationFilters<
       )
     })
 
-    tournaments.value.forEach((tournament) => {
-      const rounds = Array.isArray(tournament.rounds) ? tournament.rounds : []
-      rounds.forEach((round) => {
-        unique.set(String(round.id), round.name ?? `Round #${round.id}`)
-      })
-    })
-
     return Array.from(unique.entries()).map(([value, label]) => ({ value, label }))
   })
 
   const tournamentOptions = computed<EvaluationFilterOption[]>(() => {
     const byId = new Map<string, string>()
 
-    tournaments.value.forEach((tournament) => {
-      byId.set(String(tournament.id), tournament.name)
-    })
-
     assignments.value.forEach((assignment) => {
       const id = assignment.round_details.tournament
       if (id == null) return
       const key = String(id)
-      if (!byId.has(key)) byId.set(key, `Tournament #${key}`)
+      if (!byId.has(key)) {
+        byId.set(key, assignment.round_details.tournament_name || `Tournament #${key}`)
+      }
     })
 
     return Array.from(byId.entries()).map(([value, label]) => ({ value, label }))

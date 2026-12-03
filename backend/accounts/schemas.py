@@ -192,17 +192,39 @@ class TeamUserListResponse(AvatarSchema):
     full_name: Optional[str] = None
     city: Optional[str] = None
 
+class PublicUserResponse(AvatarSchema):
+    id: int
+    username: str
+    full_name: str = ''
+
 class UserUpdateRequest(Schema):
     full_name: Optional[str] = None
     phone: Optional[str] = None
     city: Optional[str] = None
     password: str | None = None
 
+
+class AdminUserResponse(Schema):
+    id: int
+    username: str
+    email: str
+    full_name: str
+    role: UserRole
+    is_active: bool
+
+
+class AdminUserUpdateRequest(Schema):
+    role: UserRole | None = None
+    is_active: bool | None = None
+
 class UserAvatarResponse(AvatarSchema):
     pass
 
 class UserListFilters(Schema):
-    search: Optional[str] = Field(None, description='Filter by username, email, or full name')
+    search: Optional[str] = Field(
+        None,
+        description='Filter by username; platform admins can also search by email or full name',
+    )
 
 class GoogleAuthResponse(Schema):
     user: UserResponse

@@ -3,6 +3,7 @@ import logging
 from urllib.parse import urlencode
 
 import httpx
+import phonenumbers
 from asgiref.sync import sync_to_async
 from django.conf import settings
 from django.contrib.auth import authenticate
@@ -22,12 +23,23 @@ from backend.pagination import APIPageNumberPagination
 from ninja.errors import HttpError
 from ninja.files import UploadedFile
 from backend.auth import JWTAuth
+from backend.auth_throttling import (
+    ChangePasswordIPThrottle,
+    ChangePasswordUserThrottle,
+    LoginIPThrottle,
+    LoginIdentityThrottle,
+    PasswordResetConfirmIPThrottle,
+    PasswordResetIPThrottle,
+    PasswordResetIdentityThrottle,
+    RegisterIPThrottle,
+)
 from backend.media import absolute_media_url
 from backend.uploads import validate_and_clean_image
 from backend.auth_cookies import auth_response, clear_auth_cookies, csrf_response, require_csrf
 from backend.permissions import Permission, is_platform_admin, require_permission
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
 
 from evaluation.models import LeaderboardEntry
 from teams.models import Team, TeamMember
@@ -48,6 +60,8 @@ from backend.errors import raise_api_error
 from http import HTTPStatus
 from .schemas import (
     ActivationResponse,
+    AdminUserResponse,
+    AdminUserUpdateRequest,
     ChangePasswordRequest,
     GoogleAuthRequest,
     GoogleAuthResponse,
@@ -64,6 +78,7 @@ from .schemas import (
     PasswordResetLinkValidationResponse,
     PasswordResetRequestedResponse,
     PasswordResetRequest,
+    PublicUserResponse,
     RegisterRequest,
     RegisterResponse,
     RoleActivationCodeGenerateRequest,
@@ -91,6 +106,14 @@ def get_csrf_token(request):
 @router.post('/logout', auth=None, operation_id='logout')
 def logout(request):
     require_csrf(request)
+    refresh_token = request.COOKIES.get(settings.JWT_REFRESH_COOKIE_NAME)
+    if refresh_token:
+        try:
+            RefreshToken(refresh_token).blacklist()
+        except TokenError:
+            # The browser should still be logged out if its refresh token is
+            # already expired or malformed.
+            pass
     return clear_auth_cookies(JsonResponse({'detail': 'Logged out.'}))
 
 # --------------------------------------------------------------------------
@@ -98,6 +121,11 @@ def logout(request):
 # --------------------------------------------------------------------------
 
 logger = logging.getLogger(__name__)
+
+
+def _blacklist_user_refresh_tokens(user):
+    for outstanding in OutstandingToken.objects.filter(user=user).iterator():
+        BlacklistedToken.objects.get_or_create(token=outstanding)
 
 
 def _user_response_data(user, request, teams=None):
@@ -140,6 +168,15 @@ def _team_user_list_data(user, request):
         'email': user.email,
         'full_name': user.full_name,
         'city': user.city,
+        'avatar': absolute_media_url(user.avatar, {'request': request}) if user.avatar else '',
+    }
+
+
+def _public_user_data(user, request):
+    return {
+        'id': user.id,
+        'username': user.username,
+        'full_name': user.full_name or '',
         'avatar': absolute_media_url(user.avatar, {'request': request}) if user.avatar else '',
     }
 
@@ -219,6 +256,7 @@ def _active_counts() -> dict:
 @router.post(
     '/register',
     auth=None,
+    throttle=[RegisterIPThrottle(settings.AUTH_REGISTER_IP_RATE)],
     operation_id='registerUser',
     url_name="register",
     response={201: RegisterResponse, 400: ErrorResponse},
@@ -332,6 +370,10 @@ def activate_account(request, uidb64: str, token: str):
 @router.post(
     '/login',
     auth=None,
+    throttle=[
+        LoginIPThrottle(settings.AUTH_LOGIN_IP_RATE),
+        LoginIdentityThrottle(settings.AUTH_LOGIN_RATE),
+    ],
     operation_id='login',
     url_name="token_obtain_pair",
     response={200: LoginResponse, 401: ErrorResponse},
@@ -482,6 +524,39 @@ def get_user_profile(request):
 def update_user_profile(request, payload: UserUpdateRequest):
     user = request.user
     data = payload.model_dump(exclude_unset=True)
+
+    profile_errors = {}
+    for field, max_length in (('full_name', 255), ('city', 100)):
+        if field not in data:
+            continue
+        value = data[field]
+        if value is None or not value.strip():
+            profile_errors[field] = 'This field cannot be empty.'
+        elif len(value) > max_length:
+            profile_errors[field] = f'Ensure this field has no more than {max_length} characters.'
+        else:
+            data[field] = value.strip()
+
+    if 'phone' in data:
+        phone = data['phone']
+        if phone is None or not phone.strip():
+            profile_errors['phone'] = 'Enter a valid phone number.'
+        elif len(phone.strip()) > 20:
+            profile_errors['phone'] = 'Ensure this field has no more than 20 characters.'
+        else:
+            phone = phone.strip()
+            try:
+                parsed_phone = phonenumbers.parse(phone, 'UA')
+            except phonenumbers.NumberParseException:
+                profile_errors['phone'] = 'Enter a valid phone number.'
+            else:
+                if not phonenumbers.is_valid_number(parsed_phone):
+                    profile_errors['phone'] = 'Enter a valid phone number.'
+                else:
+                    data['phone'] = phone
+
+    if profile_errors:
+        raise_api_error(HTTPStatus.BAD_REQUEST, 'Validation failed.', profile_errors)
 
     if "role" in data:
         raise_api_error(
@@ -795,20 +870,86 @@ def disconnect_google_calendar(request):
     auth=JWTAuth(),
     operation_id='listUsers',
     url_name="users",
-    response={200: list[TeamUserListResponse], 401: ErrorResponse},
+    response={200: list[TeamUserListResponse | PublicUserResponse], 401: ErrorResponse},
 )
 @paginate(APIPageNumberPagination)
 def list_users(request, filters: UserListFilters = Query(...)):
+    is_admin = is_platform_admin(request.auth)
     queryset = User.objects.filter(role='team', is_superuser=False).order_by('id')
+    search = (filters.search or '').strip()
+    if search:
+        search_filter = Q(username__icontains=search)
+        if is_admin:
+            search_filter |= Q(email__icontains=search) | Q(full_name__icontains=search)
+        queryset = queryset.filter(search_filter)
+    users = list(queryset)
+    serializer = _team_user_list_data if is_admin else _public_user_data
+    return [serializer(user, request) for user in users]
+
+
+@router.get(
+    '/admin/users',
+    auth=JWTAuth(),
+    operation_id='listAdminUsers',
+    response={200: list[AdminUserResponse], 401: ErrorResponse, 403: ErrorResponse},
+)
+@paginate(APIPageNumberPagination)
+def list_admin_users(request, filters: UserListFilters = Query(...)):
+    if not is_platform_admin(request.auth):
+        raise_api_error(HTTPStatus.FORBIDDEN, 'Only platform admins can manage users.')
+    queryset = User.objects.filter(is_superuser=False).order_by('id')
     search = (filters.search or '').strip()
     if search:
         queryset = queryset.filter(
             Q(username__icontains=search)
-            | Q(email__icontains=search)
             | Q(full_name__icontains=search)
+            | Q(email__icontains=search)
         )
-    users = list(queryset)
-    return [_team_user_list_data(user, request) for user in users]
+    return queryset.values(
+        'id', 'username', 'email', 'full_name', 'role', 'is_active'
+    )
+
+
+@router.patch(
+    '/admin/users/{int:pk}',
+    auth=JWTAuth(),
+    operation_id='updateAdminUser',
+    response={200: AdminUserResponse, 400: ErrorResponse, 401: ErrorResponse, 403: ErrorResponse, 404: ErrorResponse},
+)
+def update_admin_user(request, pk: int, payload: AdminUserUpdateRequest):
+    if not is_platform_admin(request.auth):
+        raise_api_error(HTTPStatus.FORBIDDEN, 'Only platform admins can manage users.')
+
+    user = get_object_or_404(User.objects.filter(is_superuser=False), pk=pk)
+    data = payload.model_dump(exclude_unset=True, exclude_none=True)
+    if not data:
+        return user
+    if user.id == request.auth.id and (
+        data.get('role', user.role) != 'admin' or not data.get('is_active', user.is_active)
+    ):
+        raise_api_error(HTTPStatus.BAD_REQUEST, 'You cannot remove your own admin access.')
+
+    if user.role == 'admin' and user.is_active and (
+        data.get('role', user.role) != 'admin' or not data.get('is_active', user.is_active)
+    ):
+        has_another_active_admin = User.objects.filter(
+            role='admin', is_active=True, is_superuser=False
+        ).exclude(pk=user.pk).exists() or User.objects.filter(is_superuser=True, is_active=True).exists()
+        if not has_another_active_admin:
+            raise_api_error(HTTPStatus.BAD_REQUEST, 'At least one active platform admin must remain.')
+
+    for field, value in data.items():
+        setattr(user, field, value.value if hasattr(value, 'value') else value)
+    user.save(update_fields=[*data.keys()])
+    logger.info(
+        'Admin updated user account',
+        extra={
+            'admin_user_id': request.auth.id,
+            'target_user_id': user.id,
+            'fields': sorted(data.keys()),
+        },
+    )
+    return user
 
 
 @router.get(
@@ -816,14 +957,16 @@ def list_users(request, filters: UserListFilters = Query(...)):
     auth=JWTAuth(),
     operation_id='getUser',
     url_name="user_detail",
-    response={200: GetUserResponse, 401: ErrorResponse, 404: ErrorResponse},
+    response={200: GetUserResponse | PublicUserResponse, 401: ErrorResponse, 404: ErrorResponse},
 )
 def get_user(request, pk: int):
     user = get_object_or_404(
         User.objects.filter(is_active=True, is_superuser=False).prefetch_related('teams'),
         pk=pk,
     )
-    return _user_response_data(user, request)
+    if request.auth.id == user.id or is_platform_admin(request.auth):
+        return _user_response_data(user, request)
+    return _public_user_data(user, request)
 
 
 @router.get(
@@ -897,6 +1040,10 @@ def list_user_tournament_history(request, pk: int):
 @router.post(
     "/password-reset",
     auth=None,
+    throttle=[
+        PasswordResetIPThrottle(settings.AUTH_PASSWORD_RESET_IP_RATE),
+        PasswordResetIdentityThrottle(settings.AUTH_PASSWORD_RESET_RATE),
+    ],
     operation_id="requestPasswordReset",
     url_name="password_reset_request",
     response={200: PasswordResetRequestedResponse, 400: ErrorResponse},
@@ -924,6 +1071,9 @@ def request_password_reset(request, payload: PasswordResetRequest):
 @router.get(
     '/password-reset/{uidb64}/{token}',
     auth=None,
+    throttle=[
+        PasswordResetConfirmIPThrottle(settings.AUTH_PASSWORD_RESET_CONFIRM_IP_RATE)
+    ],
     operation_id='validatePasswordResetLink',
     url_name="password_reset_confirm",
     response={200: PasswordResetLinkValidationResponse, 400: ErrorResponse},
@@ -938,6 +1088,9 @@ def validate_password_reset_link(request, uidb64: str, token: str):
 @router.post(
     '/password-reset/{uidb64}/{token}',
     auth=None,
+    throttle=[
+        PasswordResetConfirmIPThrottle(settings.AUTH_PASSWORD_RESET_CONFIRM_IP_RATE)
+    ],
     operation_id='confirmPasswordReset',
     url_name="password_reset_confirm",
     response={200: PasswordResetCompletedResponse, 400: ErrorResponse},
@@ -952,9 +1105,11 @@ def confirm_password_reset(request, uidb64: str, token: str, payload: PasswordRe
     _check_password_or_400(payload.new_password, user)
 
     user.set_password(payload.new_password)
-    user.save(update_fields=['password'])
+    with transaction.atomic():
+        user.save(update_fields=['password'])
+        _blacklist_user_refresh_tokens(user)
 
-    logger.info('Password reset completed', extra={'user_id': request.user.id})
+    logger.info('Password reset completed', extra={'user_id': user.id})
     
     return {'message': 'Password has been reset successfully.'}
 
@@ -962,6 +1117,10 @@ def confirm_password_reset(request, uidb64: str, token: str, payload: PasswordRe
 @router.post(
     '/change-password',
     auth=JWTAuth(),
+    throttle=[
+        ChangePasswordUserThrottle(settings.AUTH_CHANGE_PASSWORD_USER_RATE),
+        ChangePasswordIPThrottle(settings.AUTH_CHANGE_PASSWORD_IP_RATE),
+    ],
     operation_id='changePassword',
     url_name="change_password",
     response={200: PasswordChangedResponse, 400: ErrorResponse, 401: ErrorResponse},
@@ -980,7 +1139,9 @@ def change_password(request, payload: ChangePasswordRequest):
     _check_password_or_400(payload.new_password, user)
 
     user.set_password(payload.new_password)
-    user.save(update_fields=['password'])
+    with transaction.atomic():
+        user.save(update_fields=['password'])
+        _blacklist_user_refresh_tokens(user)
 
     logger.info('Password changed', extra={'user_id': user.id})
 

@@ -14,7 +14,9 @@ from accounts.models import User
 from accounts.google_calendar import get_calendar_service
 from backend.auth import JWTAuth
 from backend.media import absolute_media_url
-from backend.permissions import Permission, require_permission, has_permission
+from backend.permissions import (
+    Permission, has_permission, is_platform_admin, require_permission,
+)
 from backend.uploads import validate_and_clean_image
 from backend.schemas import ErrorResponse
 from evaluation.leaderboard_service import get_tournament_leaderboard
@@ -63,6 +65,16 @@ def _submissions():
     return Submission.objects.select_related('team', 'round', 'round__tournament').prefetch_related(
         'jury_assignments__jury', 'jury_assignments__evaluation'
     )
+
+
+def _submission_access_queryset(request, queryset):
+    """Keep submission listings private to managers and assigned jury members."""
+    if has_permission(request.auth, Permission.MANAGE_ASSIGNMENTS):
+        return queryset
+    if has_permission(request.auth, Permission.MANAGE_EVALUATIONS):
+        return queryset.filter(jury_assignments__jury_id=request.auth.id).distinct()
+    require_permission(request, Permission.MANAGE_ASSIGNMENTS)
+    return queryset.none()
 
 
 def _criteria_data(criteria):
@@ -351,6 +363,7 @@ def _archive_base_response_data(tournament, request):
         'description': tournament.description,
         'start_date': tournament.start_date,
         'end_date': tournament.end_date,
+        'finished_at': tournament.finished_at,
         'status': tournament.status,
         'banner': absolute_media_url(tournament.banner, {'request': request}),
         'standings': [_archive_standing_response_data(entry) for entry in entries],
@@ -362,6 +375,7 @@ def _tournament_team_response_data(registration, request):
     members = list(team._prefetched_objects_cache.get('members', []))
     if team.captain_id not in {member.id for member in members}:
         members.append(team.captain)
+    is_admin = is_platform_admin(request.auth)
     return {
         'id': team.id,
         'registration_id': registration.id,
@@ -371,10 +385,18 @@ def _tournament_team_response_data(registration, request):
             {
                 'id': member.id,
                 'username': member.username,
-                'email': member.email,
                 'full_name': member.full_name,
                 'role': member.role,
                 'avatar': absolute_media_url(member.avatar, {'request': request}),
+                **(
+                    {
+                        'email': member.email,
+                        'full_name': member.full_name,
+                        'role': member.role,
+                    }
+                    if is_admin
+                    else {}
+                ),
             }
             for member in members
         ],
@@ -550,6 +572,8 @@ def list_my_team_submissions(request, id: int):
         extra={'tournament_id': id, 'user_id': request.auth.id},
     )
     tournament = get_object_or_404(Tournament, pk=id)
+    if tournament.status == Tournament.STATUS_FINISHED:
+        raise_api_error(HTTPStatus.NOT_FOUND, 'Submissions are not available for archived tournaments.')
     registration = (
         TournamentTeamRegistration.objects.select_related('team')
         .filter(tournament=tournament, is_active=True)
@@ -580,6 +604,8 @@ def list_round_submissions(request, id: int):
         extra={'round_id': id, 'user_id': request.auth.id},
     )
     round_obj = get_object_or_404(Round, pk=id)
+    if round_obj.tournament.status == Tournament.STATUS_FINISHED:
+        raise_api_error(HTTPStatus.NOT_FOUND, 'Submissions are not available for archived tournaments.')
     queryset = (
         _submissions()
         .filter(round=round_obj)
@@ -589,6 +615,7 @@ def list_round_submissions(request, id: int):
             team__tournament_registrations__is_disqualified=True,
         )
     )
+    queryset = _submission_access_queryset(request, queryset)
     submissions = list(queryset)
     return [_submission_response_data(item, request) for item in submissions]
 
@@ -799,17 +826,6 @@ def get_tournament_archive(request, id: int):
         for round_obj in tournament._prefetched_objects_cache.get('rounds', [])
     ]
     return response_data
-
-
-@router.get('/archive/{id}/submissions', operation_id='listTournamentArchiveSubmissions', url_name='tournament_archive_submissions', response={200: list[SubmissionResponse], 401: ErrorResponse, 404: ErrorResponse})
-@paginate(APIPageNumberPagination)
-def list_tournament_archive_submissions(request, id: int):
-    logger.debug('Listing archive submissions', extra={'tournament_id': id})
-    get_object_or_404(Tournament, pk=id, status=Tournament.STATUS_FINISHED)
-    queryset = _submissions().filter(round__tournament_id=id).order_by('-created_at', '-id')
-
-    submissions = list(queryset)
-    return [_submission_response_data(item, request) for item in submissions]
 
 
 @router.get('/{int:id}', operation_id='getTournament', url_name='tournament_detail', response={200: TournamentResponse, 404: ErrorResponse})
@@ -1291,6 +1307,8 @@ def list_submissions(request):
     logger.debug('Listing own submissions', extra={'user_id': request.auth.id})
     queryset = _submissions().filter(
         Q(team__captain_id=request.auth.id) | Q(team__team_members__user_id=request.auth.id)
+    ).exclude(
+        round__tournament__status=Tournament.STATUS_FINISHED,
     ).distinct().order_by('-created_at', '-id')
 
     submissions = list(queryset)
@@ -1352,7 +1370,12 @@ def get_submission(request, id: int):
         'Fetching submission',
         extra={'submission_id': id, 'user_id': request.auth.id},
     )
-    submission = get_object_or_404(_submissions().filter(team__captain_id=request.auth.id), pk=id)
+    submission = get_object_or_404(
+        _submissions().filter(team__captain_id=request.auth.id).exclude(
+            round__tournament__status=Tournament.STATUS_FINISHED,
+        ),
+        pk=id,
+    )
 
     return _submission_response_data(submission, request)
 
@@ -1403,18 +1426,20 @@ def update_submission(request, id: int, payload: SubmissionUpdateRequest):
 def list_tournament_submissions(request, id: int):
     logger.debug('Listing tournament submissions', extra={'tournament_id': id})
     tournament = get_object_or_404(Tournament, pk=id)
+    if tournament.status == Tournament.STATUS_FINISHED:
+        raise_api_error(HTTPStatus.NOT_FOUND, 'Submissions are not available for archived tournaments.')
 
     disqualified_teams = TournamentTeamRegistration.objects.filter(
         tournament=tournament,
         is_disqualified=True,
     ).values('team_id')
 
-    queryset = (
+    queryset = _submission_access_queryset(request, (
         _submissions()
         .filter(round__tournament=tournament)
         .exclude(team_id__in=disqualified_teams)
         .order_by('-created_at', '-id')
-    )
+    ))
 
     submissions = list(queryset)
     return [_submission_response_data(item, request) for item in submissions]
@@ -1429,6 +1454,12 @@ def get_current_task(request, tournament_id: int | None = None):
     ).select_related('tournament').order_by('end_date', 'id')
     if tournament_id is not None:
         queryset = queryset.filter(tournament_id=tournament_id)
+    if not has_permission(request.auth, Permission.VIEW_TOURNAMENT):
+        registered_tournament_ids = TournamentTeamRegistration.objects.filter(
+            is_active=True,
+            team__in=Team.objects.filter(Q(captain_id=request.auth.id) | Q(team_members__user_id=request.auth.id)),
+        ).values_list('tournament_id', flat=True)
+        queryset = queryset.filter(tournament_id__in=registered_tournament_ids)
 
     round_obj = queryset.first()
     if round_obj is None:

@@ -12,19 +12,9 @@
           {{ selectedLabel }}
         </span>
 
-        <LoaderCircle
-          v-if="isLoading"
-          class="animate-spin"
-          :size="16"
-          data-testid="loading-icon"
-        />
+        <LoaderCircle v-if="isLoading" class="animate-spin" :size="16" data-testid="loading-icon" />
 
-        <ChevronDown
-          v-else
-          class="select-chevron"
-          :size="16"
-          data-testid="arrow-icon"
-        />
+        <ChevronDown v-else class="select-chevron" :size="16" data-testid="arrow-icon" />
       </UiButton>
     </SelectTrigger>
 
@@ -33,6 +23,7 @@
         class="select-dropdown"
         position="popper"
         :align="props.align"
+        :side="props.side"
         :side-offset="3"
         :style="{
           zIndex: 9999,
@@ -104,6 +95,7 @@ import UiHoverCard from '../UiHoverCard'
 import { Check, ChevronDown, LoaderCircle, TriangleAlert } from 'lucide-vue-next'
 
 type alignPositions = 'start' | 'end' | 'center'
+type sidePositions = 'top' | 'bottom'
 
 export type SelectOptionValue = string | number
 
@@ -122,6 +114,7 @@ type Props = {
   isError?: boolean
   error?: string
   align?: alignPositions
+  side?: sidePositions
   minWidth?: string
 }
 
@@ -129,6 +122,7 @@ const props = withDefaults(defineProps<Props>(), {
   options: () => [],
   placeholder: 'Select an option',
   align: 'end',
+  side: 'bottom',
 })
 
 const model = defineModel<SelectOptionValue | SelectOptionValue[] | null>({ default: null })

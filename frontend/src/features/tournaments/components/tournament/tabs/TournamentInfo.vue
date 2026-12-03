@@ -76,7 +76,7 @@
             </div>
             <ui-query-field>
               <template #skeleton><ui-skeleton variant="rect" width="100px" /></template>
-              <ui-badge :variant="statusBadgeVariant">{{ tournament?.status }}</ui-badge>
+              <ui-badge :variant="statusBadgeVariant">{{ statusLabel }}</ui-badge>
             </ui-query-field>
           </div>
         </div>
@@ -298,6 +298,15 @@ const statusBadgeVariant = computed(() => {
   if (tournament.value?.status === 'registration') return 'orange'
 
   return 'gray'
+})
+const statusLabel = computed(() => {
+  const labels: Record<string, string> = {
+    draft: 'Draft',
+    registration: 'Registration open',
+    running: 'In progress',
+    finished: 'Finished',
+  }
+  return labels[tournament.value?.status ?? ''] ?? 'Unknown'
 })
 
 const { mutate: startRegistration, isPending } = useStartTournamentRegistration()

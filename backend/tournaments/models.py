@@ -22,6 +22,7 @@ class Tournament(models.Model):
     description = models.TextField()
     start_date = models.DateTimeField()
     end_date = models.DateTimeField()
+    finished_at = models.DateTimeField(blank=True, null=True)
     max_teams = models.PositiveIntegerField(blank=True, null=True)
     min_team_members = models.PositiveIntegerField(blank=True, null=True)
     banner = models.ImageField(upload_to='tournament_banners/', blank=True, null=True)

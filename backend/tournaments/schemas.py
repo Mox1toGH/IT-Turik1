@@ -1,9 +1,34 @@
 from datetime import datetime
+import re
+from urllib.parse import urlsplit
 
 from ninja import Schema
 from pydantic import Field, JsonValue, field_validator
 
 from backend.schemas import CalendarEventType, RoundStatus, TournamentStatus, UserRole
+
+
+def _validate_github_repository_url(value):
+    if value is None:
+        return value
+    try:
+        parsed = urlsplit(value)
+        valid_path = re.fullmatch(r'/[\w-]+/[\w-]+(?:/tree/[\w-]+)?/?', parsed.path)
+        valid = (
+            parsed.scheme == 'https'
+            and parsed.hostname == 'github.com'
+            and parsed.port is None
+            and parsed.username is None
+            and parsed.password is None
+            and not parsed.query
+            and not parsed.fragment
+            and valid_path
+        )
+    except ValueError:
+        valid = False
+    if not valid:
+        raise ValueError('Enter a GitHub repository URL in the format https://github.com/owner/repository.')
+    return value
 
 class CriterionResponse(Schema):
     id: str
@@ -20,6 +45,13 @@ class TeamMemberResponse(Schema):
     id: int
     username: str
     email: str
+    full_name: str
+    role: UserRole
+    avatar: str | None = None
+
+class PublicTournamentTeamMemberResponse(Schema):
+    id: int
+    username: str
     full_name: str
     role: UserRole
     avatar: str | None = None
@@ -80,6 +112,7 @@ class TournamentArchiveListResponse(Schema):
     description: str
     start_date: datetime
     end_date: datetime
+    finished_at: datetime | None = None
     status: TournamentStatus
     banner: str | None = None
     standings: list[ArchiveStandingResponse]
@@ -90,6 +123,7 @@ class TournamentArchiveDetailResponse(Schema):
     description: str
     start_date: datetime
     end_date: datetime
+    finished_at: datetime | None = None
     status: TournamentStatus
     banner: str | None = None
     standings: list[ArchiveStandingResponse]
@@ -213,7 +247,7 @@ class TournamentTeamResponse(Schema):
     registration_id: int
     name: str
     members_count: int
-    members: list[TeamMemberResponse]
+    members: list[TeamMemberResponse | PublicTournamentTeamMemberResponse]
     is_public: bool
     is_active: bool
     is_disqualified: bool
@@ -278,11 +312,21 @@ class SubmissionCreateRequest(Schema):
     live_demo_url: str = ''
     description: str = ''
 
+    @field_validator('github_url')
+    @classmethod
+    def validate_github_url(cls, value):
+        return _validate_github_repository_url(value)
+
 class SubmissionUpdateRequest(Schema):
     github_url: str | None = None
     demo_video_url: str | None = None
     live_demo_url: str | None = None
     description: str | None = None
+
+    @field_validator('github_url')
+    @classmethod
+    def validate_github_url(cls, value):
+        return _validate_github_repository_url(value)
 
 class CurrentTaskResponse(Schema):
     id: int

@@ -30,21 +30,25 @@ import type {
 
 import type {
   ActivationResponse,
+  AdminUserResponse,
+  AdminUserUpdateRequest,
   ChangePasswordRequest,
   ErrorResponse,
+  GetUser200,
   GetUserProfileResponse,
-  GetUserResponse,
   GoogleAuthRequest,
   GoogleAuthResponse,
   GoogleCalendarCallbackRequest,
   GoogleCalendarConnectResponse,
   GoogleCalendarStatusResponse,
+  ListAdminUsersParams,
   ListRoleActivationCodesParams,
   ListUserTournamentHistoryParams,
   ListUsersParams,
   LoginRequest,
   LoginResponse,
-  PagedTeamUserListResponse,
+  PagedAdminUserResponse,
+  PagedTeamUserListResponseOrPublicUserResponse,
   PagedUserTournamentHistoryItemResponse,
   PasswordChangedResponse,
   PasswordResetCompletedResponse,
@@ -57,6 +61,7 @@ import type {
   RoleActivationCodeGenerateRequest,
   RoleActivationCodeGenerateResponse,
   RoleActivationCodeListResponse,
+  RoleActivationCodeResponse,
   TokenRefreshResponse,
   UpdateUserAvatarBody,
   UpdateUserProfileResponse,
@@ -1102,7 +1107,7 @@ export const listUsers = (
 ) => {
       params = unref(params);
       
-      return customInstance<PagedTeamUserListResponse>(
+      return customInstance<PagedTeamUserListResponseOrPublicUserResponse>(
       {url: `http://localhost:8000/api/accounts/users`, method: 'GET',
         params: unref(params), signal
     },
@@ -1163,6 +1168,140 @@ export function useListUsers<TData = Awaited<ReturnType<typeof listUsers>>, TErr
 
 
 /**
+ * @summary List Admin Users
+ */
+export const listAdminUsers = (
+    params?: MaybeRef<ListAdminUsersParams>,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      params = unref(params);
+      
+      return customInstance<PagedAdminUserResponse>(
+      {url: `http://localhost:8000/api/accounts/admin/users`, method: 'GET',
+        params: unref(params), signal
+    },
+      options);
+    }
+  
+
+
+
+export const getListAdminUsersQueryKey = (params?: MaybeRef<ListAdminUsersParams>,) => {
+    return [
+    'http:','localhost:8000','api','accounts','admin','users', ...(params ? [params]: [])
+    ] as const;
+    }
+
+    
+export const getListAdminUsersQueryOptions = <TData = Awaited<ReturnType<typeof listAdminUsers>>, TError = ErrorType<ErrorResponse>>(params?: MaybeRef<ListAdminUsersParams>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminUsers>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  getListAdminUsersQueryKey(params);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAdminUsers>>> = ({ signal }) => listAdminUsers(params, requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAdminUsers>>, TError, TData> 
+}
+
+export type ListAdminUsersQueryResult = NonNullable<Awaited<ReturnType<typeof listAdminUsers>>>
+export type ListAdminUsersQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary List Admin Users
+ */
+
+export function useListAdminUsers<TData = Awaited<ReturnType<typeof listAdminUsers>>, TError = ErrorType<ErrorResponse>>(
+ params?: MaybeRef<ListAdminUsersParams>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminUsers>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListAdminUsersQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = unref(queryOptions).queryKey as DataTag<QueryKey, TData, TError>;
+
+  return query;
+}
+
+
+
+
+/**
+ * @summary Update Admin User
+ */
+export const updateAdminUser = (
+    pk: MaybeRef<number>,
+    adminUserUpdateRequest: MaybeRef<AdminUserUpdateRequest>,
+ options?: SecondParameter<typeof customInstance>,) => {
+      pk = unref(pk);
+adminUserUpdateRequest = unref(adminUserUpdateRequest);
+      
+      return customInstance<AdminUserResponse>(
+      {url: `http://localhost:8000/api/accounts/admin/users/${pk}`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: adminUserUpdateRequest
+    },
+      options);
+    }
+  
+
+
+export const getUpdateAdminUserMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminUser>>, TError,{pk: number;data: BodyType<AdminUserUpdateRequest>}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateAdminUser>>, TError,{pk: number;data: BodyType<AdminUserUpdateRequest>}, TContext> => {
+
+const mutationKey = ['updateAdminUser'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateAdminUser>>, {pk: number;data: BodyType<AdminUserUpdateRequest>}> = (props) => {
+          const {pk,data} = props ?? {};
+
+          return  updateAdminUser(pk,data,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateAdminUserMutationResult = NonNullable<Awaited<ReturnType<typeof updateAdminUser>>>
+    export type UpdateAdminUserMutationBody = BodyType<AdminUserUpdateRequest>
+    export type UpdateAdminUserMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Update Admin User
+ */
+export const useUpdateAdminUser = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminUser>>, TError,{pk: number;data: BodyType<AdminUserUpdateRequest>}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationReturnType<
+        Awaited<ReturnType<typeof updateAdminUser>>,
+        TError,
+        {pk: number;data: BodyType<AdminUserUpdateRequest>},
+        TContext
+      > => {
+
+      const mutationOptions = getUpdateAdminUserMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    /**
  * @summary Get User
  */
 export const getUser = (
@@ -1171,7 +1310,7 @@ export const getUser = (
 ) => {
       pk = unref(pk);
       
-      return customInstance<GetUserResponse>(
+      return customInstance<GetUser200>(
       {url: `http://localhost:8000/api/accounts/users/${pk}`, method: 'GET', signal
     },
       options);
@@ -1703,6 +1842,68 @@ export const useGenerateRoleActivationCodes = <TError = ErrorType<ErrorResponse>
       > => {
 
       const mutationOptions = getGenerateRoleActivationCodesMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    /**
+ * @summary Revoke Role Activation Code
+ */
+export const revokeRoleActivationCode = (
+    codeId: MaybeRef<number>,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      codeId = unref(codeId);
+      
+      return customInstance<RoleActivationCodeResponse>(
+      {url: `http://localhost:8000/api/accounts/role-codes/${codeId}/revoke`, method: 'POST', signal
+    },
+      options);
+    }
+  
+
+
+export const getRevokeRoleActivationCodeMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeRoleActivationCode>>, TError,{codeId: number}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof revokeRoleActivationCode>>, TError,{codeId: number}, TContext> => {
+
+const mutationKey = ['revokeRoleActivationCode'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof revokeRoleActivationCode>>, {codeId: number}> = (props) => {
+          const {codeId} = props ?? {};
+
+          return  revokeRoleActivationCode(codeId,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RevokeRoleActivationCodeMutationResult = NonNullable<Awaited<ReturnType<typeof revokeRoleActivationCode>>>
+    
+    export type RevokeRoleActivationCodeMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Revoke Role Activation Code
+ */
+export const useRevokeRoleActivationCode = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeRoleActivationCode>>, TError,{codeId: number}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationReturnType<
+        Awaited<ReturnType<typeof revokeRoleActivationCode>>,
+        TError,
+        {codeId: number},
+        TContext
+      > => {
+
+      const mutationOptions = getRevokeRoleActivationCodeMutationOptions(options);
 
       return useMutation(mutationOptions, queryClient);
     }

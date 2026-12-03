@@ -7,7 +7,7 @@
       </div>
 
       <ui-card class="form-panel">
-        <form class="forgot-form" @submit.prevent="handleSubmit">
+        <form class="forgot-form" novalidate @submit.prevent="handleSubmit">
           <label class="field">
             <span class="label">Email</span>
             <ui-input
@@ -29,12 +29,13 @@
           </div>
         </form>
       </ui-card>
+      <router-link class="back-to-sign-in" to="/login">Back to sign in</router-link>
     </section>
   </section>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 
 import UiButton from '@/components/ui/UiButton'
 import UiCard from '@/components/ui/UiCard'
@@ -46,7 +47,14 @@ import { useRequestPasswordReset } from '@/api/accounts/accounts'
 const email = ref('')
 
 const { showNotification } = useNotification()
-const { mutate: forgotPassword, isPending: isLoading, error } = useRequestPasswordReset()
+const {
+  mutate: forgotPassword,
+  isPending: isLoading,
+  error,
+  reset: resetRequest,
+} = useRequestPasswordReset()
+
+watch(email, () => resetRequest())
 
 const handleSubmit = () => {
   forgotPassword(
@@ -65,6 +73,17 @@ const handleSubmit = () => {
   width: min(100%, 520px);
   display: grid;
   gap: 1rem;
+}
+
+.back-to-sign-in {
+  justify-self: center;
+  color: var(--primary);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.back-to-sign-in:hover {
+  text-decoration: underline;
 }
 
 .modal-title h1 {

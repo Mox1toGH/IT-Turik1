@@ -26,7 +26,8 @@ def _set_tournament_finished_if_all_rounds_evaluated(*, tournament, rounds=None)
         )
 
     tournament.status = Tournament.STATUS_FINISHED
-    tournament.save(update_fields=['status', 'updated_at'])
+    tournament.finished_at = timezone.now()
+    tournament.save(update_fields=['status', 'finished_at', 'updated_at'])
     if last_round:
         from evaluation.leaderboard_service import save_leaderboard_snapshot
         save_leaderboard_snapshot(tournament_id=tournament.id, round_id=last_round.id)
@@ -54,7 +55,8 @@ def start_round(round_obj):
         raise ValidationError({'status': 'Only draft rounds can be started.'})
 
     if round_obj.start_date > now:
-        raise ValidationError({'start_date': 'Round start_date has not been reached yet.'})
+        starts_at = timezone.localtime(round_obj.start_date).strftime('%d %b %Y, %H:%M')
+        raise ValidationError({'start_date': f"This round can't start before {starts_at}."})
 
     if round_obj.end_date <= now:
         raise ValidationError({'end_date': 'Round already passed its deadline.'})

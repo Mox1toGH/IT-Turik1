@@ -9,7 +9,7 @@
       <h2>Edit round</h2>
     </template>
 
-    <form class="round-form" @submit.prevent="handleSubmit">
+    <form class="round-form" novalidate @submit.prevent="handleSubmit">
       <label class="form-item title-field">
         <span class="form-label">Name</span>
         <ui-input

@@ -25,7 +25,7 @@
           Password has been reset successfully.
         </div>
 
-        <form v-else-if="!isLinkInvalid" class="reset-form" @submit.prevent="handleReset">
+        <form v-else-if="!isLinkInvalid" class="reset-form" novalidate @submit.prevent="handleReset">
           <label class="field">
             <span class="label">New password</span>
             <ui-password-field
@@ -71,7 +71,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import UiCard from '@/components/ui/UiCard'
 import UiPasswordField from '@/components/ui/UiPasswordField'
@@ -87,12 +87,15 @@ const {
   isPending: isResetingPassword,
   isSuccess,
   error: resetError,
+  reset: resetMutation,
 } = useConfirmPasswordReset()
 
 const form = ref({
   new_password: '',
   confirm_password: '',
 })
+
+watch(form, () => resetMutation(), { deep: true })
 
 const uid = computed(() => String(route.params.uid))
 const token = computed(() => String(route.params.token))

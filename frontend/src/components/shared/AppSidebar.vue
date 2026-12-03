@@ -223,7 +223,7 @@ const navItems = computed<NavItem[]>(() => {
     { section: 'tournaments', to: '/tournaments', label: 'Tournaments', icon: Trophy },
     { section: 'news', to: '/news', label: 'News', icon: Newspaper },
     { section: 'calendar', to: '/calendar', label: 'Calendar', icon: CalendarDays },
-    ...(!isJury.value
+    ...(hasRole(user.value, 'team')
       ? [{ section: 'statistics', to: '/profile/statistics', label: 'Statistics', icon: Activity } as NavItem]
       : []),
     ...(isJury.value
@@ -262,6 +262,8 @@ const isSectionActive = (section: Section) => {
       path === '/profile' || path === '/complete-profile' || path === '/profile/tournaments-history'
     )
   if (section === 'admin') return path === '/admin' || path.startsWith('/admin/')
+  if (section === 'login') return path === '/login'
+  if (section === 'register') return path === '/register'
 
   return false
 }
@@ -451,20 +453,18 @@ onUnmounted(() => {
 }
 
 .nav-item--cta {
-  color: var(--primary-foreground);
-  background: var(--primary);
+  color: var(--foreground);
+  background: transparent;
 }
 
 .nav-item--cta:hover {
-  color: var(--primary-foreground);
-  background: var(--primary);
-  opacity: 0.85;
+  color: var(--foreground);
+  background: var(--secondary);
 }
 
 .nav-item--cta.active {
-  color: var(--primary-foreground);
-  background: var(--primary);
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--primary-foreground) 25%, transparent);
+  color: var(--primary);
+  background: var(--primary-soft);
 }
 
 .nav-icon {

@@ -58,6 +58,6 @@ const accountDetails = computed(() => [
   { label: 'Username', value: props.user?.username || '-' },
   { label: 'Email', value: props.user?.email || '-' },
   { label: 'Role', value: props.user?.role || '-' },
-  { label: 'Teams', value: teamNames.value || '-' },
+  ...(props.user?.role === 'team' ? [{ label: 'Teams', value: teamNames.value || '-' }] : []),
 ])
 </script>

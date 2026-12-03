@@ -2,7 +2,7 @@
   <ui-modal v-model="isOpen" maxWidth="760px" :close-on-backdrop="!isUpdating">
     <template #title>Edit news</template>
 
-    <form class="create-form" @submit.prevent="handleSubmit">
+    <form class="create-form" novalidate @submit.prevent="handleSubmit">
       <label class="form-item">
         <span class="form-label">Title</span>
         <ui-input

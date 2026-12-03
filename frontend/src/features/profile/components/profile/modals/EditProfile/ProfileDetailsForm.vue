@@ -34,13 +34,14 @@
               <ui-input
                 v-model="form.fields.value.username"
                 :disabled="isFormDisabled"
+                readonly
+                aria-readonly="true"
                 :isInvalid="!!form.errors.value.username"
                 style="width: 100%"
                 placeholder="johndoe"
-                required
-                @blur="form.validateField('username')"
               />
             </ui-query-field>
+            <small class="hint">Username cannot be changed.</small>
             <small v-if="form.errors.value.username" class="error">{{
               form.errors.value.username
             }}</small>
@@ -214,6 +215,11 @@ defineExpose({ isSubmitting: isUpdatingProfile })
 
 .error {
   color: var(--destructive);
+  font-size: 0.8rem;
+}
+
+.hint {
+  color: var(--muted-foreground);
   font-size: 0.8rem;
 }
 

@@ -1,5 +1,5 @@
 import * as v from 'valibot'
-import { computed, ref, shallowRef, toRaw, type ComputedRef, type Ref } from 'vue'
+import { computed, ref, shallowRef, toRaw, watch, type ComputedRef, type Ref } from 'vue'
 
 export type FormErrors<T extends object = Record<string, unknown>> = Partial<
   Record<keyof T & string, string>
@@ -23,6 +23,7 @@ export function useForm<T extends object>(
   let initial = structuredClone(toRaw(initialValues))
   const fields = ref(structuredClone(initial)) as Ref<T>
   const errors = shallowRef<FormErrors<T>>({})
+  let hasValidated = false
 
   const isDirty = computed(() => JSON.stringify(fields.value) !== JSON.stringify(initial))
 
@@ -44,9 +45,18 @@ export function useForm<T extends object>(
   }
 
   function validate(): boolean {
+    hasValidated = true
     errors.value = collectErrors()
     return Object.keys(errors.value).length === 0
   }
+
+  watch(
+    fields,
+    () => {
+      if (hasValidated) errors.value = collectErrors()
+    },
+    { deep: true },
+  )
 
   function validateField(field: string) {
     if (!isField(field)) return
@@ -69,11 +79,13 @@ export function useForm<T extends object>(
     initial = structuredClone(toRaw(values))
     fields.value = structuredClone(initial)
     errors.value = {}
+    hasValidated = false
   }
 
   function reset() {
     fields.value = structuredClone(initial)
     errors.value = {}
+    hasValidated = false
   }
 
   return {

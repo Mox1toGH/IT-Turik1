@@ -43,7 +43,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
-import StatCard from './StatCard.vue'
+import StatCard from '@/components/shared/statistics/StatCard.vue'
 import MembersBarChart from '@/components/shared/charts/MembersBarChart.vue'
 import WinRateRadial from '@/components/shared/charts/WinRateRadial.vue'
 import SegmentedProgressChart from '@/components/shared/charts/SegmentedProgressChart.vue'

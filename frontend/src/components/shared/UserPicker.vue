@@ -10,17 +10,16 @@
       autocomplete="off"
     />
 
-    <section v-if="selectedUsers.length" class="selected-users" aria-live="polite">
+    <section class="selected-users" aria-live="polite">
       <p class="selected-heading">{{ selectedLabel }} ({{ selectedUsers.length }})</p>
       <ul class="selected-list">
         <li v-for="user in selectedUsers" :key="user.id" class="selected-user">
           <user-avatar
             :avatar="user.avatar"
             :username="user.username"
-            :full-name="user.full_name ?? ''"
             :size="24"
           />
-          <span>{{ user.full_name || user.username }}</span>
+          <span>@{{ user.username }}</span>
           <button
             type="button"
             class="remove-user"
@@ -55,12 +54,10 @@
         <user-avatar
           :avatar="user.avatar"
           :username="user.username"
-          :full-name="user.full_name ?? ''"
           :size="36"
         />
         <span class="user-option-copy">
-          <strong>{{ user.full_name || user.username }}</strong>
-          <span>@{{ user.username }} · {{ user.email }}</span>
+          <strong>@{{ user.username }}</strong>
         </span>
       </label>
     </div>
@@ -76,9 +73,7 @@ import { Check, X } from 'lucide-vue-next'
 export interface UserPickerUser {
   id: number
   username: string
-  email: string
   avatar?: string | null
-  full_name?: string | null
 }
 
 const props = withDefaults(
@@ -97,7 +92,7 @@ const props = withDefaults(
   }>(),
   {
     label: 'Users',
-    searchPlaceholder: 'Search by name, username, or email',
+    searchPlaceholder: 'Search by username',
     optionsLabel: 'Available users',
     selectedLabel: 'Selected users',
     loadingMessage: 'Loading users…',
@@ -118,11 +113,7 @@ const filteredUsers = computed(() => {
   const query = search.value.trim().toLocaleLowerCase()
   if (!query) return props.users
 
-  return props.users.filter((user) =>
-    [user.full_name, user.username, user.email].some((value) =>
-      value?.toLocaleLowerCase().includes(query),
-    ),
-  )
+  return props.users.filter((user) => user.username.toLocaleLowerCase().includes(query))
 })
 
 function toggleUser(userId: number) {
@@ -146,6 +137,7 @@ function toggleUser(userId: number) {
 .selected-users {
   display: grid;
   gap: 0.5rem;
+  min-height: 4.5rem;
 }
 
 .selected-heading,
@@ -157,11 +149,13 @@ function toggleUser(userId: number) {
 
 .selected-list {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 0.45rem;
   margin: 0;
   padding: 0;
   list-style: none;
+  min-width: 0;
+  overflow-x: auto;
 }
 
 .selected-user {

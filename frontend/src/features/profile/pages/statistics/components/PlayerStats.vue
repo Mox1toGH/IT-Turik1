@@ -62,7 +62,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import StatCard from './StatCard.vue'
+import StatCard from '@/components/shared/statistics/StatCard.vue'
 import WinLossDonut from '@/components/shared/charts/WinLossDonut.vue'
 import ScoreAreaChart from '@/components/shared/charts/ScoreAreaChart.vue'
 import SegmentedProgressChart from '@/components/shared/charts/SegmentedProgressChart.vue'

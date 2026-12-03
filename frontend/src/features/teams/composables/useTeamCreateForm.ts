@@ -6,16 +6,17 @@ import { CreateTeamSchema } from '@/schemas/teams.schema'
 import { useCreateTeam, type CreateTeamMutationBody } from '@/api/teams/teams'
 import { useGetUserProfile, useListUsers } from '@/api/accounts/accounts'
 
-import type { TeamUserListResponse } from '@/api/backendAPINinja.schemas'
+import type { PagedTeamUserListResponseOrPublicUserResponseItemsItem } from '@/api/backendAPINinja.schemas'
 
 export type TeamCreateFormFields = CreateTeamMutationBody
+type TeamUserCandidate = PagedTeamUserListResponseOrPublicUserResponseItemsItem
 
 export interface UseTeamCreateFormReturn {
   form: ReturnType<typeof useForm<TeamCreateFormFields>>
   isCreatingTeam: Ref<boolean>
   isLoadingUsers: Ref<boolean>
   isLoadingError: Ref<boolean>
-  createCandidateUsers: ComputedRef<TeamUserListResponse[] | undefined>
+  createCandidateUsers: ComputedRef<TeamUserCandidate[] | undefined>
   selectedMembersCount: ComputedRef<number>
   contactSummary: ComputedRef<string>
   handleFormSubmit: () => void

@@ -39,7 +39,8 @@
 
       <AccountDetailsCard :user="user" :query="userQuery" />
 
-      <QuickStatusCard :user="user" :query="userQuery"></QuickStatusCard>
+      <JuryEvaluationsCard v-if="isJuryRole" />
+      <QuickStatusCard v-else :user="user" :query="userQuery"></QuickStatusCard>
     </section>
   </section>
 </template>
@@ -53,6 +54,7 @@ import { hasRole } from '@/shared/lib/permissions'
 import AccountDetailsCard from '../components/AccountDetailsCard.vue'
 import QuickStatusCard from '../components/QuickStatusCard.vue'
 import QuickAccessCard from '../components/QuickAccessCard.vue'
+import JuryEvaluationsCard from '../components/JuryEvaluationsCard.vue'
 
 const userQuery = useGetUserProfile()
 const { data: user } = userQuery
@@ -60,6 +62,7 @@ const { data: user } = userQuery
 const displayName = computed(() => user.value?.full_name || user.value?.username || 'User')
 
 const isTeamRole = computed(() => hasRole(user.value, 'team'))
+const isJuryRole = computed(() => hasRole(user.value, 'jury'))
 </script>
 
 <style scoped>

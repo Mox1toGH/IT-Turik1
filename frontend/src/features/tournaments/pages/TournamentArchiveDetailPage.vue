@@ -20,6 +20,7 @@
             :banner="archive.banner"
             :start-date="archive.start_date"
             :end-date="archive.end_date"
+            :finished-at="archive.finished_at"
           />
 
           <ui-card title="About this tournament" class="description-card">
@@ -30,7 +31,6 @@
             <template #overview>
               <archive-summary
                 :rounds-count="archive.rounds?.length ?? 0"
-                :submissions-count="submissions.length"
                 :winner-name="winnerName"
               />
             </template>
@@ -43,9 +43,6 @@
               <archive-rounds :rounds="archive.rounds ?? []" />
             </template>
 
-            <template #submissions>
-              <archive-submissions :submissions="submissions" />
-            </template>
           </ui-tabs>
         </div>
       </ui-query-field>
@@ -63,21 +60,14 @@ import ArchiveHero from '../components/tournament-archive-detail/ArchiveHero.vue
 import ArchiveSummary from '../components/tournament-archive-detail/ArchiveSummary.vue'
 import ArchiveStandings from '../components/tournament-archive-detail/ArchiveStandings.vue'
 import ArchiveRounds from '../components/tournament-archive-detail/ArchiveRounds.vue'
-import ArchiveSubmissions from '../components/tournament-archive-detail/ArchiveSubmissions.vue'
 import { useRoute } from 'vue-router'
 import { computed } from 'vue'
-import {
-  useGetTournamentArchive,
-  useListTournamentArchiveSubmissions,
-} from '@/api/tournaments/tournaments'
+import { useGetTournamentArchive } from '@/api/tournaments/tournaments'
 
 const route = useRoute()
 const id = Number(route.params.id)
 const archiveQuery = useGetTournamentArchive(id)
 const { data: archive } = archiveQuery
-const { data: submissionsData } = useListTournamentArchiveSubmissions(id)
-
-const submissions = computed(() => submissionsData.value?.items ?? [])
 
 const winnerName = computed(() => {
   const winner = archive.value?.standings?.find((item) => item.rank === 1)
@@ -88,7 +78,6 @@ const tabItems: TabItem[] = [
   { value: 'overview', label: 'Overview' },
   { value: 'standings', label: 'Standings' },
   { value: 'rounds', label: 'Rounds' },
-  { value: 'submissions', label: 'Submissions' },
 ]
 </script>
 

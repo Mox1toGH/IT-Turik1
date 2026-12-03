@@ -23,12 +23,16 @@
             <li
               v-for="team in filteredTeams"
               :key="team.id"
-              class="team-item"
-              :class="{ disabled: isPending }"
-              @click="handleJoin(team.id)"
             >
-              <span class="team-name">{{ team.name }}</span>
-              <ui-badge>{{ team.members_count }}</ui-badge>
+              <button
+                class="team-item"
+                type="button"
+                :disabled="isPending"
+                @click="handleJoin(team.id)"
+              >
+                <span class="team-name">{{ team.name }}</span>
+                <ui-badge>{{ team.members_count }}</ui-badge>
+              </button>
             </li>
           </ul>
         </template>
@@ -104,20 +108,25 @@ function handleJoin(teamId: number) {
 
 .team-item {
   display: flex;
+  width: 100%;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
   padding: 0.55rem 0.75rem;
+  border: 0;
   border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
   cursor: pointer;
   transition: background 0.1s ease;
 }
 
-.team-item:hover:not(.disabled) {
+.team-item:hover:not(:disabled) {
   background: var(--hover);
 }
 
-.team-item.disabled {
+.team-item:disabled {
   cursor: not-allowed;
   opacity: 0.6;
 }

@@ -1,7 +1,7 @@
 <template>
   <div v-if="isCaptain" class="team-management-actions">
     <management-action-card
-      title="Edit team"
+      title="Manage team"
       :description="
         team?.is_in_active_tournament
           ? 'Editing is disabled while the team participates in an active tournament.'
@@ -15,7 +15,7 @@
           :disabled="team?.is_in_active_tournament"
           :to="`/teams/${team?.id}/edit`"
         >
-          Edit team
+          Manage team
         </ui-button>
       </template>
     </management-action-card>

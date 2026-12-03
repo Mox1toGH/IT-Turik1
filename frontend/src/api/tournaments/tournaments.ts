@@ -48,7 +48,6 @@ import type {
   ListRoundsParams,
   ListSubmissionsParams,
   ListTournamentArchiveParams,
-  ListTournamentArchiveSubmissionsParams,
   ListTournamentSubmissionsParams,
   ListTournamentTeamsParams,
   ListTournamentsParams,
@@ -827,80 +826,6 @@ export function useGetTournamentArchive<TData = Awaited<ReturnType<typeof getTou
  ): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getGetTournamentArchiveQueryOptions(id,options)
-
-  const query = useQuery(queryOptions, queryClient) as UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  query.queryKey = unref(queryOptions).queryKey as DataTag<QueryKey, TData, TError>;
-
-  return query;
-}
-
-
-
-
-/**
- * @summary List Tournament Archive Submissions
- */
-export const listTournamentArchiveSubmissions = (
-    id: MaybeRef<number>,
-    params?: MaybeRef<ListTournamentArchiveSubmissionsParams>,
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
-) => {
-      id = unref(id);
-params = unref(params);
-      
-      return customInstance<PagedSubmissionResponse>(
-      {url: `http://localhost:8000/api/tournaments/archive/${id}/submissions`, method: 'GET',
-        params: unref(params), signal
-    },
-      options);
-    }
-  
-
-
-
-export const getListTournamentArchiveSubmissionsQueryKey = (id?: MaybeRef<number>,
-    params?: MaybeRef<ListTournamentArchiveSubmissionsParams>,) => {
-    return [
-    'http:','localhost:8000','api','tournaments','archive',id,'submissions', ...(params ? [params]: [])
-    ] as const;
-    }
-
-    
-export const getListTournamentArchiveSubmissionsQueryOptions = <TData = Awaited<ReturnType<typeof listTournamentArchiveSubmissions>>, TError = ErrorType<ErrorResponse>>(id: MaybeRef<number>,
-    params?: MaybeRef<ListTournamentArchiveSubmissionsParams>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTournamentArchiveSubmissions>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  getListTournamentArchiveSubmissionsQueryKey(id,params);
-
-  
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listTournamentArchiveSubmissions>>> = ({ signal }) => listTournamentArchiveSubmissions(id,params, requestOptions, signal);
-
-      
-
-      
-
-   return  { queryKey, queryFn, enabled: computed(() => !!(unref(id))), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listTournamentArchiveSubmissions>>, TError, TData> 
-}
-
-export type ListTournamentArchiveSubmissionsQueryResult = NonNullable<Awaited<ReturnType<typeof listTournamentArchiveSubmissions>>>
-export type ListTournamentArchiveSubmissionsQueryError = ErrorType<ErrorResponse>
-
-
-/**
- * @summary List Tournament Archive Submissions
- */
-
-export function useListTournamentArchiveSubmissions<TData = Awaited<ReturnType<typeof listTournamentArchiveSubmissions>>, TError = ErrorType<ErrorResponse>>(
- id: MaybeRef<number>,
-    params?: MaybeRef<ListTournamentArchiveSubmissionsParams>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTournamentArchiveSubmissions>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient 
- ): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getListTournamentArchiveSubmissionsQueryOptions(id,params,options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
