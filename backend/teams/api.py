@@ -2,7 +2,7 @@ import logging
 import re
 
 from django.db import transaction
-from django.db.models import Prefetch, Q
+from django.db.models import Count, Prefetch, Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from ninja import File, Router
@@ -15,6 +15,8 @@ from backend.auth import JWTAuth
 from backend.media import absolute_media_url
 from backend.uploads import validate_and_clean_image
 from backend.permissions import is_platform_admin
+from notifications.models import Notification
+from notifications.realtime import emit_read_status_changed, emit_unread_count_updated
 
 from .models import Team, TeamInvitation, TeamJoinRequest, TeamMember
 from backend.schemas import ErrorResponse
@@ -97,9 +99,15 @@ def is_team_member(team, user):
 
 def get_accessible_team(request, pk):
     team = get_object_or_404(get_team_queryset(), pk=pk)
+    has_pending_invitation = TeamInvitation.objects.filter(
+        team=team,
+        user=request.auth,
+        status=TeamInvitation.STATUS_INVITED,
+    ).exists()
     if (
         team.is_public
         or is_team_member(team, request.auth)
+        or has_pending_invitation
         or is_platform_admin(request.auth)
         or request.auth.role == 'organizer'
     ):
@@ -133,6 +141,12 @@ def _team_response_data(team, request):
         and join_request.status == TeamJoinRequest.STATUS_PENDING
         for join_request in join_requests
     )
+    invited_preview = has_pending_invitation and not is_member and not team.is_public
+    visible_members = (
+        [member for member in members if member.id == team.captain_id]
+        if invited_preview
+        else members
+    )
     is_in_active_tournament = bool(active_registrations)
     can_request_to_join = bool(
         user_id is not None
@@ -146,13 +160,14 @@ def _team_response_data(team, request):
     return {
         'id': team.id,
         'name': team.name,
-        'email': team.email,
+        'email': '' if invited_preview else team.email,
         'captain_id': team.captain_id,
         'is_public': team.is_public,
-        'organization': team.organization or '',
-        'contact_telegram': team.contact_telegram or '',
-        'contact_discord': team.contact_discord or '',
-        'banner': absolute_media_url(team.banner, {'request': request}),
+        'organization': '' if invited_preview else team.organization or '',
+        'contact_telegram': '' if invited_preview else team.contact_telegram or '',
+        'contact_discord': '' if invited_preview else team.contact_discord or '',
+        'banner': None if invited_preview else absolute_media_url(team.banner, {'request': request}),
+        'members_count': len(members),
         'members': [
             {
                 'id': member.id,
@@ -161,11 +176,12 @@ def _team_response_data(team, request):
                 'role': member.role,
                 'avatar': absolute_media_url(member.avatar, {'request': request}) or '',
             }
-            for member in members
+            for member in visible_members
         ],
         'is_member': is_member,
         'can_request_to_join': can_request_to_join,
-        'is_in_active_tournament': is_in_active_tournament,
+        'is_in_active_tournament': False if invited_preview else is_in_active_tournament,
+        'is_invited': invited_preview,
     }
 
 
@@ -644,6 +660,17 @@ def list_team_members(request, pk: int):
         or request.auth.role in {'admin', 'organizer'}
         or is_platform_admin(request.auth)
     )
+    is_private_invitee = (
+        not team.is_public
+        and not is_team_member(team, request.auth)
+        and TeamInvitation.objects.filter(
+            team=team,
+            user=request.auth,
+            status=TeamInvitation.STATUS_INVITED,
+        ).exists()
+    )
+    if is_private_invitee:
+        members = [member for member in members if member.id == team.captain_id]
     return [
         _member_response_data(member, request, include_private=can_view_member_details)
         for member in members
@@ -806,7 +833,8 @@ def leave_team(request, pk: int):
 def list_team_invitations(request):
     logger.debug('Listing invitation inbox', extra={'user_id': request.auth.id})
     queryset = (
-        TeamInvitation.objects.select_related('team', 'invited_by')
+        TeamInvitation.objects.select_related('team', 'team__captain', 'invited_by')
+        .annotate(team_member_count=Count('team__members', distinct=True))
         .filter(user=request.auth)
         .exclude(team__team_members__user=request.auth)
         .order_by('-created_at')
@@ -819,6 +847,9 @@ def list_team_invitations(request):
                 'id': invitation.team_id,
                 'name': invitation.team.name,
                 'is_public': invitation.team.is_public,
+                'captain_id': invitation.team.captain_id,
+                'captain_name': invitation.team.captain.full_name or invitation.team.captain.username,
+                'members_count': invitation.team_member_count,
             },
             'status': invitation.status,
             'created_at': invitation.created_at,
@@ -828,6 +859,23 @@ def list_team_invitations(request):
         }
         for invitation in invitations
     ]
+
+
+def mark_invitation_notification_read(*, user, team_id):
+    notifications = Notification.objects.filter(
+        recipient=user,
+        event_type='team_invitation_received',
+        is_read=False,
+        message__contains=f'[team:{team_id}:',
+    )
+    notification_ids = list(notifications.values_list('id', flat=True))
+    if not notification_ids:
+        return
+
+    notifications.update(is_read=True)
+    emit_read_status_changed(user.id, notification_ids, True)
+    unread_count = Notification.objects.filter(recipient=user, is_read=False).count()
+    emit_unread_count_updated(user.id, unread_count)
 
 
 def respond_to_invitation(request, invitation_id: int, new_status: str):
@@ -878,6 +926,9 @@ def respond_to_invitation(request, invitation_id: int, new_status: str):
         invitation.status = new_status
         invitation.responded_at = now
         invitation.save(update_fields=['status', 'responded_at', 'updated_at'])
+
+
+    mark_invitation_notification_read(user=request.auth, team_id=invitation.team_id)
 
     invitation_responded.send(sender=respond_to_invitation, invitation=invitation)
 
@@ -1111,6 +1162,35 @@ def list_team_invitations_by_team(request, pk: int):
         }
         for invitation in invitations
     ]
+
+
+@router.delete(
+    '/{int:pk}/invitations/{int:invitation_id}',
+    operation_id='revokeTeamInvitation',
+    url_name='team_invitation_revoke',
+    response={204: None, 400: ErrorResponse, 401: ErrorResponse, 403: ErrorResponse, 404: ErrorResponse},
+)
+def revoke_team_invitation(request, pk: int, invitation_id: int):
+    with transaction.atomic():
+        team = get_object_or_404(Team.objects.select_for_update(), pk=pk)
+        if team.captain_id != request.auth.id:
+            raise_api_error(HTTPStatus.FORBIDDEN, 'Only the team captain can revoke invitations.')
+
+        invitation = get_object_or_404(
+            TeamInvitation.objects.select_for_update().select_related('user'),
+            pk=invitation_id,
+            team=team,
+            status=TeamInvitation.STATUS_INVITED,
+        )
+        invited_user = invitation.user
+        invitation.delete()
+
+    mark_invitation_notification_read(user=invited_user, team_id=team.id)
+    logger.info(
+        'Team invitation revoked',
+        extra={'team_id': pk, 'invitation_id': invitation_id, 'user_id': request.auth.id},
+    )
+    return 204, None
 
 
 @router.get(

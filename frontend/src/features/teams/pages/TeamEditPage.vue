@@ -27,12 +27,7 @@
 
         <template #members>
           <div class="members-tab-content">
-            <team-invite v-if="!team.is_in_active_tournament" :team="team" />
-            <ui-card v-else class="invite-unavailable">
-              <p class="text-muted">
-                New invitations are unavailable while this team is in an active tournament.
-              </p>
-            </ui-card>
+            <team-invite :team="team" />
             <team-manage-members
               :loading="isLoadingMembers"
               :team="team"
@@ -43,7 +38,12 @@
         </template>
 
         <template #invitations>
-          <team-invitations :invitations="invitationList" :query="invitationsQuery" />
+          <team-invitations
+            :team-id="teamId"
+            :invitations="invitationList"
+            :query="invitationsQuery"
+            :refetch="invitationsQuery.refetch"
+          />
         </template>
 
       </ui-tabs>
@@ -60,7 +60,6 @@ import TeamManageMembers from '../components/team-edit/TeamManageMembers.vue'
 import TeamInvitations from '../components/team-edit/TeamInvitations.vue'
 import TeamInvite from '../components/team-edit/TeamInvite.vue'
 import UiTabs, { type TabItem } from '@/components/ui/UiTabs'
-import UiCard from '@/components/ui/UiCard'
 import { UiQueryField } from '@/components/query'
 import UiSkeleton from '@/components/ui/UiSkeleton'
 import { truncateText } from '@/lib/utils'
@@ -141,14 +140,6 @@ watchEffect(() => {
 <style scoped>
 .teams-edit-page {
   gap: 1.4rem;
-}
-
-.invite-unavailable {
-  margin: 0;
-}
-
-.invite-unavailable p {
-  margin: 0;
 }
 
 .members-tab-content {

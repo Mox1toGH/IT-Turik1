@@ -79,9 +79,11 @@ class GetTeamResponse(Schema):
     contact_discord: str = ''
     banner: str | None = None
     members: list[TeamMemberResponse]
+    members_count: int = 0
     is_member: bool
     can_request_to_join: bool
     is_in_active_tournament: bool
+    is_invited: bool = False
 
 class UpdateTeamResponse(Schema):
     id: int
@@ -230,9 +232,17 @@ class TeamInvitationResponse(Schema):
     responded_at: Optional[datetime] = None
     invited_by_id: Optional[int] = None
 
+class TeamInvitationPreviewResponse(Schema):
+    id: int
+    name: str
+    is_public: bool
+    captain_id: int
+    captain_name: str
+    members_count: int
+
 class TeamInvitationInboxResponse(Schema):
     id: int
-    team: TeamSummaryResponse
+    team: TeamInvitationPreviewResponse
     status: str
     created_at: datetime
     responded_at: Optional[datetime] = None

@@ -11,7 +11,6 @@
             :team="team"
             :query="teamQuery"
             :is-captain="isCaptain"
-            @deleted="router.push('/teams')"
             @leave="router.push('/teams')"
           />
 
@@ -224,7 +223,11 @@ const { data: user } = useGetUserProfile()
 const teamQuery = useGetTeam(teamId)
 const { data: team, isLoading: isInfoLoading } = teamQuery
 const membersQuery = useListTeamMembers(teamId, {
-  query: { enabled: computed(() => route.query.tab === 'members') },
+  query: {
+    enabled: computed(
+      () => !!team.value && route.query.tab === 'members' && !team.value.is_invited,
+    ),
+  },
 })
 const { data: members } = membersQuery
 
@@ -251,10 +254,10 @@ function handleTeamVisibilityUpdate(isPublic: boolean) {
 const tabItems = computed<TabItem[]>(() => {
   const items: TabItem[] = [
     { value: 'overview', label: 'Overview' },
-    { value: 'members', label: 'Members' },
   ]
+  if (!team.value?.is_invited) items.push({ value: 'members', label: 'Members' })
   if (activeTournament.value) items.push({ value: 'tournaments', label: 'Tournaments' })
-  if (isCaptain.value) items.push({ value: 'settings', label: 'Settings' })
+  if (isCaptain.value) items.push({ value: 'settings', label: 'Manage team' })
   return items
 })
 </script>

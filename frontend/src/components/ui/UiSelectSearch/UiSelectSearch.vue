@@ -1,11 +1,16 @@
 <template>
-  <ComboboxRoot v-model="value" :multiple="multiple" :disabled="isLoading" class="select-wrapper">
+  <ComboboxRoot
+    v-model="value"
+    :multiple="multiple"
+    :disabled="isLoading || disabled"
+    class="select-wrapper"
+  >
     <ComboboxAnchor as-child>
       <ComboboxTrigger as-child>
         <UiButton
           variant="ghost"
           class="select-trigger"
-          :disabled="isLoading"
+          :disabled="isLoading || disabled"
           data-testid="trigger-wrapper"
         >
           <span class="select-value">
@@ -112,6 +117,7 @@ type Props = {
   options?: SelectOption[]
   placeholder?: string
   isLoading?: boolean
+  disabled?: boolean
   isError?: boolean
   error?: string
   align?: alignPositions

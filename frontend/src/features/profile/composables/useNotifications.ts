@@ -29,8 +29,10 @@ export interface NotificationConfirmConfig {
 export function getNotificationRedirectUrl(notification: NotificationResponse): string | null {
   const type = notification.event_type
 
-  // Only invitations go to /teams — recipient hasn't joined yet
+  // Pending invitation recipients can open the team's private preview.
   if (type === 'team_invitation_received') {
+    const match = notification.message.match(/\[team:(\d+):.+?\]/)
+    if (match) return `/teams/${match[1]}`
     return '/teams'
   }
 

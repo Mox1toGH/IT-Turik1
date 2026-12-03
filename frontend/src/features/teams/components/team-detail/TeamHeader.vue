@@ -25,7 +25,7 @@
           <ui-truncate :text="team?.name ?? 'Team details'" />
         </h1>
 
-        <div class="hero-contacts">
+        <div v-if="!team?.is_invited" class="hero-contacts">
           <a
             v-if="team?.contact_telegram"
             :href="telegramLink(team.contact_telegram)"

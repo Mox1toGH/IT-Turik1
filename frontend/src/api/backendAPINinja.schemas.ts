@@ -596,6 +596,29 @@ export interface TeamUserListResponse {
   city?: TeamUserListResponseCity;
 }
 
+export interface AdminUserResponse {
+  id: number;
+  username: string;
+  email: string;
+  full_name: string;
+  role: UserRole;
+  is_active: boolean;
+}
+
+export interface PagedAdminUserResponse {
+  items: AdminUserResponse[];
+  count: number;
+}
+
+export type AdminUserUpdateRequestRole = UserRole | null;
+
+export type AdminUserUpdateRequestIsActive = boolean | null;
+
+export interface AdminUserUpdateRequest {
+  role?: AdminUserUpdateRequestRole;
+  is_active?: AdminUserUpdateRequestIsActive;
+}
+
 export type GetUserResponseActiveTournament = UserActiveTournamentResponse | null;
 
 export interface GetUserResponse {
@@ -766,10 +789,6 @@ export interface PagedListTeamsItemResponse {
   count: number;
 }
 
-export interface AdminTeamListItemResponse extends ListTeamsItemResponse {
-  active_tournament_name?: string | null;
-}
-
 export type TeamMemberResponseAvatar = string | null;
 
 export interface TeamMemberResponse {
@@ -809,6 +828,32 @@ export interface TeamCreateRequest {
   member_ids?: number[];
 }
 
+export type AdminTeamListItemResponseBanner = string | null;
+
+export type AdminTeamListItemResponseActiveTournamentName = string | null;
+
+export interface AdminTeamListItemResponse {
+  id: number;
+  name: string;
+  email: string;
+  captain_id: number;
+  is_public: boolean;
+  organization?: string;
+  contact_telegram?: string;
+  contact_discord?: string;
+  banner?: AdminTeamListItemResponseBanner;
+  members: TeamMemberResponse[];
+  is_member: boolean;
+  can_request_to_join: boolean;
+  is_in_active_tournament: boolean;
+  active_tournament_name?: AdminTeamListItemResponseActiveTournamentName;
+}
+
+export interface PagedAdminTeamsResponse {
+  items: AdminTeamListItemResponse[];
+  count: number;
+}
+
 export type GetTeamResponseBanner = string | null;
 
 export interface GetTeamResponse {
@@ -822,9 +867,11 @@ export interface GetTeamResponse {
   contact_discord?: string;
   banner?: GetTeamResponseBanner;
   members: TeamMemberResponse[];
+  members_count?: number;
   is_member: boolean;
   can_request_to_join: boolean;
   is_in_active_tournament: boolean;
+  is_invited?: boolean;
 }
 
 export type UpdateTeamResponseBanner = string | null;
@@ -932,11 +979,20 @@ export type TeamInvitationInboxResponseInvitedBy = TeamMemberResponse | null;
 
 export interface TeamInvitationInboxResponse {
   id: number;
-  team: TeamSummaryResponse;
+  team: TeamInvitationPreviewResponse;
   status: string;
   created_at: string;
   responded_at?: TeamInvitationInboxResponseRespondedAt;
   invited_by?: TeamInvitationInboxResponseInvitedBy;
+}
+
+export interface TeamInvitationPreviewResponse {
+  id: number;
+  name: string;
+  is_public: boolean;
+  captain_id: number;
+  captain_name: string;
+  members_count: number;
 }
 
 export type AcceptTeamInvitationResponseBanner = string | null;
@@ -1887,6 +1943,18 @@ page?: number;
 page_size?: number | null;
 };
 
+export type ListAdminUsersParams = {
+/**
+ * Filter by username, email, or full name
+ */
+search?: string | null;
+/**
+ * @minimum 1
+ */
+page?: number;
+page_size?: number | null;
+};
+
 export type ListUserTournamentHistoryParams = {
 /**
  * @minimum 1
@@ -1908,6 +1976,12 @@ export type ListTeamsParams = {
  */
 page?: number;
 page_size?: number | null;
+};
+
+export type ListAdminTeamsParams = {
+search?: string | null;
+page?: number;
+page_size?: number;
 };
 
 export type TeamBannerUpdateBody = {
