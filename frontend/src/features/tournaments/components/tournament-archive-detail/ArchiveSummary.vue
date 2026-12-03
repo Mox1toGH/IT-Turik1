@@ -5,10 +5,6 @@
       <p class="stat-value">{{ roundsCount }}</p>
     </ui-card>
     <ui-card variant="stat" class="stat-card">
-      <p class="stat-label">Submissions</p>
-      <p class="stat-value">{{ submissionsCount }}</p>
-    </ui-card>
-    <ui-card variant="stat" class="stat-card">
       <p class="stat-label">Winner</p>
       <p class="stat-value">{{ winnerName }}</p>
     </ui-card>
@@ -20,7 +16,6 @@ import UiCard from '@/components/ui/UiCard'
 
 defineProps<{
   roundsCount: number
-  submissionsCount: number
   winnerName: string
 }>()
 </script>

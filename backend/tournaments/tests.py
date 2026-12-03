@@ -600,7 +600,7 @@ class TournamentApiTests(APITestCase):
             created_by=other_captain,
         )
 
-        authenticate(self.client, self.captain)
+        authenticate(self.client, self.admin)
         url = reverse('ninja-api:tournament_submissions', kwargs={'id': tournament.id})
         response = self.client.get(url)
 
@@ -660,7 +660,7 @@ class TournamentApiTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(len(data), 0)
 
-    def test_tournament_submissions_does_not_include_other_tournament_submissions(self):
+    def test_admin_tournament_submissions_do_not_include_other_tournament_submissions(self):
         tournament = Tournament.objects.create(
             created_by=self.admin,
             status=Tournament.STATUS_RUNNING,
@@ -703,13 +703,12 @@ class TournamentApiTests(APITestCase):
             created_by=self.captain,
         )
 
-        authenticate(self.client, self.captain)
+        authenticate(self.client, self.admin)
         url = reverse('ninja-api:tournament_submissions', kwargs={'id': tournament.id})
         response = self.client.get(url)
 
-        data = response.json()['items']
-
         self.assertEqual(response.status_code, status.HTTP_200_OK)
+        data = response.json()['items']
         self.assertEqual(len(data), 1)
         self.assertEqual(data[0]['id'], own_submission.id)
 
