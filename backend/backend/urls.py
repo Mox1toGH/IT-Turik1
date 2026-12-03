@@ -7,7 +7,7 @@ from backend.api import api as ninja_api
 
 urlpatterns = [
     path('api/', ninja_api.urls),
-    path('admin/', admin.site.urls),
+    path('django/admin/', admin.site.urls),
 ]
 
 if settings.DEBUG:
