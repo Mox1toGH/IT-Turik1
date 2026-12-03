@@ -600,7 +600,7 @@ class TournamentApiTests(APITestCase):
             created_by=other_captain,
         )
 
-        authenticate(self.client, self.captain)
+        authenticate(self.client, self.admin)
         url = reverse('ninja-api:tournament_submissions', kwargs={'id': tournament.id})
         response = self.client.get(url)
 
