@@ -3,6 +3,7 @@ import logging
 from urllib.parse import urlencode
 
 import httpx
+import phonenumbers
 from asgiref.sync import sync_to_async
 from django.conf import settings
 from django.contrib.auth import authenticate
@@ -28,6 +29,7 @@ from backend.auth_cookies import auth_response, clear_auth_cookies, csrf_respons
 from backend.permissions import Permission, is_platform_admin, require_permission
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
 
 from evaluation.models import LeaderboardEntry
 from teams.models import Team, TeamMember
@@ -91,6 +93,14 @@ def get_csrf_token(request):
 @router.post('/logout', auth=None, operation_id='logout')
 def logout(request):
     require_csrf(request)
+    refresh_token = request.COOKIES.get(settings.JWT_REFRESH_COOKIE_NAME)
+    if refresh_token:
+        try:
+            RefreshToken(refresh_token).blacklist()
+        except TokenError:
+            # The browser should still be logged out if its refresh token is
+            # already expired or malformed.
+            pass
     return clear_auth_cookies(JsonResponse({'detail': 'Logged out.'}))
 
 # --------------------------------------------------------------------------
@@ -98,6 +108,11 @@ def logout(request):
 # --------------------------------------------------------------------------
 
 logger = logging.getLogger(__name__)
+
+
+def _blacklist_user_refresh_tokens(user):
+    for outstanding in OutstandingToken.objects.filter(user=user).iterator():
+        BlacklistedToken.objects.get_or_create(token=outstanding)
 
 
 def _user_response_data(user, request, teams=None):
@@ -482,6 +497,39 @@ def get_user_profile(request):
 def update_user_profile(request, payload: UserUpdateRequest):
     user = request.user
     data = payload.model_dump(exclude_unset=True)
+
+    profile_errors = {}
+    for field, max_length in (('full_name', 255), ('city', 100)):
+        if field not in data:
+            continue
+        value = data[field]
+        if value is None or not value.strip():
+            profile_errors[field] = 'This field cannot be empty.'
+        elif len(value) > max_length:
+            profile_errors[field] = f'Ensure this field has no more than {max_length} characters.'
+        else:
+            data[field] = value.strip()
+
+    if 'phone' in data:
+        phone = data['phone']
+        if phone is None or not phone.strip():
+            profile_errors['phone'] = 'Enter a valid phone number.'
+        elif len(phone.strip()) > 20:
+            profile_errors['phone'] = 'Ensure this field has no more than 20 characters.'
+        else:
+            phone = phone.strip()
+            try:
+                parsed_phone = phonenumbers.parse(phone, 'UA')
+            except phonenumbers.NumberParseException:
+                profile_errors['phone'] = 'Enter a valid phone number.'
+            else:
+                if not phonenumbers.is_valid_number(parsed_phone):
+                    profile_errors['phone'] = 'Enter a valid phone number.'
+                else:
+                    data['phone'] = phone
+
+    if profile_errors:
+        raise_api_error(HTTPStatus.BAD_REQUEST, 'Validation failed.', profile_errors)
 
     if "role" in data:
         raise_api_error(
@@ -952,9 +1000,11 @@ def confirm_password_reset(request, uidb64: str, token: str, payload: PasswordRe
     _check_password_or_400(payload.new_password, user)
 
     user.set_password(payload.new_password)
-    user.save(update_fields=['password'])
+    with transaction.atomic():
+        user.save(update_fields=['password'])
+        _blacklist_user_refresh_tokens(user)
 
-    logger.info('Password reset completed', extra={'user_id': request.user.id})
+    logger.info('Password reset completed', extra={'user_id': user.id})
     
     return {'message': 'Password has been reset successfully.'}
 
@@ -980,7 +1030,9 @@ def change_password(request, payload: ChangePasswordRequest):
     _check_password_or_400(payload.new_password, user)
 
     user.set_password(payload.new_password)
-    user.save(update_fields=['password'])
+    with transaction.atomic():
+        user.save(update_fields=['password'])
+        _blacklist_user_refresh_tokens(user)
 
     logger.info('Password changed', extra={'user_id': user.id})
 

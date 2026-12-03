@@ -1,5 +1,6 @@
 Django==5.2.19
 django-ninja==1.8.0
+phonenumbers==9.0.44
 djangorestframework-simplejwt==5.5.1
 django-cors-headers==4.9.0
 requests==2.34.2
