@@ -192,6 +192,11 @@ class TeamUserListResponse(AvatarSchema):
     full_name: Optional[str] = None
     city: Optional[str] = None
 
+class PublicUserResponse(AvatarSchema):
+    id: int
+    username: str
+    full_name: str = ''
+
 class UserUpdateRequest(Schema):
     full_name: Optional[str] = None
     phone: Optional[str] = None
@@ -216,7 +221,10 @@ class UserAvatarResponse(AvatarSchema):
     pass
 
 class UserListFilters(Schema):
-    search: Optional[str] = Field(None, description='Filter by username, email, or full name')
+    search: Optional[str] = Field(
+        None,
+        description='Filter by username; platform admins can also search by email or full name',
+    )
 
 class GoogleAuthResponse(Schema):
     user: UserResponse

@@ -14,7 +14,9 @@ from accounts.models import User
 from accounts.google_calendar import get_calendar_service
 from backend.auth import JWTAuth
 from backend.media import absolute_media_url
-from backend.permissions import Permission, require_permission, has_permission
+from backend.permissions import (
+    Permission, has_permission, is_platform_admin, require_permission,
+)
 from backend.uploads import validate_and_clean_image
 from backend.schemas import ErrorResponse
 from evaluation.leaderboard_service import get_tournament_leaderboard
@@ -373,6 +375,7 @@ def _tournament_team_response_data(registration, request):
     members = list(team._prefetched_objects_cache.get('members', []))
     if team.captain_id not in {member.id for member in members}:
         members.append(team.captain)
+    is_admin = is_platform_admin(request.auth)
     return {
         'id': team.id,
         'registration_id': registration.id,
@@ -382,10 +385,18 @@ def _tournament_team_response_data(registration, request):
             {
                 'id': member.id,
                 'username': member.username,
-                'email': member.email,
                 'full_name': member.full_name,
                 'role': member.role,
                 'avatar': absolute_media_url(member.avatar, {'request': request}),
+                **(
+                    {
+                        'email': member.email,
+                        'full_name': member.full_name,
+                        'role': member.role,
+                    }
+                    if is_admin
+                    else {}
+                ),
             }
             for member in members
         ],

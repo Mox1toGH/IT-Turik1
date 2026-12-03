@@ -49,6 +49,13 @@ class TeamMemberResponse(Schema):
     role: UserRole
     avatar: str | None = None
 
+class PublicTournamentTeamMemberResponse(Schema):
+    id: int
+    username: str
+    full_name: str
+    role: UserRole
+    avatar: str | None = None
+
 class RoundShortResponse(Schema):
     id: int
     name: str
@@ -240,7 +247,7 @@ class TournamentTeamResponse(Schema):
     registration_id: int
     name: str
     members_count: int
-    members: list[TeamMemberResponse]
+    members: list[TeamMemberResponse | PublicTournamentTeamMemberResponse]
     is_public: bool
     is_active: bool
     is_disqualified: bool

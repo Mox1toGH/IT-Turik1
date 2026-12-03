@@ -569,18 +569,27 @@ export interface GoogleCalendarCallbackRequest {
 }
 
 /**
- * Filter by username, email, or full name
+ * Filter by username; platform admins can also search by email or full name
  */
 export type UserListFiltersSearch = string | null;
 
 export interface UserListFilters {
-  /** Filter by username, email, or full name */
+  /** Filter by username; platform admins can also search by email or full name */
   search?: UserListFiltersSearch;
 }
 
-export interface PagedTeamUserListResponse {
-  items: TeamUserListResponse[];
+export type PagedTeamUserListResponseOrPublicUserResponseItemsItem = TeamUserListResponse | PublicUserResponse;
+
+export interface PagedTeamUserListResponseOrPublicUserResponse {
+  items: PagedTeamUserListResponseOrPublicUserResponseItemsItem[];
   count: number;
+}
+
+export interface PublicUserResponse {
+  avatar?: string;
+  id: number;
+  username: string;
+  full_name?: string;
 }
 
 export type TeamUserListResponseFullName = string | null;
@@ -1654,6 +1663,18 @@ export interface PagedTournamentTeamResponse {
   count: number;
 }
 
+export type PublicTournamentTeamMemberResponseAvatar = string | null;
+
+export interface PublicTournamentTeamMemberResponse {
+  id: number;
+  username: string;
+  full_name: string;
+  role: UserRole;
+  avatar?: PublicTournamentTeamMemberResponseAvatar;
+}
+
+export type TournamentTeamResponseMembersItem = TeamMemberResponse | PublicTournamentTeamMemberResponse;
+
 export type TournamentTeamResponseDisqualificationReason = string | null;
 
 export interface TournamentTeamResponse {
@@ -1661,7 +1682,7 @@ export interface TournamentTeamResponse {
   registration_id: number;
   name: string;
   members_count: number;
-  members: TeamMemberResponse[];
+  members: TournamentTeamResponseMembersItem[];
   is_public: boolean;
   is_active: boolean;
   is_disqualified: boolean;
@@ -1933,7 +1954,7 @@ export type UpdateUserAvatarBody = {
 
 export type ListUsersParams = {
 /**
- * Filter by username, email, or full name
+ * Filter by username; platform admins can also search by email or full name
  */
 search?: string | null;
 /**
@@ -1945,7 +1966,7 @@ page_size?: number | null;
 
 export type ListAdminUsersParams = {
 /**
- * Filter by username, email, or full name
+ * Filter by username; platform admins can also search by email or full name
  */
 search?: string | null;
 /**
@@ -1954,6 +1975,8 @@ search?: string | null;
 page?: number;
 page_size?: number | null;
 };
+
+export type GetUser200 = GetUserResponse | PublicUserResponse;
 
 export type ListUserTournamentHistoryParams = {
 /**

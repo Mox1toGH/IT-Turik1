@@ -34,8 +34,8 @@ import type {
   AdminUserUpdateRequest,
   ChangePasswordRequest,
   ErrorResponse,
+  GetUser200,
   GetUserProfileResponse,
-  GetUserResponse,
   GoogleAuthRequest,
   GoogleAuthResponse,
   GoogleCalendarCallbackRequest,
@@ -48,7 +48,7 @@ import type {
   LoginRequest,
   LoginResponse,
   PagedAdminUserResponse,
-  PagedTeamUserListResponse,
+  PagedTeamUserListResponseOrPublicUserResponse,
   PagedUserTournamentHistoryItemResponse,
   PasswordChangedResponse,
   PasswordResetCompletedResponse,
@@ -1107,7 +1107,7 @@ export const listUsers = (
 ) => {
       params = unref(params);
       
-      return customInstance<PagedTeamUserListResponse>(
+      return customInstance<PagedTeamUserListResponseOrPublicUserResponse>(
       {url: `http://localhost:8000/api/accounts/users`, method: 'GET',
         params: unref(params), signal
     },
@@ -1310,7 +1310,7 @@ export const getUser = (
 ) => {
       pk = unref(pk);
       
-      return customInstance<GetUserResponse>(
+      return customInstance<GetUser200>(
       {url: `http://localhost:8000/api/accounts/users/${pk}`, method: 'GET', signal
     },
       options);
