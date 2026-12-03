@@ -23,6 +23,16 @@ from backend.pagination import APIPageNumberPagination
 from ninja.errors import HttpError
 from ninja.files import UploadedFile
 from backend.auth import JWTAuth
+from backend.auth_throttling import (
+    ChangePasswordIPThrottle,
+    ChangePasswordUserThrottle,
+    LoginIPThrottle,
+    LoginIdentityThrottle,
+    PasswordResetConfirmIPThrottle,
+    PasswordResetIPThrottle,
+    PasswordResetIdentityThrottle,
+    RegisterIPThrottle,
+)
 from backend.media import absolute_media_url
 from backend.uploads import validate_and_clean_image
 from backend.auth_cookies import auth_response, clear_auth_cookies, csrf_response, require_csrf
@@ -236,6 +246,7 @@ def _active_counts() -> dict:
 @router.post(
     '/register',
     auth=None,
+    throttle=[RegisterIPThrottle(settings.AUTH_REGISTER_IP_RATE)],
     operation_id='registerUser',
     url_name="register",
     response={201: RegisterResponse, 400: ErrorResponse},
@@ -349,6 +360,10 @@ def activate_account(request, uidb64: str, token: str):
 @router.post(
     '/login',
     auth=None,
+    throttle=[
+        LoginIPThrottle(settings.AUTH_LOGIN_IP_RATE),
+        LoginIdentityThrottle(settings.AUTH_LOGIN_RATE),
+    ],
     operation_id='login',
     url_name="token_obtain_pair",
     response={200: LoginResponse, 401: ErrorResponse},
@@ -1012,6 +1027,10 @@ def list_user_tournament_history(request, pk: int):
 @router.post(
     "/password-reset",
     auth=None,
+    throttle=[
+        PasswordResetIPThrottle(settings.AUTH_PASSWORD_RESET_IP_RATE),
+        PasswordResetIdentityThrottle(settings.AUTH_PASSWORD_RESET_RATE),
+    ],
     operation_id="requestPasswordReset",
     url_name="password_reset_request",
     response={200: PasswordResetRequestedResponse, 400: ErrorResponse},
@@ -1039,6 +1058,9 @@ def request_password_reset(request, payload: PasswordResetRequest):
 @router.get(
     '/password-reset/{uidb64}/{token}',
     auth=None,
+    throttle=[
+        PasswordResetConfirmIPThrottle(settings.AUTH_PASSWORD_RESET_CONFIRM_IP_RATE)
+    ],
     operation_id='validatePasswordResetLink',
     url_name="password_reset_confirm",
     response={200: PasswordResetLinkValidationResponse, 400: ErrorResponse},
@@ -1053,6 +1075,9 @@ def validate_password_reset_link(request, uidb64: str, token: str):
 @router.post(
     '/password-reset/{uidb64}/{token}',
     auth=None,
+    throttle=[
+        PasswordResetConfirmIPThrottle(settings.AUTH_PASSWORD_RESET_CONFIRM_IP_RATE)
+    ],
     operation_id='confirmPasswordReset',
     url_name="password_reset_confirm",
     response={200: PasswordResetCompletedResponse, 400: ErrorResponse},
@@ -1079,6 +1104,10 @@ def confirm_password_reset(request, uidb64: str, token: str, payload: PasswordRe
 @router.post(
     '/change-password',
     auth=JWTAuth(),
+    throttle=[
+        ChangePasswordUserThrottle(settings.AUTH_CHANGE_PASSWORD_USER_RATE),
+        ChangePasswordIPThrottle(settings.AUTH_CHANGE_PASSWORD_IP_RATE),
+    ],
     operation_id='changePassword',
     url_name="change_password",
     response={200: PasswordChangedResponse, 400: ErrorResponse, 401: ErrorResponse},
