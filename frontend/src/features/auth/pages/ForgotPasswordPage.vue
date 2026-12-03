@@ -29,6 +29,7 @@
           </div>
         </form>
       </ui-card>
+      <router-link class="back-to-sign-in" to="/login">Back to sign in</router-link>
     </section>
   </section>
 </template>
@@ -65,6 +66,17 @@ const handleSubmit = () => {
   width: min(100%, 520px);
   display: grid;
   gap: 1rem;
+}
+
+.back-to-sign-in {
+  justify-self: center;
+  color: var(--primary);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.back-to-sign-in:hover {
+  text-decoration: underline;
 }
 
 .modal-title h1 {

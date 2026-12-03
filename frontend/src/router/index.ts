@@ -21,6 +21,7 @@ declare module 'vue-router' {
     requiresGuest?: boolean
     roles?: UserRole[]
     fullscreen?: boolean
+    title?: string
   }
 }
 
@@ -80,9 +81,11 @@ router.beforeEach(async (to) => {
 
 router.afterEach((to) => {
   const section = to.path.split('/').filter(Boolean)[0]
-  const title = section
-    ? `${section.replace(/-/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase())} · TournamentOS`
-    : 'TournamentOS'
+  const fallbackTitle = section
+    ? section.replace(/-/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase())
+    : 'Home'
+  const pageTitle = to.name === 'not-found' ? 'Page not found' : to.meta.title || fallbackTitle
+  const title = `${pageTitle} · TournamentOS`
 
   document.title = title
 })

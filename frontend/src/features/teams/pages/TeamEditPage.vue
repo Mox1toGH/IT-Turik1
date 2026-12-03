@@ -52,7 +52,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, watchEffect } from 'vue'
+import { computed, ref, watchEffect } from 'vue'
 import PageBackLink from '@/components/shared/PageBackLink.vue'
 import TeamEditForm from '../components/team-edit/TeamEditForm.vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -72,9 +72,12 @@ import {
 } from '@/api/teams/teams'
 import { isTeamCaptain } from '../lib/team-permissions'
 import type { TeamMember } from '../types'
+import { useNotification } from '@/composables/useNotification'
 
 const route = useRoute()
 const router = useRouter()
+const { showNotification } = useNotification()
+const accessDeniedNotified = ref(false)
 
 const { data: user } = useGetUserProfile()
 
@@ -125,7 +128,11 @@ const tabItems = computed<TabItem[]>(() => {
 watchEffect(() => {
   if (user.value && team.value) {
     if (!isTeamCaptain(user.value, team.value)) {
-      router.push('/')
+      if (!accessDeniedNotified.value) {
+        accessDeniedNotified.value = true
+        showNotification('You can only edit a team you captain.', 'error')
+        void router.replace(`/teams/${team.value.id}`)
+      }
     }
   }
 })

@@ -27,7 +27,7 @@
               <div class="identity-copy">
                 <h1>{{ user?.full_name || user?.username || 'User profile' }}</h1>
                 <p class="username">@{{ user?.username || 'user' }}</p>
-                <ui-badge variant="green">{{ user?.role || 'Member' }}</ui-badge>
+                <ui-badge variant="green">{{ roleLabel }}</ui-badge>
               </div>
             </div>
 
@@ -121,7 +121,7 @@
                     {{ formatDate(user.active_tournament.start_date) }} —
                     {{ formatDate(user.active_tournament.end_date) }}
                   </span>
-                  <ui-badge variant="primary">{{ user.active_tournament.status }}</ui-badge>
+                  <ui-badge variant="primary">{{ tournamentStatusLabel(user.active_tournament.status) }}</ui-badge>
                 </router-link>
               </ui-card>
             </div>
@@ -149,6 +149,22 @@ const route = useRoute()
 const userId = computed(() => Number(route.params.id))
 const userQuery = useGetUser(userId)
 const { data: user } = userQuery
+const roleLabel = computed(() => {
+  const labels: Record<string, string> = {
+    team: 'Team',
+    jury: 'Jury',
+    organizer: 'Organizer',
+    admin: 'Admin',
+  }
+  return labels[user.value?.role ?? ''] ?? 'Member'
+})
+const tournamentStatusLabel = (status: string) => {
+  if (status === 'registration') return 'Registration open'
+  if (status === 'running') return 'In progress'
+  if (status === 'finished') return 'Finished'
+  if (status === 'draft') return 'Draft'
+  return 'Unknown'
+}
 </script>
 
 <style scoped>
