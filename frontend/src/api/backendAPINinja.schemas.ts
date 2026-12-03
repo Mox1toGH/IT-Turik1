@@ -577,9 +577,18 @@ export interface UserListFilters {
   search?: UserListFiltersSearch;
 }
 
-export interface PagedTeamUserListResponse {
-  items: TeamUserListResponse[];
+export type PagedTeamUserListResponseOrPublicUserResponseItemsItem = TeamUserListResponse | PublicUserResponse;
+
+export interface PagedTeamUserListResponseOrPublicUserResponse {
+  items: PagedTeamUserListResponseOrPublicUserResponseItemsItem[];
   count: number;
+}
+
+export interface PublicUserResponse {
+  avatar?: string;
+  id: number;
+  username: string;
+  full_name?: string;
 }
 
 export type TeamUserListResponseFullName = string | null;
@@ -1587,6 +1596,18 @@ export interface PagedTournamentTeamResponse {
   count: number;
 }
 
+export type PublicTournamentTeamMemberResponseAvatar = string | null;
+
+export interface PublicTournamentTeamMemberResponse {
+  id: number;
+  username: string;
+  full_name: string;
+  role: UserRole;
+  avatar?: PublicTournamentTeamMemberResponseAvatar;
+}
+
+export type TournamentTeamResponseMembersItem = TeamMemberResponse | PublicTournamentTeamMemberResponse;
+
 export type TournamentTeamResponseDisqualificationReason = string | null;
 
 export interface TournamentTeamResponse {
@@ -1594,7 +1615,7 @@ export interface TournamentTeamResponse {
   registration_id: number;
   name: string;
   members_count: number;
-  members: TeamMemberResponse[];
+  members: TournamentTeamResponseMembersItem[];
   is_public: boolean;
   is_active: boolean;
   is_disqualified: boolean;
@@ -1875,6 +1896,9 @@ search?: string | null;
 page?: number;
 page_size?: number | null;
 };
+
+export type GetUser200 = Pick<GetUserResponse, 'id' | 'username' | 'avatar'> &
+  Partial<Omit<GetUserResponse, 'id' | 'username' | 'avatar'>>;
 
 export type ListUserTournamentHistoryParams = {
 /**

@@ -1270,6 +1270,13 @@ class TournamentApiTests(APITestCase):
             status=Tournament.STATUS_RUNNING,
             **self.tournament_data
         )
+        team_member = User.objects.create_user(
+            username='visible-team-member',
+            email='visible-team-member@example.com',
+            password='StrongPass123!',
+            full_name='Visible Team Member',
+        )
+        TeamMember.objects.create(team=self.team, user=team_member)
         second_user = User.objects.create_user(
             username='second-captain',
             email='second-captain@example.com',
@@ -1299,7 +1306,12 @@ class TournamentApiTests(APITestCase):
         self.assertEqual(len(data), 1)
         self.assertEqual(data[0]['id'], self.team.id)
         self.assertEqual(data[0]['name'], self.team.name)
-        self.assertEqual(data[0]['members_count'], 1)
+        self.assertEqual(data[0]['members_count'], 2)
+        visible_member = next(
+            member for member in data[0]['members'] if member['id'] == team_member.id
+        )
+        self.assertNotIn('email', visible_member)
+        self.assertEqual(visible_member['full_name'], team_member.full_name)
         self.assertTrue(data[0]['is_active'])
         self.assertNotIn(second_team.id, [team["id"] for team in data])
 

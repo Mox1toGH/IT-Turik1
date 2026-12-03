@@ -66,6 +66,7 @@ from .schemas import (
     PasswordResetLinkValidationResponse,
     PasswordResetRequestedResponse,
     PasswordResetRequest,
+    PublicUserResponse,
     RegisterRequest,
     RegisterResponse,
     RoleActivationCodeGenerateRequest,
@@ -155,6 +156,15 @@ def _team_user_list_data(user, request):
         'email': user.email,
         'full_name': user.full_name,
         'city': user.city,
+        'avatar': absolute_media_url(user.avatar, {'request': request}) if user.avatar else '',
+    }
+
+
+def _public_user_data(user, request):
+    return {
+        'id': user.id,
+        'username': user.username,
+        'full_name': user.full_name or '',
         'avatar': absolute_media_url(user.avatar, {'request': request}) if user.avatar else '',
     }
 
@@ -843,20 +853,21 @@ def disconnect_google_calendar(request):
     auth=JWTAuth(),
     operation_id='listUsers',
     url_name="users",
-    response={200: list[TeamUserListResponse], 401: ErrorResponse},
+    response={200: list[TeamUserListResponse | PublicUserResponse], 401: ErrorResponse},
 )
 @paginate(APIPageNumberPagination)
 def list_users(request, filters: UserListFilters = Query(...)):
+    is_admin = is_platform_admin(request.auth)
     queryset = User.objects.filter(role='team', is_superuser=False).order_by('id')
     search = (filters.search or '').strip()
     if search:
-        queryset = queryset.filter(
-            Q(username__icontains=search)
-            | Q(email__icontains=search)
-            | Q(full_name__icontains=search)
-        )
+        search_filter = Q(username__icontains=search)
+        if is_admin:
+            search_filter |= Q(email__icontains=search) | Q(full_name__icontains=search)
+        queryset = queryset.filter(search_filter)
     users = list(queryset)
-    return [_team_user_list_data(user, request) for user in users]
+    serializer = _team_user_list_data if is_admin else _public_user_data
+    return [serializer(user, request) for user in users]
 
 
 @router.get(
@@ -864,14 +875,16 @@ def list_users(request, filters: UserListFilters = Query(...)):
     auth=JWTAuth(),
     operation_id='getUser',
     url_name="user_detail",
-    response={200: GetUserResponse, 401: ErrorResponse, 404: ErrorResponse},
+    response={200: GetUserResponse | PublicUserResponse, 401: ErrorResponse, 404: ErrorResponse},
 )
 def get_user(request, pk: int):
     user = get_object_or_404(
         User.objects.filter(is_active=True, is_superuser=False).prefetch_related('teams'),
         pk=pk,
     )
-    return _user_response_data(user, request)
+    if request.auth.id == user.id or is_platform_admin(request.auth):
+        return _user_response_data(user, request)
+    return _public_user_data(user, request)
 
 
 @router.get(
