@@ -12,6 +12,7 @@ import { evaluationRoutes } from '@/features/evaluation/routes'
 import { calendarRoutes } from '@/features/calendar/routes'
 import { archiveRoutes } from '@/features/archive/routes'
 import { hasAnyRole } from '@/shared/lib/permissions'
+import { getSafeInternalRedirect } from '@/shared/lib/safeRedirect'
 import type { UserRole } from '@/shared/types/user'
 
 declare module 'vue-router' {
@@ -48,15 +49,15 @@ router.beforeEach(async (to) => {
   const needsOnboarding = store.needsOnboarding
 
   if (isAuthenticated && needsOnboarding && to.path !== '/complete-profile') {
-    return '/complete-profile'
+    return { path: '/complete-profile', query: { redirect: to.fullPath } }
   }
 
   if (isAuthenticated && !needsOnboarding && to.path === '/complete-profile') {
-    return '/'
+    return getSafeInternalRedirect(to.query.redirect)
   }
 
   if (to.meta.requiresAuth && !isAuthenticated) {
-    return '/login'
+    return { path: '/login', query: { redirect: to.fullPath } }
   }
 
   if (
@@ -69,10 +70,10 @@ router.beforeEach(async (to) => {
   }
 
   if (to.meta.roles?.length) {
-    if (!isAuthenticated) return '/login'
+    if (!isAuthenticated) return { path: '/login', query: { redirect: to.fullPath } }
 
     const profile = await store.ensureProfile()
-    if (!profile) return '/login'
+    if (!profile) return { path: '/login', query: { redirect: to.fullPath } }
     if (!hasAnyRole(profile, to.meta.roles)) return '/'
   }
 })

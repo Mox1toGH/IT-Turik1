@@ -64,7 +64,7 @@
 </template>
 
 <script setup lang="ts">
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import GoogleAuthButton from '@/components/shared/GoogleAuthButton.vue'
 import UiButton from '@/components/ui/UiButton'
 import UiCard from '@/components/ui/UiCard'
@@ -74,6 +74,7 @@ import { useUserStore } from '@/stores/user'
 import { useLogin } from '@/api/accounts/accounts'
 import { useForm } from '@/composables/useForm'
 import { LoginSchema } from '@/schemas/auth.schema'
+import { getSafeInternalRedirect } from '@/shared/lib/safeRedirect'
 
 interface LoginResult {
   authenticated: boolean
@@ -83,6 +84,7 @@ interface LoginResult {
 const store = useUserStore()
 
 const form = useForm(LoginSchema, { username: '', password: '' })
+const route = useRoute()
 const router = useRouter()
 
 const {
@@ -93,7 +95,7 @@ const {
 
 function saveAndRedirect(data: LoginResult) {
   store.setSession(data)
-  router.push('/')
+  void router.replace(getSafeInternalRedirect(route.query.redirect))
 }
 
 async function handleLogin() {
