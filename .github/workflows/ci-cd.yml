@@ -1,74 +1,21 @@
 name: CI/CD
 
 on:
-  schedule:
-    - cron: "*/15 * * * *"
-  workflow_dispatch:
-    inputs:
-      force:
-        description: Rebuild even if images for this commit already exist
-        type: boolean
-        default: false
+  pull_request:
+    branches: [dev, main]
   push:
-    branches: [main]
-    paths: [".github/workflows/**"]
-
-env:
-  UPSTREAM_REPO: Mox1toGH/IT-Turik1
-  UPSTREAM_BRANCH: main
+    branches: [dev, main]
+  workflow_dispatch:
 
 concurrency:
-  group: ci-cd
-  cancel-in-progress: false
+  group: ci-cd-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
 
 jobs:
-  detect:
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: read
-      packages: read
-    outputs:
-      build: ${{ steps.check.outputs.build }}
-      sha: ${{ steps.check.outputs.sha }}
-      short: ${{ steps.check.outputs.short }}
-      prefix: ${{ steps.check.outputs.prefix }}
-    steps:
-      - name: Log in to GHCR
-        uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Is there a new upstream commit?
-        id: check
-        env:
-          FORCE: ${{ inputs.force }}
-        run: |
-          sha=$(git ls-remote "https://github.com/$UPSTREAM_REPO" "refs/heads/$UPSTREAM_BRANCH" | cut -f1)
-          [ -n "$sha" ] || { echo "::error::Branch $UPSTREAM_BRANCH not found in $UPSTREAM_REPO"; exit 1; }
-          short=${sha:0:7}
-          prefix="ghcr.io/${GITHUB_REPOSITORY,,}"
-          {
-            echo "sha=$sha"
-            echo "short=$short"
-            echo "prefix=$prefix"
-          } >> "$GITHUB_OUTPUT"
-          if [ "$FORCE" != "true" ] \
-             && docker manifest inspect "$prefix-backend:sha-$short" >/dev/null 2>&1 \
-             && docker manifest inspect "$prefix-frontend:sha-$short" >/dev/null 2>&1; then
-            echo "Images for $short already exist, nothing to do."
-            echo "build=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "New commit $short on $UPSTREAM_REPO@$UPSTREAM_BRANCH, building."
-            echo "build=true" >> "$GITHUB_OUTPUT"
-          fi
-
   backend-check:
-    needs: detect
-    if: needs.detect.outputs.build == 'true'
     runs-on: ubuntu-24.04
     env:
       DJANGO_SECRET_KEY: ci-only-not-a-secret
@@ -79,9 +26,6 @@ jobs:
         working-directory: backend
     steps:
       - uses: actions/checkout@v4
-        with:
-          repository: ${{ env.UPSTREAM_REPO }}
-          ref: ${{ needs.detect.outputs.sha }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -101,8 +45,6 @@ jobs:
         run: python manage.py test --noinput
 
   frontend-check:
-    needs: detect
-    if: needs.detect.outputs.build == 'true'
     runs-on: ubuntu-24.04
     container:
       image: mcr.microsoft.com/playwright:v1.59.1-noble
@@ -112,9 +54,6 @@ jobs:
         working-directory: frontend
     steps:
       - uses: actions/checkout@v4
-        with:
-          repository: ${{ env.UPSTREAM_REPO }}
-          ref: ${{ needs.detect.outputs.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
@@ -129,7 +68,8 @@ jobs:
         run: npm run test
 
   images:
-    needs: [detect, backend-check, frontend-check]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [backend-check, frontend-check]
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -139,9 +79,6 @@ jobs:
         component: [backend, frontend]
     steps:
       - uses: actions/checkout@v4
-        with:
-          repository: ${{ env.UPSTREAM_REPO }}
-          ref: ${{ needs.detect.outputs.sha }}
       - uses: docker/setup-buildx-action@v3
       - name: Log in to GHCR
         uses: docker/login-action@v3
@@ -153,12 +90,10 @@ jobs:
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ${{ needs.detect.outputs.prefix }}-${{ matrix.component }}
+          images: ghcr.io/${{ github.repository }}-${{ matrix.component }}
           tags: |
-            type=raw,value=dev
-            type=raw,value=sha-${{ needs.detect.outputs.short }}
-          labels: |
-            org.opencontainers.image.revision=${{ needs.detect.outputs.sha }}
+            type=raw,value=main
+            type=sha,prefix=sha-
       - name: Build and push
         uses: docker/build-push-action@v6
         with:
