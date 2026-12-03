@@ -37,8 +37,9 @@ function handleSubmit() {
   createTournament(
     { data: toTournamentPayload(values) },
     {
-      onSuccess() {
-        void router.push('/tournaments')
+      onSuccess(tournament) {
+        showNotification('Tournament created successfully.', 'success')
+        void router.push(`/tournaments/${tournament.id}?section=rounds`)
       },
       onError(error) {
         for (const [field, messages] of Object.entries(error?.details ?? {})) {
