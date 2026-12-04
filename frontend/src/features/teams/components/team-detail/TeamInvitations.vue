@@ -35,6 +35,7 @@
               <article
                 v-for="invitation in filteredPendingInvitations"
                 :key="`invitation-pending-${invitation.id}`"
+                :id="`team-invitation-${invitation.id}`"
                 class="invitation-card"
               >
                 <div class="team-invitations-user">
@@ -58,6 +59,7 @@
               <article
                 v-for="invitation in filteredDeclinedInvitations"
                 :key="`invitation-declined-${invitation.id}`"
+                :id="`team-invitation-${invitation.id}`"
                 class="invitation-card"
               >
                 <div class="team-invitations-user">
@@ -246,7 +248,8 @@ const resendInvitation = (userId: number) => {
 .team-invitations-email {
   margin: 0;
   font-size: 0.84rem;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 
 .team-invitations-user {

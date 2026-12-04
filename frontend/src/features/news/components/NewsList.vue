@@ -3,7 +3,7 @@
     <ui-query-field>
       <template #skeleton>
         <div class="news-grid">
-          <div class="news-item-skeleton" v-for="i in 2" :key="i">
+          <div class="news-item-skeleton" v-for="i in 6" :key="i">
             <ui-skeleton variant="rect" width="65%" />
             <ui-skeleton variant="rect" width="45%" />
             <ui-skeleton variant="rect" height="90px" width="100%" />
@@ -71,8 +71,8 @@ const isEmpty = computed(() => props.items.length === 0)
 <style scoped>
 .news-grid {
   display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
   gap: 0.9rem;
-  grid-template-columns: 1fr;
 }
 
 .news-item-skeleton {

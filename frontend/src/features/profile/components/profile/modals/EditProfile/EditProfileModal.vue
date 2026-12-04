@@ -7,7 +7,7 @@
       </div>
     </template>
 
-    <profile-details-form ref="profileFormRef" @saved="close" @cancel="close" />
+    <profile-details-form ref="profileFormRef" @saved="closeAfterSave" @cancel="close" />
   </ui-modal>
 </template>
 
@@ -34,6 +34,10 @@ const open = () => {
 
 const close = () => {
   if (!canCloseOnBackdrop.value) return
+  isOpen.value = false
+}
+
+const closeAfterSave = () => {
   isOpen.value = false
 }
 

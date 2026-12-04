@@ -29,7 +29,14 @@ from evaluation.services import apply_passing_count
 from news.models import NewsArticle
 from notifications.config import EVENTS as NOTIFICATION_EVENTS
 from notifications.models import Notification, NotificationDeliveryTask
-from tournaments.models import Event, Round, Tournament
+from teams.models import Team, TeamInvitation, TeamJoinRequest
+from tournaments.models import (
+    Event,
+    Round,
+    Submission,
+    Tournament,
+    TournamentTeamRegistration,
+)
 from tournaments.services import start_round
 
 from . import tiptap
@@ -860,29 +867,173 @@ def seed_notifications(users: dict) -> dict:
     recipients = [
         users['admin'], users['organizer'], users['captain'], users['onboarder'], *users['jury'],
     ]
-    examples = [
-        ('news_published', {'news_id': 1, 'news_title': scenario_name('News', 'Welcome Guide (Structured Content)')}),
-        ('team_invitation_received', {'team_id': 11, 'team_name': scenario_name('Team', 'Full Active Roster'), 'user_id': 12, 'invited_by': 'Seed Captain'}),
-        ('team_invitation_accepted', {'user_id': 12, 'user_name': 'Seed Accepted Invitee', 'team_id': 13, 'team_name': scenario_name('Team', 'Accepted Invitation')}),
-        ('team_invitation_declined', {'user_id': 14, 'user_name': 'Seed Declined Invitee', 'team_id': 15, 'team_name': scenario_name('Team', 'Declined Invitation')}),
-        ('team_join_request_received', {'user_id': 16, 'user_name': 'Seed Applicant', 'team_id': 17, 'team_name': scenario_name('Team', 'Pending Join Requests')}),
-        ('team_join_request_accepted', {'team_id': 18, 'team_name': scenario_name('Team', 'Accepted Join Request')}),
-        ('team_join_request_declined', {'team_id': 19, 'team_name': scenario_name('Team', 'Declined Join Request')}),
-        ('team_member_left', {'user_id': 20, 'user_name': 'Seed Former Member (Left Voluntarily)', 'team_id': 21, 'team_name': scenario_name('Team', 'Full Active Roster')}),
-        ('team_member_removed', {'user_id': 22, 'user_name': 'Seed Banned Member (Removed By Captain)', 'team_id': 21, 'team_name': scenario_name('Team', 'Full Active Roster')}),
-        ('tournament_team_registered', {'team_name': scenario_name('Team', 'Alpha (Open Registration)'), 'tournament_name': scenario_name('Tournament', 'Mixed Registration States')}),
-        ('tournament_team_unregistered', {'team_name': scenario_name('Team', 'Forge (Cancelled Registration)'), 'tournament_name': scenario_name('Tournament', 'Running With Cancelled Registration')}),
-        ('tournament_team_disqualified', {
-            'team_name': scenario_name('Team', 'Outrider (Running Tournament)'),
-            'tournament_name': scenario_name('Tournament', 'Running With Disqualified Team'),
-            'reason': 'Disqualified: the repository contains a solution copied from another team.',
+    pending_invitation = TeamInvitation.objects.select_related(
+        'team', 'user', 'invited_by'
+    ).get(team__name=scenario_name('Team', 'Pending Invitation'))
+    accepted_invitation = TeamInvitation.objects.select_related(
+        'team', 'user'
+    ).get(team__name=scenario_name('Team', 'Accepted Invitation'))
+    declined_invitation = TeamInvitation.objects.select_related(
+        'team', 'user'
+    ).get(team__name=scenario_name('Team', 'Declined Invitation'))
+    pending_join_request = TeamJoinRequest.objects.select_related(
+        'team', 'user'
+    ).filter(
+        team__name=scenario_name('Team', 'Pending Join Requests'),
+        status=TeamJoinRequest.STATUS_PENDING,
+    ).earliest('id')
+    accepted_join_request = TeamJoinRequest.objects.select_related(
+        'team'
+    ).get(team__name=scenario_name('Team', 'Accepted Join Request'))
+    declined_join_request = TeamJoinRequest.objects.select_related(
+        'team'
+    ).get(team__name=scenario_name('Team', 'Declined Join Request'))
+
+    roster = Team.objects.get(name=scenario_name('Team', 'Full Active Roster'))
+    roster_members = list(roster.members.order_by('id')[:2])
+
+    registered = TournamentTeamRegistration.objects.select_related(
+        'team', 'tournament'
+    ).get(
+        team__name=scenario_name('Team', 'Alpha (Open Registration)'),
+        tournament__name=scenario_name('Tournament', 'Mixed Registration States'),
+    )
+    unregistered = TournamentTeamRegistration.objects.select_related(
+        'team', 'tournament'
+    ).get(
+        team__name=scenario_name('Team', 'Forge (Cancelled Registration)'),
+        tournament__name=scenario_name('Tournament', 'Running With Cancelled Registration'),
+    )
+    disqualified = TournamentTeamRegistration.objects.select_related(
+        'team', 'tournament'
+    ).get(
+        team__name=scenario_name('Team', 'Outrider (Running Tournament)'),
+        tournament__name=scenario_name('Tournament', 'Running With Disqualified Team'),
+    )
+    active_round = Round.objects.select_related('tournament').get(
+        name=scenario_name('Round', 'Submissions Open (Active)')
+    )
+    closed_round = Round.objects.select_related('tournament').get(
+        name=scenario_name('Round', 'Evaluated (Rank Elimination)')
+    )
+    final_round = Round.objects.select_related('tournament').get(
+        name=scenario_name('Round', 'Evaluated (Final Standings)')
+    )
+    assignment_submission = Submission.objects.filter(
+        round=active_round,
+        jury_assignments__jury__in=users['jury'],
+    ).order_by('id').first()
+
+    examples = []
+    article = NewsArticle.objects.filter(
+        title=scenario_name('News', 'Welcome Guide (Structured Content)')
+    ).first()
+    if article is not None:
+        examples.append((
+            'news_published',
+            {
+                'news_id': article.id,
+                'news_title': article.title,
+                '_target': ('news', article.id),
+            },
+        ))
+    examples.extend([
+        ('team_invitation_received', {
+            'team_id': pending_invitation.team_id,
+            'team_name': pending_invitation.team.name,
+            'user_id': pending_invitation.invited_by_id,
+            'invited_by': pending_invitation.invited_by.username,
+            '_target': ('invitation', pending_invitation.id, pending_invitation.team_id),
         }),
-        ('tournament_round_started', {'round_name': scenario_name('Round', 'Submissions Open (Active)'), 'tournament_name': scenario_name('Tournament', 'Running With Disqualified Team')}),
-        ('tournament_round_submissions_closed', {'round_name': scenario_name('Round', 'Evaluated (Rank Elimination)'), 'tournament_name': scenario_name('Tournament', 'Finished With Final Standings')}),
-        ('tournament_round_evaluated', {'round_name': scenario_name('Round', 'Evaluated (Final Standings)'), 'tournament_name': scenario_name('Tournament', 'Finished With Final Standings')}),
-        ('tournament_finished', {'tournament_name': scenario_name('Tournament', 'Finished With Final Standings')}),
-        ('jury_assignment_received', {'round_name': scenario_name('Round', 'Submissions Open (Active)'), 'tournament_name': scenario_name('Tournament', 'Running With Disqualified Team')}),
-    ]
+        ('team_invitation_accepted', {
+            'user_id': accepted_invitation.user_id,
+            'user_name': accepted_invitation.user.username,
+            'team_id': accepted_invitation.team_id,
+            'team_name': accepted_invitation.team.name,
+            '_target': ('user', accepted_invitation.user_id, accepted_invitation.team_id),
+        }),
+        ('team_invitation_declined', {
+            'user_id': declined_invitation.user_id,
+            'user_name': declined_invitation.user.username,
+            'team_id': declined_invitation.team_id,
+            'team_name': declined_invitation.team.name,
+            '_target': ('invitation', declined_invitation.id, declined_invitation.team_id),
+        }),
+        ('team_join_request_received', {
+            'user_id': pending_join_request.user_id,
+            'user_name': pending_join_request.user.username,
+            'team_id': pending_join_request.team_id,
+            'team_name': pending_join_request.team.name,
+            '_target': ('team', pending_join_request.team_id),
+        }),
+        ('team_join_request_accepted', {
+            'team_id': accepted_join_request.team_id,
+            'team_name': accepted_join_request.team.name,
+            '_target': ('team', accepted_join_request.team_id),
+        }),
+        ('team_join_request_declined', {
+            'team_id': declined_join_request.team_id,
+            'team_name': declined_join_request.team.name,
+            '_target': ('team', declined_join_request.team_id),
+        }),
+        ('team_member_left', {
+            'user_id': roster_members[0].id,
+            'user_name': roster_members[0].username,
+            'team_id': roster.id,
+            'team_name': roster.name,
+            '_target': ('user', roster_members[0].id),
+        }),
+        ('team_member_removed', {
+            'user_id': roster_members[1].id,
+            'team_id': roster.id,
+            'team_name': roster.name,
+            '_target': ('user', roster_members[1].id),
+        }),
+        ('tournament_team_registered', {
+            'team_name': registered.team.name,
+            'tournament_name': registered.tournament.name,
+            '_target': ('tournament_team', registered.team_id, registered.tournament_id),
+        }),
+        ('tournament_team_unregistered', {
+            'team_name': unregistered.team.name,
+            'tournament_name': unregistered.tournament.name,
+            '_target': ('team', unregistered.team_id),
+        }),
+        ('tournament_team_disqualified', {
+            'team_name': disqualified.team.name,
+            'tournament_name': disqualified.tournament.name,
+            'reason': disqualified.disqualification_reason,
+            '_target': ('tournament_team', disqualified.team_id, disqualified.tournament_id),
+        }),
+        ('tournament_round_started', {
+            'round_name': active_round.name,
+            'tournament_name': active_round.tournament.name,
+            '_target': ('round', active_round.id, active_round.tournament_id),
+        }),
+        ('tournament_round_submissions_closed', {
+            'round_name': closed_round.name,
+            'tournament_name': closed_round.tournament.name,
+            '_target': ('round', closed_round.id, closed_round.tournament_id),
+        }),
+        ('tournament_round_evaluated', {
+            'round_name': final_round.name,
+            'tournament_name': final_round.tournament.name,
+            '_target': ('round', final_round.id, final_round.tournament_id),
+        }),
+        ('tournament_finished', {
+            'tournament_name': final_round.tournament.name,
+            '_target': ('round', final_round.id, final_round.tournament_id),
+        }),
+    ])
+    if assignment_submission is not None:
+        examples.append((
+            'jury_assignment_received',
+            {
+                'round_name': active_round.name,
+                'tournament_name': active_round.tournament.name,
+                '_target': ('submission', assignment_submission.id),
+            },
+        ))
 
     made = {'notifications': 0, 'delivery_tasks': 0}
     for index, (event_key, context) in enumerate(examples):
@@ -892,15 +1043,18 @@ def seed_notifications(users: dict) -> dict:
             continue
         title, message, _ = event.format(context)
         for recipient in recipients[: (index % len(recipients)) + 1]:
-            _, created = Notification.objects.get_or_create(
+            notification, created = Notification.objects.get_or_create(
                 recipient=recipient, event_type=event_key, title=title,
                 defaults={'message': message, 'is_read': index % 3 == 0},
             )
+            if not created and notification.message != message:
+                notification.message = message
+                notification.save(update_fields=['message'])
             made['notifications'] += 1 if created else 0
 
         recipient = recipients[index % len(recipients)]
         status = ('pending', 'processing', 'sent', 'failed')[index % 4]
-        _, created = NotificationDeliveryTask.objects.get_or_create(
+        task, created = NotificationDeliveryTask.objects.get_or_create(
             recipient=recipient, event_type=event_key, title=title,
             defaults={
                 'channel': 'email',
@@ -910,6 +1064,9 @@ def seed_notifications(users: dict) -> dict:
                 'last_error': 'SMTP connection refused.' if status == 'failed' else '',
             },
         )
+        if not created and task.message != message:
+            task.message = message
+            task.save(update_fields=['message'])
         made['delivery_tasks'] += 1 if created else 0
 
     return made

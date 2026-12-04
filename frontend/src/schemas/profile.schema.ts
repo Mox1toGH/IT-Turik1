@@ -8,7 +8,7 @@ export const EditProfileSchema = v.object({
     v.minLength(3, 'Username must be at least 3 characters.'),
     v.regex(/^[A-Za-z0-9@.+_-]+$/, 'Use letters, numbers, and @ . + - _ only.'),
   ),
-  full_name: v.pipe(v.string(), v.minLength(1, 'Fullname cannot be empty')),
+  full_name: v.pipe(v.string(), v.minLength(1, 'Full name cannot be empty')),
   phone: PhoneSchema,
   city: v.pipe(v.string(), v.minLength(2, 'City must be at least 2 characters.')),
 })
@@ -32,7 +32,7 @@ export const CompleteProfileSchema = v.pipe(
       v.literal('admin'),
     ]),
 
-    full_name: v.pipe(v.string(), v.minLength(1, 'Fullname cannot be empty')),
+    full_name: v.pipe(v.string(), v.minLength(1, 'Full name cannot be empty')),
 
     phone: PhoneSchema,
 

@@ -8,7 +8,10 @@
       <div class="form-section">
         <div class="form-grid">
           <label class="form-item title-field">
-            <span class="form-label">Name</span>
+            <div class="form-field-heading">
+              <span class="form-label">Name</span>
+              <small class="form-hint text-sm">Shown to teams and jurors.</small>
+            </div>
             <ui-input
               v-model="form.fields.value.name"
               placeholder="Enter round title"
@@ -21,7 +24,12 @@
           </label>
 
           <label class="form-item desc-field">
-            <span class="form-label">Description</span>
+            <div class="form-field-heading">
+              <span class="form-label">Description</span>
+              <small class="form-hint text-sm">
+                Explain the goal and instructions for this round.
+              </small>
+            </div>
             <editor-modal
               v-model="form.fields.value.description"
               title="Description"
@@ -40,8 +48,15 @@
       <div class="form-section">
         <div class="schedule-grid">
           <label class="form-item">
-            <span class="form-label">Start date/time</span>
-
+            <div class="form-field-heading">
+              <span class="form-label">Start date/time</span>
+              <small v-if="!previousRound" class="form-hint text-sm">
+                Choose when this round starts.
+              </small>
+              <small v-if="previousRound" class="form-hint text-sm">
+                End date of “{{ previousRound.name || 'previous round' }}”.
+              </small>
+            </div>
             <div class="datetime-row">
               <ui-date-picker
                 v-model="form.fields.value.start_date"
@@ -66,7 +81,12 @@
           </label>
 
           <label class="form-item">
-            <span class="form-label">End date/time</span>
+            <div class="form-field-heading">
+              <span class="form-label">End date/time</span>
+              <small class="form-hint text-sm">
+                The date is one day after the start; choose the closing time.
+              </small>
+            </div>
 
             <div class="datetime-row">
               <ui-date-picker
@@ -96,7 +116,12 @@
       <div class="form-section">
         <div class="requirements-grid">
           <label class="form-item">
-            <span class="form-label">Technical requirements</span>
+            <div class="form-field-heading">
+              <span class="form-label">Technical requirements</span>
+              <small class="form-hint text-sm">
+                List tools, platforms, or technical constraints.
+              </small>
+            </div>
             <editor-modal
               v-model="form.fields.value.tech_requirements"
               title="Technical requirements"
@@ -111,7 +136,10 @@
           </label>
 
           <label class="form-item">
-            <span class="form-label">Must have</span>
+            <div class="form-field-heading">
+              <span class="form-label">Must have</span>
+              <small class="form-hint text-sm">List the required features or deliverables.</small>
+            </div>
             <editor-modal
               v-model="form.fields.value.must_have_requirements"
               title="Must have"
@@ -130,7 +158,12 @@
       <div class="form-section">
         <div class="evaluation-grid">
           <label class="form-item passing-count-field">
-            <span class="form-label">Passing count</span>
+            <div class="form-field-heading">
+              <span class="form-label">Passing count</span>
+              <small class="form-hint text-sm">
+                Number of teams that advance from this round.
+              </small>
+            </div>
             <ui-number-input
               v-model="form.fields.value.passing_count"
               min="0"
@@ -144,7 +177,12 @@
           </label>
 
           <label class="form-item criteria-field">
-            <span class="form-label">Evaluation criteria</span>
+            <div class="form-field-heading">
+              <span class="form-label">Evaluation criteria</span>
+              <small class="form-hint text-sm">
+                Add the criteria jurors will use to score submissions.
+              </small>
+            </div>
             <add-criteria-modal
               v-model="form.fields.value.criteria"
               @blur="form.validateField('criteria')"
@@ -187,7 +225,7 @@ import {
   useCreateRound,
 } from '@/api/tournaments/tournaments'
 import type { TournamentResponse } from '@/api/backendAPINinja.schemas'
-import { watch } from 'vue'
+import { computed, watch } from 'vue'
 import { useQueryClient } from '@tanstack/vue-query'
 
 interface RoundCriteriaItem {
@@ -217,27 +255,33 @@ const props = defineProps<{
 
 const isOpen = defineModel<boolean>({ required: true })
 
-function getInitialSchedule(tournament: TournamentResponse) {
-  const previousRound = [...tournament.rounds].sort(
+function getPreviousRound(tournament: TournamentResponse) {
+  return [...tournament.rounds].sort(
     (a, b) => new Date(b.end_date).getTime() - new Date(a.end_date).getTime(),
   )[0]
-  const start = previousRound
-    ? new Date(new Date(previousRound.end_date).getTime() + 60_000)
+}
+
+function getInitialSchedule(tournament: TournamentResponse) {
+  const previousRound = getPreviousRound(tournament)
+  const previousRoundEnd = previousRound ? new Date(previousRound.end_date) : null
+  const start = previousRoundEnd
+    ? new Date(previousRoundEnd.getTime() + 60_000)
     : new Date(tournament.start_date)
-  const tournamentEnd = new Date(tournament.end_date)
-  const endOfStartDay = new Date(start)
-  endOfStartDay.setHours(23, 59, 0, 0)
-  const end = endOfStartDay > tournamentEnd ? tournamentEnd : endOfStartDay
+  const end = new Date(start)
+  end.setDate(end.getDate() + 1)
+  end.setHours(23, 59, 0, 0)
   const formatTime = (date: Date) =>
     `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
 
   return {
-    start_date: start,
+    start_date: previousRoundEnd ?? start,
     start_time: formatTime(start),
     end_date: end,
     end_time: formatTime(end),
   }
 }
+
+const previousRound = computed(() => getPreviousRound(props.tournament))
 
 const { showNotification } = useNotification()
 const queryClient = useQueryClient()
@@ -251,6 +295,16 @@ const form = useForm<Form>(CreateRoundSchema, {
   criteria: [],
   ...getInitialSchedule(props.tournament),
 })
+
+watch(
+  () => form.fields.value.start_date,
+  (startDate) => {
+    if (!startDate) return
+    const endDate = new Date(startDate)
+    endDate.setDate(endDate.getDate() + 1)
+    form.fields.value.end_date = endDate
+  },
+)
 
 let scheduleInitialized = false
 watch([isOpen, () => props.tournament], ([open, tournament]) => {
@@ -273,14 +327,8 @@ function handleClose() {
 function handleSubmit() {
   if (!form.validate()) return
 
-  const {
-    start_time,
-    end_time,
-    description,
-    tech_requirements,
-    must_have_requirements,
-    ...rest
-  } = form.fields.value
+  const { start_time, end_time, description, tech_requirements, must_have_requirements, ...rest } =
+    form.fields.value
 
   createRound(
     {
@@ -343,9 +391,6 @@ function handleSubmit() {
 }
 
 .form-item {
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
   min-width: 0;
 }
 
@@ -376,6 +421,5 @@ function handleSubmit() {
   .datetime-row {
     grid-template-columns: 1fr;
   }
-
 }
 </style>

@@ -55,6 +55,7 @@ import { UiQueryBlock, UiQueryField } from '@/components/query'
 import UiSkeleton from '@/components/ui/UiSkeleton'
 import { ChevronRight, Users } from 'lucide-vue-next'
 import { formatDate } from '@/lib/date'
+import { formatUkrainianPhone } from '@/shared/lib/phone'
 import ProfileMiniCard from '../ProfileMiniCard.vue'
 import EditProfileModal from '../modals/EditProfile/EditProfileModal.vue'
 import type { UserResponse } from '@/api/backendAPINinja.schemas.ts'
@@ -73,7 +74,7 @@ const profileFields = computed(() => [
   { label: 'Email', value: props.user?.email || '-' },
   { label: 'Full name', value: props.user?.full_name || '-' },
   { label: 'City', value: props.user?.city || '-' },
-  { label: 'Phone', value: props.user?.phone || '-' },
+  { label: 'Phone', value: formatUkrainianPhone(props.user?.phone) },
   { label: 'Role', value: props.user?.role || '-' },
 ])
 

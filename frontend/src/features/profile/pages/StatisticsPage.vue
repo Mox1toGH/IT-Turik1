@@ -94,19 +94,19 @@ const hasStats = computed(() => isTeamRole.value)
 
 const roleSummary = computed(() => {
   if (isAdmin.value) return 'System statistics are available in the Admin section.'
-  if (isOrganizer.value) return 'Manage your tournaments and team registrations from the Tournaments page.'
+  if (isOrganizer.value) return 'Manage tournaments, registrations, rounds, and submissions from your organizer workspace.'
   if (hasRole(user.value, 'jury')) return 'Participant statistics do not apply to jury accounts.'
   return 'Participant statistics are not available for this account.'
 })
 const roleDestination = computed(() => {
   if (isAdmin.value) return '/admin/statistics'
-  if (isOrganizer.value) return '/tournaments'
+  if (isOrganizer.value) return '/organizer'
   if (hasRole(user.value, 'jury')) return '/evaluation'
   return '/profile'
 })
 const roleAction = computed(() => {
   if (isAdmin.value) return 'Open Admin statistics'
-  if (isOrganizer.value) return 'Manage tournaments'
+  if (isOrganizer.value) return 'Open organizer workspace'
   if (hasRole(user.value, 'jury')) return 'Open evaluations'
   return 'Open profile'
 })

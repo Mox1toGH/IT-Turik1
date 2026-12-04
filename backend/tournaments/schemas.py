@@ -82,6 +82,26 @@ class TournamentListResponse(Schema):
     data: list[TournamentResponse]
     total: int
 
+
+class OrganizerTournamentOverviewItem(Schema):
+    id: int
+    name: str
+    status: TournamentStatus
+    registered_teams: int
+    active_round_name: str | None = None
+    active_round_id: int | None = None
+    next_round_name: str | None = None
+    next_deadline: datetime | None = None
+    next_deadline_round: str | None = None
+    next_deadline_round_id: int | None = None
+    rounds_waiting_for_action: int
+
+
+class OrganizerTournamentOverviewResponse(Schema):
+    tournaments: list[OrganizerTournamentOverviewItem]
+    total: int
+    summary: dict[str, int]
+
 class ActiveTournamentResponse(Schema):
     id: int
     name: str

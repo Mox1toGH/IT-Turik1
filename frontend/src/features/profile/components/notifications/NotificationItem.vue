@@ -107,10 +107,10 @@ import {
   getNotificationCategory,
   getNotificationRedirectUrl,
 } from '../../composables/useNotifications'
-import type { NotificationResponse } from '@/api/backendAPINinja.schemas'
+import type { Notification } from '@/shared/types/notification'
 
 interface Props {
-  notification: NotificationResponse
+  notification: Notification
   showEventBadge?: boolean
   expandable?: boolean
   layout?: 'compact' | 'list'
@@ -125,7 +125,7 @@ const props = withDefaults(defineProps<Props>(), {
 const emit = defineEmits<{
   (e: 'mark-read', id: number): void
   (e: 'delete', id: number): void
-  (e: 'redirect', notification: NotificationResponse): void
+  (e: 'redirect', notification: Notification): void
 }>()
 
 function onListCardClick(): void {

@@ -93,6 +93,7 @@ const goTournaments = () => {
 const trendPoints = computed(() => {
   return props.stats.evaluation_history.map((evaluation) => ({
     label: new Date(evaluation.evaluated_at).toLocaleDateString(),
+    date: evaluation.evaluated_at,
     value: evaluation.score,
   }))
 })

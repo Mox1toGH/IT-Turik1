@@ -50,7 +50,11 @@ function handleInput(event: Event) {
 
 .input:focus {
   outline: none;
-  box-shadow: 0 0 0 2px var(--ring);
+  box-shadow: inset 0 0 0 2px var(--ring);
+}
+
+:global(:root[data-theme='dark']) .input[type='time'] {
+  color-scheme: dark;
 }
 
 .input:disabled {

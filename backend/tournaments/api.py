@@ -3,7 +3,7 @@ from datetime import timedelta
 
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError
-from django.db.models import Count, Prefetch, Q
+from django.db.models import Case, Count, IntegerField, Prefetch, Q, When
 from django.shortcuts import get_object_or_404
 from ninja import File, Router
 from ninja.files import UploadedFile
@@ -18,7 +18,7 @@ from backend.permissions import (
     Permission, has_permission, is_platform_admin, require_permission,
 )
 from backend.uploads import validate_and_clean_image
-from backend.schemas import ErrorResponse
+from backend.schemas import ErrorResponse, TournamentStatus
 from evaluation.leaderboard_service import get_tournament_leaderboard
 from evaluation.models import LeaderboardEntry
 from notifications.services import NotificationService
@@ -31,6 +31,7 @@ from .schemas import (
     ActiveTournamentResponse, CurrentTaskResponse, EligibleTeamResponse,
     DisqualificationRequest, DisqualificationResponse, ExportToGoogleCalendarRequest,
     ExportToGoogleCalendarResponse, MyCalendarResponse,
+    OrganizerTournamentOverviewResponse,
     EventCreateRequest, EventResponse, EventUpdateRequest, OwnSubmissionResponse,
     RoundCreateRequest, RoundResponse, RoundUpdateRequest,
     SubmissionCreateRequest,
@@ -153,6 +154,52 @@ def _participants(tournament: Tournament) -> list[User]:
             )
         ).distinct()
     )
+
+
+def _notify_round_participants(round_obj: Round, event_type: str):
+    NotificationService.notify(
+        recipients=_participants(round_obj.tournament),
+        event_type=event_type,
+        context={
+            'round_name': round_obj.name,
+            'tournament_name': round_obj.tournament.name,
+            '_target': ('round', round_obj.id, round_obj.tournament_id),
+        },
+    )
+
+
+def _notify_tournament_finished(tournament: Tournament):
+    final_round = tournament.rounds.order_by('-start_date', '-id').first()
+    if final_round is None:
+        return
+
+    NotificationService.notify(
+        recipients=_participants(tournament),
+        event_type='tournament_finished',
+        context={
+            'tournament_name': tournament.name,
+            '_target': ('round', final_round.id, tournament.id),
+        },
+    )
+
+
+def _sync_and_notify_closed_rounds():
+    running_tournament_ids = list(
+        Tournament.objects.filter(status=Tournament.STATUS_RUNNING).values_list('id', flat=True)
+    )
+    status_sync = sync_time_based_statuses()
+    if status_sync['closed_round_ids']:
+        rounds = Round.objects.select_related('tournament').filter(
+            id__in=status_sync['closed_round_ids']
+        )
+        for round_obj in rounds:
+            _notify_round_participants(round_obj, 'tournament_round_submissions_closed')
+    newly_finished = Tournament.objects.filter(
+        id__in=running_tournament_ids,
+        status=Tournament.STATUS_FINISHED,
+    )
+    for tournament in newly_finished:
+        _notify_tournament_finished(tournament)
 
 
 def _update_model(instance, values):
@@ -563,6 +610,11 @@ def disqualify_team_from_tournament(request, id: int, registration_pk: int, payl
             'team_name': registration.team.name,
             'tournament_name': registration.tournament.name,
             'reason': registration.disqualification_reason or 'No reason provided',
+            '_target': (
+                'tournament_team',
+                registration.team_id,
+                registration.tournament_id,
+            ),
         },
     )
     return {
@@ -744,7 +796,7 @@ def export_to_google_calendar(request, payload: ExportToGoogleCalendarRequest):
 
 @router.get('', operation_id='listTournaments', url_name='tournaments', response={200: TournamentListResponse, 400: ErrorResponse})
 def list_tournaments(request, page: int = 1, page_size: int = 20, searchQuery: str | None = None, status: str | None = None):
-    sync_time_based_statuses()
+    _sync_and_notify_closed_rounds()
 
     if page < 1 or page_size < 1:
         logger.warning(
@@ -787,6 +839,109 @@ def list_tournaments(request, page: int = 1, page_size: int = 20, searchQuery: s
         ],
         'total': total,
     }
+
+
+@router.get(
+    '/organizer/overview',
+    operation_id='getOrganizerTournamentOverview',
+    url_name='organizer_tournament_overview',
+    response={200: OrganizerTournamentOverviewResponse, 400: ErrorResponse, 401: ErrorResponse, 403: ErrorResponse},
+)
+def organizer_tournament_overview(
+    request,
+    search: str | None = None,
+    status: TournamentStatus | None = None,
+    page: int = 1,
+    page_size: int = 12,
+):
+    require_permission(request, Permission.MANAGE_ROUNDS)
+    _sync_and_notify_closed_rounds()
+    if page < 1 or page_size < 1:
+        raise_api_error(HTTPStatus.BAD_REQUEST, 'page and page_size must be positive integers.')
+
+    page_size = min(page_size, 100)
+    search = (search or '').strip()
+    queryset = Tournament.objects.all()
+    if search:
+        queryset = queryset.filter(name__icontains=search)
+    if status:
+        queryset = queryset.filter(status=status.value)
+    total = queryset.count()
+
+    status_totals = {
+        row['status']: row['count']
+        for row in Tournament.objects.values('status').annotate(count=Count('id'))
+    }
+    summary = {
+        'managed_tournaments': Tournament.objects.count(),
+        'running': status_totals.get(Tournament.STATUS_RUNNING, 0),
+        'registration': status_totals.get(Tournament.STATUS_REGISTRATION, 0),
+        'draft': status_totals.get(Tournament.STATUS_DRAFT, 0),
+        'finished': status_totals.get(Tournament.STATUS_FINISHED, 0),
+        'rounds_waiting_for_evaluation': Round.objects.filter(
+            status=Round.STATUS_SUBMISSION_CLOSED
+        ).count(),
+    }
+
+    tournaments = queryset.annotate(
+        registered_teams=Count(
+            'team_registrations',
+            filter=Q(team_registrations__is_active=True),
+            distinct=True,
+        )
+    ).prefetch_related(
+        Prefetch('rounds', queryset=Round.objects.order_by('start_date', 'id'))
+    ).order_by(
+        Case(
+            When(status=Tournament.STATUS_RUNNING, then=0),
+            When(status=Tournament.STATUS_REGISTRATION, then=1),
+            When(status=Tournament.STATUS_DRAFT, then=2),
+            default=3,
+            output_field=IntegerField(),
+        ),
+        '-updated_at',
+        '-id',
+    )[(page - 1) * page_size:page * page_size]
+
+    items = []
+    for tournament in tournaments:
+        rounds = list(tournament.rounds.all())
+        active_round = next(
+            (round_obj for round_obj in rounds if round_obj.status == Round.STATUS_ACTIVE),
+            None,
+        )
+        next_round = next(
+            (
+                round_obj
+                for round_obj in rounds
+                if round_obj.status == Round.STATUS_DRAFT
+                and (
+                    active_round is None
+                    or (round_obj.start_date, round_obj.id)
+                    > (active_round.start_date, active_round.id)
+                )
+            ),
+            None,
+        )
+        items.append({
+            'id': tournament.id,
+            'name': tournament.name,
+            'status': tournament.status,
+            'registered_teams': tournament.registered_teams,
+            'active_round_name': (
+                (active_round.name or active_round.default_name) if active_round else None
+            ),
+            'active_round_id': active_round.id if active_round else None,
+            'next_round_name': (next_round.name or next_round.default_name) if next_round else None,
+            'next_deadline': active_round.end_date if active_round else None,
+            'next_deadline_round': active_round.name if active_round else None,
+            'next_deadline_round_id': active_round.id if active_round else None,
+            'rounds_waiting_for_action': sum(
+                round_obj.status == Round.STATUS_SUBMISSION_CLOSED for round_obj in rounds
+            ),
+        })
+
+    return {'tournaments': items, 'total': total, 'summary': summary}
 
 
 @router.get(
@@ -982,6 +1137,7 @@ def register_team(request, id: int, payload: TeamRegistrationRequest):
         context={
             'team_name': team.name,
             'tournament_name': tournament.name,
+            '_target': ('tournament_team', team.id, tournament.id),
         },
     )
     registration = TournamentTeamRegistration.objects.select_related('team').get(pk=registration.pk)
@@ -1008,6 +1164,15 @@ def leave_team(request, id: int, payload: TeamRegistrationRequest):
             'team_id': team.id,
             'registration_id': registration.id,
             'user_id': request.auth.id,
+        },
+    )
+    NotificationService.notify(
+        recipients=_team_participants(team),
+        event_type='tournament_team_unregistered',
+        context={
+            'team_name': team.name,
+            'tournament_name': tournament.name,
+            '_target': ('team', team.id),
         },
     )
 
@@ -1269,6 +1434,7 @@ def start_round_view(request, id: int):
         round_obj = start_round(get_object_or_404(_rounds(), pk=id))
     except ValidationError as error:
         _validation_error(error)
+    _notify_round_participants(round_obj, 'tournament_round_started')
     logger.info('Round started', extra={'round_id': id, 'status': round_obj.status})
 
     return _round_response_data(round_obj)
@@ -1288,6 +1454,7 @@ def close_round_submissions(request, id: int):
         round_obj = close_submissions_on_round(get_object_or_404(_rounds(), pk=id))
     except ValidationError as error:
         _validation_error(error)
+    _notify_round_participants(round_obj, 'tournament_round_submissions_closed')
     logger.info('Round submissions closed', extra={'round_id': id, 'status': round_obj.status})
 
     return _round_response_data(round_obj)
@@ -1307,6 +1474,9 @@ def mark_round_evaluated_view(request, id: int):
         round_obj = mark_round_evaluated(get_object_or_404(_rounds(), pk=id))
     except ValidationError as error:
         _validation_error(error)
+    _notify_round_participants(round_obj, 'tournament_round_evaluated')
+    if round_obj.tournament.status == Tournament.STATUS_FINISHED:
+        _notify_tournament_finished(round_obj.tournament)
     logger.info('Round marked evaluated', extra={'round_id': id, 'status': round_obj.status})
 
     return _round_response_data(round_obj)

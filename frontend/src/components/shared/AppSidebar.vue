@@ -132,6 +132,7 @@ import {
   Bell,
   CalendarDays,
   ChevronRight,
+  ClipboardList,
   ClipboardCheck,
   Home,
   LogIn,
@@ -194,6 +195,7 @@ type Section =
   | 'news'
   | 'calendar'
   | 'statistics'
+  | 'organizer'
   | 'evaluation'
   | 'profile'
   | 'notifications'
@@ -221,6 +223,16 @@ const navItems = computed<NavItem[]>(() => {
     { section: 'home', to: '/', label: 'Home', icon: Home },
     { section: 'teams', to: '/teams', label: 'Teams', icon: Users },
     { section: 'tournaments', to: '/tournaments', label: 'Tournaments', icon: Trophy },
+    ...(hasRole(user.value, 'organizer') || isAdmin.value
+      ? [
+          {
+            section: 'organizer',
+            to: '/organizer',
+            label: 'Organizer workspace',
+            icon: ClipboardList,
+          } as NavItem,
+        ]
+      : []),
     { section: 'news', to: '/news', label: 'News', icon: Newspaper },
     { section: 'calendar', to: '/calendar', label: 'Calendar', icon: CalendarDays },
     ...(hasRole(user.value, 'team')
@@ -255,6 +267,7 @@ const isSectionActive = (section: Section) => {
   if (section === 'tournaments') return path === '/tournaments' || path.startsWith('/tournaments/')
   if (section === 'calendar') return path === '/calendar'
   if (section === 'statistics') return path === '/profile/statistics'
+  if (section === 'organizer') return path === '/organizer'
   if (section === 'evaluation') return path === '/evaluation' || path.startsWith('/evaluation/')
   if (section === 'notifications') return path.startsWith('/profile/notifications')
   if (section === 'profile')

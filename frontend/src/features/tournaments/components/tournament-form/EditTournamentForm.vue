@@ -59,8 +59,10 @@ watch(
       startTime: toTime(value.start_date),
       endDate: new Date(value.end_date),
       endTime: toTime(value.end_date),
-      max_teams: value.max_teams ?? null,
-      min_team_members: value.min_team_members ?? null,
+      max_teams: value.max_teams ?? 2,
+      max_teams_no_limit: value.max_teams == null,
+      min_team_members: value.min_team_members ?? 2,
+      min_team_members_no_limit: value.min_team_members == null,
     }
     form.hydrate(values)
     editInitialValues.value = structuredClone(values)

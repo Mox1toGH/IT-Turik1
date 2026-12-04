@@ -58,15 +58,19 @@ def replace_round_jury_assignments(round_obj, assignments_data):
     if len(jury_count_per_submission) != 1:
         raise ValidationError({'jury': 'Each submission must have the same number of jury members.'})
 
-    jury_users = User.objects.filter(id__in=all_jury_ids, role='jury')
-    found_jury_ids = set(jury_users.values_list('id', flat=True))
+    jury_users = list(User.objects.filter(id__in=all_jury_ids, role='jury'))
+    jury_users_by_id = {jury.id: jury for jury in jury_users}
+    found_jury_ids = set(jury_users_by_id)
     missing_jury_ids = all_jury_ids - found_jury_ids
     if missing_jury_ids:
         missing_text = ', '.join(str(item) for item in sorted(missing_jury_ids))
         raise ValidationError({'jury': f'Invalid jury user ids or non-jury users: {missing_text}'})
 
-    previous_jury_ids = set(
-        JuryAssignment.objects.filter(submission__round=round_obj).values_list('jury_id', flat=True)
+    previous_assignments = set(
+        JuryAssignment.objects.filter(submission__round=round_obj).values_list(
+            'submission_id',
+            'jury_id',
+        )
     )
     JuryAssignment.objects.filter(submission__round=round_obj).delete()
     new_assignments = []
@@ -78,15 +82,19 @@ def replace_round_jury_assignments(round_obj, assignments_data):
     if new_assignments:
         JuryAssignment.objects.bulk_create(new_assignments)
 
-    newly_assigned_ids = all_jury_ids - previous_jury_ids
-    if newly_assigned_ids:
-        recipients = list(User.objects.filter(id__in=newly_assigned_ids))
+    new_assignments = {
+        (item['submission'].id, jury_id)
+        for item in assignments_data
+        for jury_id in item['jury']
+    }
+    for submission_id, jury_id in sorted(new_assignments - previous_assignments):
         NotificationService.notify(
-            recipients=recipients,
+            recipients=[jury_users_by_id[jury_id]],
             event_type='jury_assignment_received',
             context={
                 'round_name': round_obj.name,
                 'tournament_name': round_obj.tournament.name,
+                '_target': ('submission', submission_id),
             },
         )
 

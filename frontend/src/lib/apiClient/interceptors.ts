@@ -10,7 +10,7 @@ let refreshRequest: Promise<void> | null = null
 
 function refreshSession(): Promise<void> {
   if (!refreshRequest) {
-    refreshRequest = refreshToken({})
+    refreshRequest = refreshToken()
       .then(() => undefined)
       .finally(() => {
         refreshRequest = null

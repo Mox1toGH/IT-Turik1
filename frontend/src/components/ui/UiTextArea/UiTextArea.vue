@@ -56,7 +56,7 @@ function handleInput(event: Event) {
 .textarea:focus {
   outline: none;
   border-color: var(--ring);
-  box-shadow: 0 0 0 2px var(--ring);
+  box-shadow: inset 0 0 0 2px var(--ring);
 }
 
 .textarea:disabled {

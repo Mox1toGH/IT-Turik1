@@ -40,35 +40,81 @@ _GENERAL_TEAMS_EVENTS = {
 
 # Button labels per event
 EVENT_ACTION_LABELS = {
-    'team_invitation_received':   'View Teams',
-    'team_invitation_accepted':   'View Team',
-    'team_invitation_declined':   'View Team',
-    'team_join_request_received': 'Manage Requests',
+    'team_invitation_received':   'View Invitation',
+    'team_invitation_accepted':   'View Member',
+    'team_invitation_declined':   'View Invitation',
+    'team_join_request_received': 'View Team',
     'team_join_request_accepted': 'View Team',
-    'team_join_request_declined': 'View Teams',
-    'team_member_removed':        'Browse Teams',
-    'team_member_left':           'View Team',
+    'team_join_request_declined': 'View Team',
+    'team_member_removed':        'View User',
+    'team_member_left':           'View User',
     'news_published':             'View News',
-    'tournament_team_registered': 'View Tournaments',
-    'tournament_team_unregistered': 'View Tournaments',
-    'tournament_team_disqualified': 'View Tournaments',
-    'tournament_team_reactivated': 'View Tournaments',
-    'tournament_round_started': 'View Tournaments',
-    'tournament_round_submissions_closed': 'View Tournaments',
-    'tournament_round_evaluated': 'View Tournaments',
-    'tournament_finished': 'View Archive',
-    'jury_assignment_received': 'View Evaluation',
+    'tournament_team_registered': 'View Team',
+    'tournament_team_unregistered': 'View Team',
+    'tournament_team_disqualified': 'View Team',
+    'tournament_team_reactivated': 'View Team',
+    'tournament_round_started': 'View Round',
+    'tournament_round_submissions_closed': 'View Round',
+    'tournament_round_evaluated': 'View Round',
+    'tournament_finished': 'View Final Round',
+    'jury_assignment_received': 'View Submission',
 }
 
 
 def _get_action(event_type: str, message: str) -> tuple[str, str]:
-    """Return (label, path) for the CTA button.
-
-    Uses the same logic as the frontend getRedirectUrl():
-    - team_invitation_received → /teams
-    - everything else         → /teams/<team_id>  (extracted from message tag)
-    """
+    """Return (label, path) for the CTA button."""
     label = EVENT_ACTION_LABELS.get(event_type, 'Open Platform')
+    target = re.search(r'\[target:([a-z_]+):(\d+)(?::(\d+))?\]', message)
+    if target:
+        target_type, target_id, parent_id = target.groups()
+        if event_type == 'team_invitation_received' and target_type == 'invitation':
+            return label, f'/teams?tab=invitations&highlightElem=team-invitation-{target_id}'
+        if event_type == 'team_invitation_accepted' and target_type == 'user' and parent_id:
+            return label, f'/teams/{parent_id}?tab=members&highlightElem=team-member-{target_id}'
+        if event_type == 'team_invitation_declined' and target_type == 'invitation' and parent_id:
+            return label, f'/teams/{parent_id}?tab=members&highlightElem=team-invitation-{target_id}'
+        if event_type in {'team_join_request_received', 'team_join_request_accepted'} and target_type == 'team':
+            return label, f'/teams/{target_id}?tab=members&highlightElem=team-members-workspace-{target_id}'
+        if event_type == 'team_join_request_declined' and target_type == 'team':
+            return label, f'/teams/{target_id}'
+        if event_type in {'team_member_removed', 'team_member_left'} and target_type == 'user':
+            return label, f'/users/{target_id}'
+        if event_type == 'news_published' and target_type == 'news':
+            return label, f'/news#news-{target_id}'
+        if event_type == 'tournament_team_unregistered' and target_type == 'team':
+            return label, f'/teams/{target_id}'
+        if (
+            event_type in {
+                'tournament_team_registered',
+                'tournament_team_disqualified',
+                'tournament_team_reactivated',
+            }
+            and target_type == 'tournament_team'
+            and parent_id
+        ):
+            return label, (
+                f'/tournaments/{parent_id}?section=information'
+                f'&highlightElem=tournament-team-{target_id}'
+            )
+        if (
+            event_type in {
+                'tournament_round_started',
+                'tournament_round_submissions_closed',
+                'tournament_round_evaluated',
+                'tournament_finished',
+            }
+            and target_type == 'round'
+            and parent_id
+        ):
+            return label, (
+                f'/tournaments/{parent_id}?section=rounds'
+                f'&highlightElem=tournament-round-{target_id}'
+            )
+        if event_type == 'jury_assignment_received' and target_type == 'submission':
+            return label, (
+                f'/evaluation?submission_id={target_id}'
+                f'&highlightElem=jury-assignment-{target_id}'
+            )
 
     if event_type in _GENERAL_TEAMS_EVENTS:
         return label, '/teams'
@@ -87,6 +133,7 @@ def _get_action(event_type: str, message: str) -> tuple[str, str]:
 
 def _strip_notification_tags(text: str) -> str:
     """Convert [user:id:name] and [team:id:name:visibility] tags to plain names."""
+    text = re.sub(r'\s*\[target:[a-z_]+:\d+(?::\d+)?\]\s*$', '', text)
     text = re.sub(r'\[user:\d+:(.+?)\]', r'\1', text)
     text = re.sub(r'\[team:\d+:(.+?)(?::(?:public|private))?\]', r'\1', text)
     text = re.sub(r'\[news:\d+:(.+?)\]', r'\1', text)

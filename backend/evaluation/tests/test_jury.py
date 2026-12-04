@@ -5,6 +5,7 @@ from rest_framework import status
 from rest_framework.test import APITestCase
 from accounts.models import User
 from evaluation.models import JuryAssignment
+from notifications.models import Notification
 from teams.models import Team
 from tournaments.models import Round, Submission, Tournament
 from backend.auth import authenticate
@@ -34,6 +35,19 @@ class ManualJuryAssignmentApiTests(APITestCase):
         response = self.client.post(reverse('ninja-api:round_assign_jury', kwargs={'round_id': self.round_obj.id}), payload, format='json')
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(JuryAssignment.objects.filter(submission__round=self.round_obj).count(), 4)
+        messages = list(
+            Notification.objects.filter(event_type='jury_assignment_received')
+            .values_list('message', flat=True)
+        )
+        self.assertCountEqual(
+            [message.split()[-1] for message in messages],
+            [
+                f'[target:submission:{self.submission1.id}]',
+                f'[target:submission:{self.submission1.id}]',
+                f'[target:submission:{self.submission2.id}]',
+                f'[target:submission:{self.submission2.id}]',
+            ],
+        )
 
     def test_jury_can_list_own_assignments(self):
         own_assignment = JuryAssignment.objects.create(submission=self.submission1, jury=self.jury1)
@@ -44,6 +58,17 @@ class ManualJuryAssignmentApiTests(APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual([item['id'] for item in response.json()['items']], [own_assignment.id])
+
+        response = self.client.get(
+            reverse('ninja-api:jury-assignments'),
+            {'submission_id': self.submission1.id},
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            [item['submission'] for item in response.json()['items']],
+            [self.submission1.id],
+        )
 
     def test_jury_can_create_evaluation_with_typed_scores(self):
         assignment = JuryAssignment.objects.create(submission=self.submission1, jury=self.jury1)
