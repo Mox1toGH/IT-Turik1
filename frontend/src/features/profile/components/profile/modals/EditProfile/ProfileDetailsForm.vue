@@ -208,6 +208,11 @@ defineExpose({ isSubmitting: isUpdatingProfile })
   gap: 6px;
 }
 
+.field :deep(input) {
+  box-sizing: border-box;
+  height: 36px;
+}
+
 .label {
   font-size: 0.85rem;
   font-weight: 700;

@@ -248,7 +248,8 @@ const resendInvitation = (userId: number) => {
 .team-invitations-email {
   margin: 0;
   font-size: 0.84rem;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 
 .team-invitations-user {
