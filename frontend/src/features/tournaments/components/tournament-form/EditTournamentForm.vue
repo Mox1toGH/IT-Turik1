@@ -9,7 +9,7 @@
         </div>
       </template>
       <tournament-form-fields
-        :form="form"
+        v-model:form="form"
         :pending="isPending"
         pending-text="Saving..."
         submit-text="Save changes"
@@ -20,7 +20,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, unref, watch } from 'vue'
+import { computed, ref, shallowRef, unref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useGetTournament, useUpdateTournament } from '@/api/tournaments/tournaments'
 import { UiQueryBlock, UiQueryField } from '@/components/query'
@@ -39,9 +39,8 @@ import {
 const props = defineProps<{ tournamentId: number }>()
 const router = useRouter()
 const { showNotification } = useNotification()
-const form = useForm<TournamentFormValues>(
-  CreateTournamentSchema as never,
-  createTournamentFormDefaults(),
+const form = shallowRef(
+  useForm<TournamentFormValues>(CreateTournamentSchema as never, createTournamentFormDefaults()),
 )
 const tournamentQuery = useGetTournament(computed(() => props.tournamentId))
 const { data: tournament } = tournamentQuery
@@ -64,15 +63,15 @@ watch(
       min_team_members: value.min_team_members ?? 2,
       min_team_members_no_limit: value.min_team_members == null,
     }
-    form.hydrate(values)
+    form.value.hydrate(values)
     editInitialValues.value = structuredClone(values)
   },
   { immediate: true },
 )
 
 function handleSubmit() {
-  const values = unref(form.fields)
-  if (!form.validate()) return
+  const values = unref(form.value.fields)
+  if (!form.value.validate()) return
 
   const data = toTournamentUpdatePayload(values, editInitialValues.value ?? values)
   if (Object.keys(data).length === 0) return
@@ -86,7 +85,7 @@ function handleSubmit() {
       },
       onError(error) {
         for (const [field, messages] of Object.entries(error?.details ?? {})) {
-          form.setError(
+          form.value.setError(
             field,
             Array.isArray(messages) ? (messages[0] ?? 'Invalid value') : messages,
           )

@@ -195,6 +195,10 @@ class Round(models.Model):
                 if not name or not isinstance(name, str):
                     errors['criteria'] = f'Item "{c_id}" must have a valid string "name".'
                     break
+                description = c.get('description')
+                if not isinstance(description, str) or not description.strip():
+                    errors['criteria'] = f'Item "{c_id}" must have a non-empty "description".'
+                    break
                 if max_score is None or not isinstance(max_score, (int, float)) or max_score <= 0:
                     errors['criteria'] = f'Item "{c_id}" must have a positive "max_score".'
                     break
