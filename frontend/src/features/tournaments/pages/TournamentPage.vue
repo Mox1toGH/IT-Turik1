@@ -1,59 +1,62 @@
 <template>
   <section class="tournament-detail-page page-shell">
-    <TournamentHeroCard :tournament-id="id" />
+    <ui-query-block :query="tournamentQuery" title="tournament">
+      <TournamentHeroCard :tournament-id="id" />
 
-    <div class="tournament-rule" aria-hidden="true"></div>
+      <div class="tournament-rule" aria-hidden="true"></div>
 
-    <ui-tabs :items="tabItems" query-key="section">
-      <template #information>
-        <div class="tournament-grid">
-          <TournamentInfo :tournament-id="id" />
-          <TournamentTeams :tournament-id="id" />
-        </div>
-      </template>
+      <ui-tabs :items="tabItems" query-key="section">
+        <template #information>
+          <div class="tournament-grid">
+            <TournamentInfo :tournament-id="id" />
+            <TournamentTeams :tournament-id="id" />
+          </div>
+        </template>
 
-      <template v-if="canManageTournaments" #management>
-        <TournamentManagement :tournament-id="id" />
-      </template>
+        <template v-if="canManageTournaments" #management>
+          <TournamentManagement :tournament-id="id" />
+        </template>
 
-      <template #rounds>
-        <TournamentRounds :tournament-id="id" :tournament="tournament" />
-      </template>
+        <template #rounds>
+          <TournamentRounds :tournament-id="id" :tournament="tournament" />
+        </template>
 
-      <template #submissions>
-        <template v-if="user">
-          <TournamentSubmissions v-if="user?.role === 'team'" :tournament-id="id" />
-          <JuryAssign
-            v-else-if="canManageTournaments"
+        <template #submissions>
+          <template v-if="user">
+            <TournamentSubmissions v-if="user?.role === 'team'" :tournament-id="id" />
+            <JuryAssign
+              v-else-if="canManageTournaments"
+              :tournament-id="id"
+              :tournament-status="tournament?.status ?? 'draft'"
+            />
+            <ui-card v-else>
+              <p>Submissions are available for team members and tournament managers.</p>
+            </ui-card>
+          </template>
+          <ui-card v-else-if="userQuery.isError.value">
+            <p>Could not load your access level.</p>
+          </ui-card>
+        </template>
+
+        <template #schedule>
+          <TournamentSchedule
             :tournament-id="id"
             :tournament-status="tournament?.status ?? 'draft'"
           />
-          <ui-card v-else>
-            <p>Submissions are available for team members and tournament managers.</p>
-          </ui-card>
         </template>
-        <ui-card v-else-if="userQuery.isError.value">
-          <p>Could not load your access level.</p>
-        </ui-card>
-      </template>
 
-      <template #schedule>
-        <TournamentSchedule
-          :tournament-id="id"
-          :tournament-status="tournament?.status ?? 'draft'"
-        />
-      </template>
-
-      <template #leaderboard>
-        <TournamentLeaderboard :tournament-id="id" />
-      </template>
-    </ui-tabs>
+        <template #leaderboard>
+          <TournamentLeaderboard :tournament-id="id" />
+        </template>
+      </ui-tabs>
+    </ui-query-block>
   </section>
 </template>
 
 <script setup lang="ts">
 import UiCard from '@/components/ui/UiCard'
 import UiTabs, { type TabItem } from '@/components/ui/UiTabs'
+import { UiQueryBlock } from '@/components/query'
 import { useRoute } from 'vue-router'
 import TournamentInfo from '../components/tournament/tabs/TournamentInfo.vue'
 import TournamentTeams from '../components/tournament/tabs/TournamentTeams.vue'
@@ -81,9 +84,7 @@ const { data: tournament } = tournamentQuery
 const canManageTournaments = computed(
   () => user.value?.role === 'admin' || user.value?.role === 'organizer',
 )
-const canViewSubmissions = computed(
-  () => canManageTournaments.value || user.value?.role === 'team',
-)
+const canViewSubmissions = computed(() => canManageTournaments.value || user.value?.role === 'team')
 
 const tabItems = computed<TabItem[]>(() => [
   { value: 'information', label: 'Information' },
