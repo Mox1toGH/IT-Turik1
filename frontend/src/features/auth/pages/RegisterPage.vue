@@ -114,10 +114,10 @@
                   <p class="form-label">Phone</p>
                   <phone-field
                     v-model="form.fields.value.phone"
-                    placeholder="Enter phone number"
                     :is-invalid="!!form.errors.value.phone"
                     @blur="form.validateField('phone')"
                   />
+                  <small class="text-muted">Ukrainian number, e.g. +380 50 123 45 67</small>
                   <small v-if="form.errors.value.phone" class="text-error">{{
                     form.errors.value.phone
                   }}</small>

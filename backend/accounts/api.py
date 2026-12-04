@@ -550,10 +550,13 @@ def update_user_profile(request, payload: UserUpdateRequest):
             except phonenumbers.NumberParseException:
                 profile_errors['phone'] = 'Enter a valid phone number.'
             else:
-                if not phonenumbers.is_valid_number(parsed_phone):
-                    profile_errors['phone'] = 'Enter a valid phone number.'
+                if parsed_phone.country_code != 380 or not phonenumbers.is_valid_number(parsed_phone):
+                    profile_errors['phone'] = 'Enter a valid Ukrainian phone number.'
                 else:
-                    data['phone'] = phone
+                    data['phone'] = phonenumbers.format_number(
+                        parsed_phone,
+                        phonenumbers.PhoneNumberFormat.E164,
+                    )
 
     if profile_errors:
         raise_api_error(HTTPStatus.BAD_REQUEST, 'Validation failed.', profile_errors)
