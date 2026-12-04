@@ -389,6 +389,7 @@ def list_admin_teams(request, search: str | None = None, page: int = 1, page_siz
     items = []
     for team in teams:
         item = _team_response_data(team, request)
+        item['captain_username'] = team.captain.username
         registrations = getattr(team, '_active_tournament_registrations', [])
         item['active_tournament_name'] = registrations[0].tournament.name if registrations else None
         items.append(item)

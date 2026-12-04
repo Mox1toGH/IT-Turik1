@@ -85,6 +85,7 @@
 
 <script setup lang="ts">
 import { computed, h, ref, watch } from 'vue'
+import { RouterLink } from 'vue-router'
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-vue-next'
 import {
   createSortedRowModel,
@@ -164,7 +165,12 @@ const columns: ColumnDef<typeof features, AdminTeamListItemResponse>[] = [
   {
     accessorKey: 'captain_id',
     header: ({ column }) => sortableHeader('Captain', column),
-    cell: ({ getValue }) => h('span', `User #${getValue()}`),
+    cell: ({ row }) =>
+      h(
+        RouterLink,
+        { to: `/users/${row.original.captain_id}`, class: 'captain-link' },
+        () => row.original.captain_username,
+      ),
   },
   {
     accessorKey: 'is_in_active_tournament',
@@ -283,6 +289,14 @@ h1 {
 }
 .team-name-truncate {
   max-width: 240px;
+}
+.captain-link {
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+.captain-link:hover {
+  text-decoration: underline;
 }
 .tournament-name-truncate {
   max-width: 20ch;

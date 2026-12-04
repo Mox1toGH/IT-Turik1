@@ -46,6 +46,7 @@ class ListTeamsItemResponse(Schema):
 
 
 class AdminTeamListItemResponse(ListTeamsItemResponse):
+    captain_username: str
     active_tournament_name: str | None = None
 
 

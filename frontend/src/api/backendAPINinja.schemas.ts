@@ -846,6 +846,7 @@ export interface AdminTeamListItemResponse {
   name: string;
   email: string;
   captain_id: number;
+  captain_username: string;
   is_public: boolean;
   organization?: string;
   contact_telegram?: string;
