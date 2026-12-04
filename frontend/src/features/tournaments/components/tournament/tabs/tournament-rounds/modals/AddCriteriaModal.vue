@@ -49,7 +49,7 @@
               <h3 :title="criterion.name">{{ truncateText(criterion.name, 100) }}</h3>
               <span class="criteria-score">Max {{ criterion.max_score }}</span>
             </div>
-            <pre class="criteria-description">{{ criterion.description }}</pre>
+            <p class="criteria-description">{{ criterion.description }}</p>
           </div>
 
           <div class="criteria-card-actions">
@@ -174,11 +174,15 @@ function removeCriterion(id: string) {
 }
 
 .criteria-description {
+  margin: 0;
   color: var(--foreground);
+  font-family: var(--font-body);
   line-height: 1.6;
   font-size: 0.95rem;
   overflow-x: auto;
+  overflow-wrap: break-word;
   max-width: 100%;
+  white-space: pre-wrap;
 }
 
 .criteria-card-actions {

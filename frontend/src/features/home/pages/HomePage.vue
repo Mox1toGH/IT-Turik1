@@ -213,7 +213,7 @@ const isJuryRole = computed(() => hasRole(user.value, 'jury'))
 }
 
 :deep(.detail-list dd.account-email) {
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
   text-overflow: clip;
   white-space: normal;
 }

@@ -1,5 +1,5 @@
 <template>
-  <section class="management-page" aria-label="Tournament management">
+  <section id="tournament-management" class="management-page" aria-label="Tournament management">
     <ManagementActionCard
       title="Tournament banner"
       description="Upload or remove the image displayed at the top of this tournament."

@@ -6,6 +6,8 @@
   >
     <VueQueryDevtools v-if="VueQueryDevtools && !$route.meta.fullscreen" />
 
+    <route-element-highlighter />
+
     <app-sidebar v-if="!$route.meta.fullscreen" v-model:collapsed="sidebarCollapsed" />
 
     <app-notification v-if="!$route.meta.fullscreen" />
@@ -15,7 +17,7 @@
         <ui-offline-banner />
         <router-view v-slot="{ Component }">
           <transition name="page" mode="out-in">
-            <div :key="$route.path" class="page-route">
+            <div :key="$route.path" class="page-route" :data-route-path="$route.path">
               <component :is="Component" />
             </div>
           </transition>
@@ -36,6 +38,7 @@
 import { defineAsyncComponent, ref, watch } from 'vue'
 import AppSidebar from './components/shared/AppSidebar.vue'
 import AppNotification from './components/shared/AppNotification.vue'
+import RouteElementHighlighter from './components/shared/RouteElementHighlighter.vue'
 import UiOfflineBanner from './components/ui/UiOfflineBanner'
 import { useThemeStore } from '@/stores/theme'
 

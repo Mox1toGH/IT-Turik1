@@ -277,6 +277,8 @@ async function toggleUserStatus() {
   color: var(--muted-foreground);
   font-size: var(--text-sm);
   font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 h1 {
   margin: 0;
@@ -337,6 +339,11 @@ h1 {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
+}
+.table-toolbar :deep(.input) {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
 }
 .page-size-control {
   display: flex;

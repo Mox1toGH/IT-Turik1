@@ -223,6 +223,20 @@ a {
   color: inherit;
 }
 
+.card-link {
+  display: block;
+  color: inherit;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.card-link:hover,
+.card-link:focus-visible {
+  color: var(--primary);
+}
+
 .page-shell {
   display: grid;
   gap: 1rem;
@@ -267,7 +281,20 @@ a {
 .form-item {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.65rem;
+}
+
+.form-field-heading {
+  display: grid;
+  gap: 0.2rem;
+  padding-bottom: 0.25rem;
+}
+
+.form-hint {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
 }
 
 .text-error {

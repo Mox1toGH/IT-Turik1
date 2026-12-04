@@ -38,19 +38,19 @@
         <div class="form-item">
           <span class="form-label">Max teams</span>
           <ui-number-input
-            v-if="form.fields.value.max_teams !== null"
             id="maxTeams"
             v-model.number="form.fields.value.max_teams"
             min="2"
+            :disabled="form.fields.value.max_teams_no_limit"
             :isInvalid="!!form.errors.value.max_teams"
             @blur="form.validateField('max_teams')"
           />
           <div class="limit-toggle">
             <span>No limit</span>
             <ui-switch
-              :model-value="form.fields.value.max_teams === null"
+              v-model="form.fields.value.max_teams_no_limit"
               aria-label="No limit on teams"
-              @update:model-value="toggleLimit('max_teams', $event)"
+              @update:model-value="validateLimits"
             />
           </div>
           <small v-if="form.errors.value.max_teams" class="text-error">{{
@@ -60,19 +60,19 @@
         <div class="form-item">
           <span class="form-label">Min team members</span>
           <ui-number-input
-            v-if="form.fields.value.min_team_members !== null"
             id="minTeamMembers"
             v-model.number="form.fields.value.min_team_members"
             min="2"
+            :disabled="form.fields.value.min_team_members_no_limit"
             :isInvalid="!!form.errors.value.min_team_members"
             @blur="form.validateField('min_team_members')"
           />
           <div class="limit-toggle">
             <span>No minimum</span>
             <ui-switch
-              :model-value="form.fields.value.min_team_members === null"
+              v-model="form.fields.value.min_team_members_no_limit"
               aria-label="No minimum team members"
-              @update:model-value="toggleLimit('min_team_members', $event)"
+              @update:model-value="validateLimits"
             />
           </div>
           <small v-if="form.errors.value.min_team_members" class="text-error">{{
@@ -159,10 +159,9 @@ const props = defineProps<{
 }>()
 defineEmits<{ submit: [] }>()
 
-function toggleLimit(field: 'max_teams' | 'min_team_members', noLimit: boolean) {
-  props.form.fields.value[field] = noLimit ? null : 2
-  props.form.validateField(field)
+function validateLimits() {
   props.form.validateField('max_teams')
+  props.form.validateField('min_team_members')
 }
 </script>
 

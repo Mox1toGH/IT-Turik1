@@ -1,11 +1,15 @@
 from django.core import mail
 from django.test import override_settings
 from django.urls import reverse
+from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
 from accounts.models import User, RoleActivationCode
 from backend.permissions import Permission, has_permission
 from backend.auth import authenticate
+from evaluation.models import JuryAssignment
+from teams.models import Team
+from tournaments.models import Round, Submission, Tournament, TournamentTeamRegistration
 
 class UserRoleTests(APITestCase):
     users_url = reverse('ninja-api:users')
@@ -62,6 +66,67 @@ class UserDetailViewTests(APITestCase):
         url = reverse('ninja-api:user_detail', kwargs={'pk': inactive.id})
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+
+class AdminRoleConflictTests(APITestCase):
+    def setUp(self):
+        self.admin = User.objects.create_user(
+            username='role-conflict-admin', email='role-conflict-admin@example.com',
+            password='StrongPass123!', role='admin',
+        )
+        self.target = User.objects.create_user(
+            username='role-conflict-target', email='role-conflict-target@example.com',
+            password='StrongPass123!', role='team',
+        )
+        authenticate(self.client, self.admin)
+        self.url = reverse('ninja-api:update_admin_user', kwargs={'pk': self.target.id})
+
+    def test_cannot_change_team_user_with_active_registration_to_jury(self):
+        team = Team.objects.create(
+            name='Registered Team', email='registered@example.com', captain=self.target,
+        )
+        tournament = Tournament.objects.create(
+            name='Active Tournament', description='Active',
+            start_date=timezone.now(), end_date=timezone.now() + timezone.timedelta(days=5),
+            created_by=self.admin, status=Tournament.STATUS_RUNNING,
+        )
+        TournamentTeamRegistration.objects.create(tournament=tournament, team=team)
+
+        response = self.client.patch(self.url, {'role': 'jury'}, format='json')
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('active tournament registration', response.json()['message'])
+        self.target.refresh_from_db()
+        self.assertEqual(self.target.role, 'team')
+
+    def test_cannot_change_jury_user_with_pending_assignment_to_team(self):
+        self.target.role = 'jury'
+        self.target.save(update_fields=['role'])
+        now = timezone.now()
+        tournament = Tournament.objects.create(
+            name='Jury Tournament', description='Active',
+            start_date=now, end_date=now + timezone.timedelta(days=5),
+            created_by=self.admin,
+        )
+        round_obj = Round.objects.create(
+            tournament=tournament, name='Round 1', start_date=now,
+            end_date=now + timezone.timedelta(days=1),
+        )
+        team = Team.objects.create(
+            name='Submission Team', email='submission@example.com', captain=self.admin,
+        )
+        submission = Submission.objects.create(
+            team=team, round=round_obj, github_url='https://github.com/example/repo',
+            created_by=self.admin,
+        )
+        JuryAssignment.objects.create(submission=submission, jury=self.target)
+
+        response = self.client.patch(self.url, {'role': 'team'}, format='json')
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('unevaluated assignments', response.json()['message'])
+        self.target.refresh_from_db()
+        self.assertEqual(self.target.role, 'jury')
 
 @override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend')
 class RoleRegistrationTests(APITestCase):

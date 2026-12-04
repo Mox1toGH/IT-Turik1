@@ -52,7 +52,11 @@ def _notify_news_published(request, article):
         NotificationService.notify(
             recipients=User.objects.exclude(id=request.auth.id),
             event_type='news_published',
-            context={'news_id': article.id, 'news_title': article.title},
+            context={
+                'news_id': article.id,
+                'news_title': article.title,
+                '_target': ('news', article.id),
+            },
         )
     except Exception:
         logger.exception('News notification failed: news_id=%s', article.id)

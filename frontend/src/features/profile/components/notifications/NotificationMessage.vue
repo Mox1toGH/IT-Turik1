@@ -13,7 +13,7 @@
 import { computed } from 'vue'
 import UiExpandableText from '@/components/ui/UiExpandableText'
 import NotificationMessagePart from './NotificationMessagePart.vue'
-import { parseNotificationMessage } from '../../composables/useNotifications'
+import { parseNotificationMessage } from '@/shared/lib/notifications'
 
 interface Props {
   message: string

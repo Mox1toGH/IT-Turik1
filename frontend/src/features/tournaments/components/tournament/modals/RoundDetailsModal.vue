@@ -165,5 +165,11 @@ const handleClose = () => {
 
 .details-editor :deep(.ProseMirror) {
   outline: none;
+  font-family: var(--font-body);
+}
+
+.details-editor :deep(.ProseMirror h1),
+.details-editor :deep(.ProseMirror h2) {
+  font-family: var(--font-body);
 }
 </style>

@@ -84,7 +84,7 @@ import UiButton from '@/components/ui/UiButton'
 import NotificationsFilters from '../components/notifications/NotificationsFilters.vue'
 import NotificationsList from '../components/notifications/NotificationsList.vue'
 import { useNotifications } from '../composables/useNotifications'
-import type { NotificationResponse } from '@/api/backendAPINinja.schemas'
+import type { Notification } from '@/shared/types/notification'
 
 const router = useRouter()
 const page = ref(1)
@@ -99,7 +99,7 @@ const nextPage = (): void => {
   if (page.value < notifications.totalPages.value) page.value++
 }
 
-const handleRedirect = (notification: NotificationResponse): void => {
+const handleRedirect = (notification: Notification): void => {
   notifications.handleNotificationClick(notification)
 }
 </script>

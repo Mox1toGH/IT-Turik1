@@ -141,7 +141,7 @@ function handleKeydown(event: KeyboardEvent) {
 }
 
 .number-wrapper:focus-within {
-  box-shadow: 0 0 0 2px var(--ring);
+  box-shadow: inset 0 0 0 2px var(--ring);
 }
 
 .number-wrapper.invalid {

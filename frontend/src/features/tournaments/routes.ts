@@ -34,6 +34,11 @@ const ensureTournamentArchiveExists = async (rawId: unknown, to: RouteLocationNo
 
 export const tournamentsRoutes = [
   {
+    path: '/organizer',
+    component: () => import('./pages/OrganizerWorkspacePage.vue'),
+    meta: { requiresAuth: true, roles: ['admin', 'organizer'], title: 'Organizer workspace' },
+  },
+  {
     path: '/tournaments/create',
     component: () => import('./pages/TournamentCreatePage.vue'),
     meta: { requiresAuth: true, roles: ['admin', 'organizer'], title: 'Create tournament' },

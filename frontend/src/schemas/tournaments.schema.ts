@@ -18,12 +18,10 @@ export const CreateTournamentSchema = v.pipe(
     startTime: TimeSchema,
     endDate: v.date(),
     endTime: TimeSchema,
-    max_teams: v.nullable(
-      v.pipe(v.number('must be a number'), v.minValue(2, 'Maximum teams must be at least 2')),
-    ),
-    min_team_members: v.nullable(
-      v.pipe(v.number('must be a number'), v.minValue(2, 'Minimum team members must be at least 2')),
-    ),
+    max_teams: v.unknown(),
+    max_teams_no_limit: v.boolean(),
+    min_team_members: v.unknown(),
+    min_team_members_no_limit: v.boolean(),
   }),
 
   v.forward(
@@ -42,10 +40,38 @@ export const CreateTournamentSchema = v.pipe(
 
   v.forward(
     v.partialCheck(
-      [['max_teams'], ['min_team_members']],
+      [['max_teams'], ['max_teams_no_limit']],
       (input) =>
-        input.max_teams === null ||
-        input.min_team_members === null ||
+        input.max_teams_no_limit ||
+        (typeof input.max_teams === 'number' &&
+          Number.isInteger(input.max_teams) &&
+          input.max_teams >= 2),
+      'Maximum teams must be at least 2',
+    ),
+    ['max_teams'],
+  ),
+
+  v.forward(
+    v.partialCheck(
+      [['min_team_members'], ['min_team_members_no_limit']],
+      (input) =>
+        input.min_team_members_no_limit ||
+        (typeof input.min_team_members === 'number' &&
+          Number.isInteger(input.min_team_members) &&
+          input.min_team_members >= 2),
+      'Minimum team members must be at least 2',
+    ),
+    ['min_team_members'],
+  ),
+
+  v.forward(
+    v.partialCheck(
+      [['max_teams'], ['min_team_members'], ['max_teams_no_limit'], ['min_team_members_no_limit']],
+      (input) =>
+        input.max_teams_no_limit ||
+        input.min_team_members_no_limit ||
+        typeof input.max_teams !== 'number' ||
+        typeof input.min_team_members !== 'number' ||
         input.max_teams >= input.min_team_members,
       'Maximum teams must be greater than or equal to minimum team members',
     ),
@@ -90,9 +116,9 @@ export const CreateRoundSchema = v.pipe(
       v.minLength(1, 'At least one criterion is required'),
     ),
 
-    start_date: v.date(),
+    start_date: v.date('Start date is required'),
     start_time: TimeSchema,
-    end_date: v.date(),
+    end_date: v.date('End date is required'),
     end_time: TimeSchema,
   }),
 

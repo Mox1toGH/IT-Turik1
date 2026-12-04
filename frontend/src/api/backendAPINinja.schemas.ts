@@ -13,6 +13,11 @@ export interface Input {
 }
 
 /**
+ * Filter by submission ID
+ */
+export type JuryAssignmentFiltersSubmissionId = number | null;
+
+/**
  * Filter by single round ID
  */
 export type JuryAssignmentFiltersRoundId = number | null;
@@ -44,6 +49,8 @@ export const JuryAssignmentFiltersEvaluationStatus = {
  * Query params for GET /jury-assignments (page / page_size come from the paginator).
  */
 export interface JuryAssignmentFilters {
+  /** Filter by submission ID */
+  submission_id?: JuryAssignmentFiltersSubmissionId;
   /** Filter by single round ID */
   round_id?: JuryAssignmentFiltersRoundId;
   /** Comma-separated round IDs */
@@ -855,6 +862,7 @@ export interface AdminTeamListItemResponse {
   is_member: boolean;
   can_request_to_join: boolean;
   is_in_active_tournament: boolean;
+  captain_username: string;
   active_tournament_name?: AdminTeamListItemResponseActiveTournamentName;
 }
 
@@ -1534,6 +1542,40 @@ export interface TournamentListResponse {
   total: number;
 }
 
+export type OrganizerTournamentOverviewItemActiveRoundName = string | null;
+
+export type OrganizerTournamentOverviewItemActiveRoundId = number | null;
+
+export type OrganizerTournamentOverviewItemNextRoundName = string | null;
+
+export type OrganizerTournamentOverviewItemNextDeadline = string | null;
+
+export type OrganizerTournamentOverviewItemNextDeadlineRound = string | null;
+
+export type OrganizerTournamentOverviewItemNextDeadlineRoundId = number | null;
+
+export interface OrganizerTournamentOverviewItem {
+  id: number;
+  name: string;
+  status: TournamentStatus;
+  registered_teams: number;
+  active_round_name?: OrganizerTournamentOverviewItemActiveRoundName;
+  active_round_id?: OrganizerTournamentOverviewItemActiveRoundId;
+  next_round_name?: OrganizerTournamentOverviewItemNextRoundName;
+  next_deadline?: OrganizerTournamentOverviewItemNextDeadline;
+  next_deadline_round?: OrganizerTournamentOverviewItemNextDeadlineRound;
+  next_deadline_round_id?: OrganizerTournamentOverviewItemNextDeadlineRoundId;
+  rounds_waiting_for_action: number;
+}
+
+export type OrganizerTournamentOverviewResponseSummary = {[key: string]: number};
+
+export interface OrganizerTournamentOverviewResponse {
+  tournaments: OrganizerTournamentOverviewItem[];
+  total: number;
+  summary: OrganizerTournamentOverviewResponseSummary;
+}
+
 export type ArchiveStandingResponseCriteriaBreakdown = {[key: string]: number};
 
 export type ArchiveStandingResponseJuryBreakdownAnyOf = {[key: string]: number};
@@ -1910,6 +1952,10 @@ export interface CorruptedArchivePasswordRequest {
 
 export type ListJuryAssignmentsParams = {
 /**
+ * Filter by submission ID
+ */
+submission_id?: number | null;
+/**
  * Filter by single round ID
  */
 round_id?: number | null;
@@ -2073,6 +2119,13 @@ page?: number;
 page_size?: number;
 searchQuery?: string | null;
 status?: string | null;
+};
+
+export type GetOrganizerTournamentOverviewParams = {
+search?: string | null;
+status?: TournamentStatus | null;
+page?: number;
+page_size?: number;
 };
 
 export type ListTournamentArchiveParams = {

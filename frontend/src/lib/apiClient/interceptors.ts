@@ -10,7 +10,7 @@ let refreshRequest: Promise<void> | null = null
 
 function refreshSession(): Promise<void> {
   if (!refreshRequest) {
-    refreshRequest = refreshToken({})
+    refreshRequest = refreshToken()
       .then(() => undefined)
       .finally(() => {
         refreshRequest = null
@@ -64,8 +64,11 @@ export function installApiInterceptors() {
 
       if (isAxiosError(responseError)) {
         if (responseError.response?.data) {
+          const data = responseError.response.data
           return Promise.reject({
-            ...responseError.response.data,
+            ...(typeof data === 'object' && data !== null && !Array.isArray(data)
+              ? data
+              : { message: String(data) }),
             _axiosError: responseError,
           })
         }

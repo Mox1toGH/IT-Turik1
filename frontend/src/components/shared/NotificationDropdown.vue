@@ -148,7 +148,9 @@ import {
   useMarkAllNotificationsRead,
   useMarkNotificationRead,
 } from '@/api/notifications/notifications'
+import { mapNotification } from '@/shared/api/notificationMapper'
 import type { Notification } from '@/shared/types/notification'
+import { getNotificationRedirectUrl, parseNotificationMessage } from '@/shared/lib/notifications'
 import { useNotification } from '@/composables/useNotification'
 import { useUserStore } from '@/stores/user'
 
@@ -161,9 +163,15 @@ const isAuthenticated = computed(() => userStore.isAuthenticated)
 const notificationsQuery = useListNotifications(undefined, {
   query: { enabled: isAuthenticated },
 })
-const notifications = notificationsQuery.data
-const { data: unreadCount } = useGetUnreadNotificationCount({
+const notifications = computed(
+  () => notificationsQuery.data.value?.items.map(mapNotification) ?? [],
+)
+const unreadCountQuery = useGetUnreadNotificationCount({
   query: { enabled: isAuthenticated },
+})
+const unreadCount = computed(() => {
+  const count = unreadCountQuery.data.value?.unread_count
+  return count === undefined ? undefined : { unread_count: count }
 })
 const { mutate: markAsRead } = useMarkNotificationRead()
 const { mutate: markAllAsRead, isPending: isMarkingAll } = useMarkAllNotificationsRead()
@@ -182,11 +190,11 @@ const confirmModalConfig = ref({
 const { showNotification } = useNotification()
 
 const unreadNotifications = computed(() => {
-  return notifications.value?.items.filter((n) => !n.is_read) || []
+  return notifications.value.filter((n) => !n.is_read)
 })
 
 const hasUnread = computed(() => unreadNotifications.value.length > 0)
-const hasNotifications = computed(() => (notifications.value?.items.length ?? 0) > 0)
+const hasNotifications = computed(() => notifications.value.length > 0)
 const isEmpty = computed(() => unreadNotifications.value.length === 0)
 
 const toggleDropdown = () => {
@@ -253,62 +261,8 @@ const handleNotificationClick = (notification: Notification) => {
   }
 }
 
-const getRedirectUrl = (notification: Notification) => {
-  const type = notification.event_type
-
-  // Only invitations go to /teams — recipient hasn't joined yet
-  if (type === 'team_invitation_received') {
-    return '/teams'
-  }
-
-  if (type.startsWith('team_')) {
-    const match = notification.message.match(/\[team:(\d+):.+?\]/)
-    if (match) {
-      return `/teams/${match[1]}`
-    }
-    return '/teams'
-  }
-  if (type === 'news_published') {
-    const match = notification.message.match(/\[news:(\d+):.+?\]/)
-    if (match) {
-      return `/news#news-${match[1]}`
-    }
-    return '/news'
-  }
-  if (type.startsWith('tournament_')) {
-    return '/tournaments'
-  }
-  if (type === 'jury_assignment_received') {
-    return '/evaluation'
-  }
-  return null
-}
-
-const parseMessage = (message: string) => {
-  const parts = []
-  // Matches [user:id:name], [team:id:name], or [news:id:title]
-  const regex = /\[(user|team|news):(\d+):(.+?)\]/g
-  let lastIndex = 0
-  let match
-
-  while ((match = regex.exec(message)) !== null) {
-    if (match.index > lastIndex) {
-      parts.push({ type: 'text', text: message.substring(lastIndex, match.index) })
-    }
-    parts.push({
-      type: match[1], // 'user' or 'team'
-      id: match[2],
-      text: match[3],
-    })
-    lastIndex = regex.lastIndex
-  }
-
-  if (lastIndex < message.length) {
-    parts.push({ type: 'text', text: message.substring(lastIndex) })
-  }
-
-  return parts.length > 0 ? parts : [{ type: 'text', text: message }]
-}
+const getRedirectUrl = getNotificationRedirectUrl
+const parseMessage = parseNotificationMessage
 
 const goToAllNotifications = () => {
   isOpen.value = false

@@ -13,11 +13,7 @@
           <ui-query-field>
             <template #skeleton>
               <div class="member-list">
-                <div
-                  v-for="i in 2"
-                  :key="`member-skeleton-${i}`"
-                  class="member-card"
-                >
+                <div v-for="i in 2" :key="`member-skeleton-${i}`" class="member-card">
                   <ui-skeleton variant="rounded" width="44px" height="44px" />
                   <div class="member-main">
                     <div class="member-top">
@@ -32,6 +28,7 @@
 
             <div v-if="filteredMembers?.length" class="member-list">
               <article
+                :id="`team-member-${member.id}`"
                 class="member-card"
                 v-for="member in filteredMembers"
                 :key="`member-${member.id}`"
@@ -60,7 +57,6 @@
                   <p class="text-muted member-email">{{ member.email }}</p>
                 </div>
               </article>
-
             </div>
             <ui-empty-card v-else message="No accepted members match your search." />
           </ui-query-field>

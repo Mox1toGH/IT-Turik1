@@ -92,7 +92,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { useListJuryAssignments } from '@/api/evaluation/evaluation'
 import UiPagination from '@/components/ui/UiPagination'
 import UiSelect from '@/components/ui/UiSelect'
@@ -104,8 +105,24 @@ import {
   EVALUATION_STATUS_OPTIONS,
   useEvaluationFilters,
 } from '../composables/useEvaluationFilters'
+import type { ListJuryAssignmentsParams } from '@/api/backendAPINinja.schemas'
 
-const assignmentsQuery = useListJuryAssignments()
+const route = useRoute()
+const assignmentQueryParams = ref<ListJuryAssignmentsParams>({})
+watch(
+  () => route.query.submission_id,
+  (rawSubmissionId) => {
+    const submissionId = Number(
+      Array.isArray(rawSubmissionId) ? rawSubmissionId[0] : rawSubmissionId,
+    )
+    assignmentQueryParams.value =
+      Number.isInteger(submissionId) && submissionId > 0
+        ? { submission_id: submissionId, page: 1, page_size: 1 }
+        : {}
+  },
+  { immediate: true },
+)
+const assignmentsQuery = useListJuryAssignments(assignmentQueryParams)
 const { data: assignmentsResponse, isLoading, isError, refetch } = assignmentsQuery
 
 const assignments = computed(() => assignmentsResponse.value?.items ?? [])

@@ -26,6 +26,7 @@
         </div>
 
         <form v-else-if="!isLinkInvalid" class="reset-form" novalidate @submit.prevent="handleReset">
+          <p v-if="resetError?.message" class="error request-error">{{ resetError.message }}</p>
           <label class="field">
             <span class="label">New password</span>
             <ui-password-field
@@ -161,6 +162,10 @@ function handleReset() {
 .error {
   color: var(--destructive);
   font-size: 0.8rem;
+}
+
+.request-error {
+  margin: 0;
 }
 
 .footer-actions {

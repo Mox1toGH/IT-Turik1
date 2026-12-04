@@ -73,7 +73,7 @@
                 </div>
                 <div class="detail-item">
                   <dt>Phone</dt>
-                  <dd>{{ profile?.phone || '—' }}</dd>
+                  <dd>{{ formatUkrainianPhone(profile?.phone) }}</dd>
                 </div>
               </dl>
             </ui-card>
@@ -144,6 +144,7 @@ import UiSkeleton from '@/components/ui/UiSkeleton'
 import UserAvatar from '@/components/shared/UserAvatar.vue'
 import { useGetUser } from '@/api/accounts/accounts'
 import { formatDate } from '@/lib/date'
+import { formatUkrainianPhone } from '@/shared/lib/phone'
 
 const route = useRoute()
 const userId = computed(() => Number(route.params.id))

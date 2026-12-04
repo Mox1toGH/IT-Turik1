@@ -220,7 +220,8 @@ function revokeInvitation(invitationId: number) {
 .invitation-email {
   margin: 0.15rem 0 0;
   font-size: 0.84rem;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 
 .invitation-date {

@@ -116,6 +116,7 @@ const handleSubmit = () => {
         for (const [field, message] of Object.entries(error?.details || {})) {
           form.setError(field, message)
         }
+        if (error?.message) showNotification(error.message, 'error')
       },
     },
   )

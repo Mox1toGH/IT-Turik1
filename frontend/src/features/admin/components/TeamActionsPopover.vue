@@ -26,12 +26,12 @@ import { ref } from 'vue'
 import { MoreHorizontal } from 'lucide-vue-next'
 import UiButton from '@/components/ui/UiButton'
 import UiPopover from '@/components/ui/UiPopover'
-import type { ListTeamsItemResponse } from '@/api/backendAPINinja.schemas'
+import type { AdminTeamListItemResponse } from '@/api/backendAPINinja.schemas'
 
-const props = defineProps<{ team: ListTeamsItemResponse }>()
+const props = defineProps<{ team: AdminTeamListItemResponse }>()
 const emit = defineEmits<{
-  rename: [team: ListTeamsItemResponse]
-  remove: [team: ListTeamsItemResponse]
+  rename: [team: AdminTeamListItemResponse]
+  remove: [team: AdminTeamListItemResponse]
 }>()
 const isOpen = ref(false)
 

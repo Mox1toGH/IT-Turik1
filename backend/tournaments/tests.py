@@ -1620,6 +1620,12 @@ class TournamentApiTests(APITestCase):
             start_date=tournament.start_date,
             end_date=tournament.end_date,
         )
+        # Simulate rows created by old seeds with empty rich-text objects.
+        Round.objects.filter(pk=round_obj.pk).update(
+            description={},
+            tech_requirements={},
+            must_have_requirements={},
+        )
 
         authenticate(self.client, self.captain)
         endpoints = [
@@ -1637,17 +1643,18 @@ class TournamentApiTests(APITestCase):
         round_response = self.client.get(
             reverse('ninja-api:round_detail', kwargs={'id': round_obj.id})
         ).json()
-        self.assertEqual(round_response['description'], {})
-        self.assertEqual(round_response['tech_requirements'], {})
-        self.assertEqual(round_response['must_have_requirements'], {})
+        empty_document = {'type': 'doc', 'content': []}
+        self.assertEqual(round_response['description'], empty_document)
+        self.assertEqual(round_response['tech_requirements'], empty_document)
+        self.assertEqual(round_response['must_have_requirements'], empty_document)
 
         calendar_response = self.client.get(reverse('ninja-api:my_calendar')).json()
         calendar_round = next(
             item for item in calendar_response['rounds'] if item['id'] == round_obj.id
         )
-        self.assertEqual(calendar_round['description'], {})
-        self.assertEqual(calendar_round['tech_requirements'], {})
-        self.assertEqual(calendar_round['must_have_requirements'], {})
+        self.assertEqual(calendar_round['description'], empty_document)
+        self.assertEqual(calendar_round['tech_requirements'], empty_document)
+        self.assertEqual(calendar_round['must_have_requirements'], empty_document)
 
     def test_tournament_list_pagination_page_size(self):
         for i in range(25):

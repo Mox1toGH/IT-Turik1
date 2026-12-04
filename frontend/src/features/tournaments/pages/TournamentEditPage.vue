@@ -1,7 +1,9 @@
 <template>
   <section class="edit-tournament-page page-shell">
     <edit-tournament-hero :tournament-id="tournamentId" />
-    <edit-tournament-form :tournament-id="tournamentId" />
+    <div id="tournament-edit-details">
+      <edit-tournament-form :tournament-id="tournamentId" />
+    </div>
   </section>
 </template>
 

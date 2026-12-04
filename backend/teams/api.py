@@ -269,10 +269,10 @@ def clear_join_request_states_for_member(*, team, user=None, user_id=None):
 def invite_user_to_team(*, team, user, invited_by):
     """Invite a user to a team.
 
-    Returns (invitation, newly_invited). newly_invited is True when the user just
-    became invited (new invitation, or a previously accepted/declined one was
-    re-opened) and False when an invitation was already pending, so callers should
-    only send the "invitation received" signal when it is True.
+    Returns (invitation, newly_invited). A pending join request is accepted and
+    adds the user as a member instead of creating an invitation; in that case the
+    return value is (None, False). newly_invited is True when a user becomes
+    invited (new invitation or reopened invitation).
     Returns (None, False) if the user is already a member.
     """
     assert_team_not_in_active_tournament(team)
@@ -284,55 +284,73 @@ def invite_user_to_team(*, team, user, invited_by):
         )
         return None, False
 
+    accepted_requests = []
     with transaction.atomic():
-        invitation = (
-            TeamInvitation.objects.select_for_update()
-            .filter(team=team, user=user)
-            .order_by('-created_at', '-id')
-            .first()
-        )
-
-        if invitation is None:
-            invitation = TeamInvitation.objects.create(
+        pending_requests = list(
+            TeamJoinRequest.objects.select_for_update().filter(
                 team=team,
                 user=user,
-                invited_by=invited_by,
-                status=TeamInvitation.STATUS_INVITED,
+                status=TeamJoinRequest.STATUS_PENDING,
             )
-            created = True
-        elif invitation.status == TeamInvitation.STATUS_INVITED:
-            # Already pending: nothing new to notify about.
+        )
+        if pending_requests:
+            now = timezone.now()
+            TeamMember.objects.get_or_create(team=team, user=user)
+            for join_request in pending_requests:
+                join_request.status = TeamJoinRequest.STATUS_ACCEPTED
+                join_request.reviewed_by = invited_by
+                join_request.reviewed_at = now
+                join_request.save(update_fields=['status', 'reviewed_by', 'reviewed_at', 'updated_at'])
+                accepted_requests.append(join_request)
+            clear_invitation_states_for_member(team=team, user=user)
+
+        if accepted_requests:
+            invitation = None
             created = False
         else:
-            # Previously accepted/declined: re-open the same invitation.
-            invitation.status = TeamInvitation.STATUS_INVITED
-            invitation.responded_at = None
-            invitation.invited_by = invited_by
-            invitation.save(update_fields=['status', 'responded_at', 'invited_by', 'updated_at'])
-            created = True
+            invitation = (
+                TeamInvitation.objects.select_for_update()
+                .filter(team=team, user=user)
+                .order_by('-created_at', '-id')
+                .first()
+            )
 
-        pending_requests = TeamJoinRequest.objects.filter(
-            team=team,
-            user=user,
-            status=TeamJoinRequest.STATUS_PENDING,
+            if invitation is None:
+                invitation = TeamInvitation.objects.create(
+                    team=team,
+                    user=user,
+                    invited_by=invited_by,
+                    status=TeamInvitation.STATUS_INVITED,
+                )
+                created = True
+            elif invitation.status == TeamInvitation.STATUS_INVITED:
+                # Already pending: nothing new to notify about.
+                created = False
+            else:
+                # Previously accepted/declined: re-open the same invitation.
+                invitation.status = TeamInvitation.STATUS_INVITED
+                invitation.responded_at = None
+                invitation.invited_by = invited_by
+                invitation.save(update_fields=['status', 'responded_at', 'invited_by', 'updated_at'])
+                created = True
+
+    for join_request in accepted_requests:
+        transaction.on_commit(
+            lambda join_request=join_request: join_request_responded.send(
+                sender=invite_user_to_team,
+                join_request=join_request,
+            )
         )
-        declined = 0
-        for join_request in pending_requests:
-            join_request.status = TeamJoinRequest.STATUS_DECLINED
-            join_request.reviewed_by = invited_by
-            join_request.reviewed_at = timezone.now()
-            join_request.save(update_fields=['status', 'reviewed_by', 'reviewed_at', 'updated_at'])
-            declined += 1
 
     logger.info(
-        'User invited to team',
+        'User invited to or joined team',
         extra={
             'team_id': team.id,
             'user_id': user.id,
             'invited_by': invited_by.id,
-            'invitation_id': invitation.id,
+            'invitation_id': invitation.id if invitation else None,
             'newly_invited': created,
-            'auto_declined_requests': declined,
+            'auto_accepted_requests': len(accepted_requests),
         },
     )
 
@@ -389,6 +407,7 @@ def list_admin_teams(request, search: str | None = None, page: int = 1, page_siz
     items = []
     for team in teams:
         item = _team_response_data(team, request)
+        item['captain_username'] = team.captain.username
         registrations = getattr(team, '_active_tournament_registrations', [])
         item['active_tournament_name'] = registrations[0].tournament.name if registrations else None
         items.append(item)
@@ -722,7 +741,7 @@ def invite_member_to_team(request, pk: int, payload: InviteMemberRequest):
         raise_api_error(HTTPStatus.BAD_REQUEST, 'User is already a team member.')
 
     invitation, created = invite_user_to_team(team=team, user=user, invited_by=request.auth)
-    if not invitation:
+    if not invitation and not TeamMember.objects.filter(team=team, user=user).exists():
         logger.warning('Invite failed', extra={'team_id': pk, 'target_user_id': user.id})
         raise_api_error(HTTPStatus.BAD_REQUEST, 'Unable to invite this user.')
 

@@ -11,6 +11,7 @@ from tournaments.schemas import CriterionResponse, SubmissionResponse
 
 class JuryAssignmentFilters(Schema):
     """Query params for GET /jury-assignments (page / page_size come from the paginator)."""
+    submission_id: int | None = Field(None, description='Filter by submission ID')
     round_id: int | None = Field(None, description='Filter by single round ID')
     round_ids: str | None = Field(None, description='Comma-separated round IDs')
     tournament_ids: str | None = Field(None, description='Comma-separated tournament IDs')

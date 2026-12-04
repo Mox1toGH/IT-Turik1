@@ -19,7 +19,8 @@ def handle_invitation_received(sender, invitation, **kwargs):
             'team_name': invitation.team.name,
             'team_id': invitation.team.id,
             'invited_by': invitation.invited_by.username,
-            'user_id': invitation.invited_by.id
+            'user_id': invitation.invited_by.id,
+            '_target': ('invitation', invitation.id, invitation.team_id),
         },
     )
 
@@ -33,7 +34,12 @@ def handle_invitation_responded(sender, invitation, **kwargs):
             'team_name': invitation.team.name,
             'team_id': invitation.team.id,
             'user_name': invitation.user.username,
-            'user_id': invitation.user.id
+            'user_id': invitation.user.id,
+            '_target': (
+                ('user', invitation.user_id, invitation.team_id)
+                if event_type == 'team_invitation_accepted'
+                else ('invitation', invitation.id, invitation.team_id)
+            ),
         },
     )
 
@@ -46,7 +52,8 @@ def handle_join_request_received(sender, join_request, **kwargs):
             'team_name': join_request.team.name,
             'team_id': join_request.team.id,
             'user_name': join_request.user.username,
-            'user_id': join_request.user.id
+            'user_id': join_request.user.id,
+            '_target': ('team', join_request.team_id),
         },
     )
 
@@ -58,7 +65,8 @@ def handle_join_request_responded(sender, join_request, **kwargs):
         event_type=event_type,
         context={
             'team_name': join_request.team.name,
-            'team_id': join_request.team.id
+            'team_id': join_request.team.id,
+            '_target': ('team', join_request.team_id),
         },
     )
 
@@ -69,7 +77,8 @@ def handle_member_removed(sender, team, user, **kwargs):
         event_type='team_member_removed',
         context={
             'team_name': team.name,
-            'team_id': team.id
+            'team_id': team.id,
+            '_target': ('user', user.id),
         },
     )
 
@@ -82,6 +91,7 @@ def handle_member_left(sender, team, user, **kwargs):
             'team_name': team.name,
             'team_id': team.id,
             'user_name': user.username,
-            'user_id': user.id
+            'user_id': user.id,
+            '_target': ('user', user.id),
         },
     )
