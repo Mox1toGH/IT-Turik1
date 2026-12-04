@@ -23,89 +23,89 @@
             message="Rounds created for this tournament show up here."
           />
           <div v-else class="rounds-list">
-            <ui-card
-              v-for="round in rounds"
-              :id="round.status === 'active' ? activeRoundCardTarget : undefined"
-              :key="round.id"
-              class="round-card"
-            >
-              <template #header>
-                <div class="round-header">
-                  <h4>{{ truncateText(round.name ?? '-', 40) }}</h4>
-                  <div class="header-right">
-                    <round-actions-popover
-                      v-if="canManageTournament"
-                      :roundId="round.id"
-                      :tournamentId="props.tournamentId"
-                      :status="round.status"
-                      :start-date="round.start_date"
-                      :is-first-round="round.id === firstRoundId"
-                      :finishes-tournament="finishesTournamentWhenEvaluated(round.id)"
-                      :registered-team-count="registeredTeamCount"
-                      :has-registration-count="registeredTeams !== undefined"
-                      :is-registration-count-loading="isLoadingRegisteredTeams"
-                    />
+            <div v-for="round in rounds" :id="`tournament-round-${round.id}`" :key="round.id">
+              <ui-card
+                :id="round.status === 'active' ? activeRoundCardTarget : undefined"
+                class="round-card"
+              >
+                <template #header>
+                  <div class="round-header">
+                    <h4>{{ truncateText(round.name ?? '-', 40) }}</h4>
+                    <div class="header-right">
+                      <round-actions-popover
+                        v-if="canManageTournament"
+                        :roundId="round.id"
+                        :tournamentId="props.tournamentId"
+                        :status="round.status"
+                        :start-date="round.start_date"
+                        :is-first-round="round.id === firstRoundId"
+                        :finishes-tournament="finishesTournamentWhenEvaluated(round.id)"
+                        :registered-team-count="registeredTeamCount"
+                        :has-registration-count="registeredTeams !== undefined"
+                        :is-registration-count-loading="isLoadingRegisteredTeams"
+                      />
+                    </div>
                   </div>
-                </div>
-              </template>
-
-              <div class="round-status">
-                <span>Status:</span>
-                <ui-badge :variant="badgeVariant(getEffectiveRoundStatus(round))">
-                  {{ badgeStatus(getEffectiveRoundStatus(round)) }}
-                </ui-badge>
-              </div>
-
-              <div class="round-dates">
-                <p class="text-muted">
-                  Start: {{ formatDate(round.start_date, { showHours: true }) }}
-                </p>
-                <p
-                  class="text-muted"
-                  :id="isDeadlineRound(round) ? deadlineEndDateTarget : undefined"
-                >
-                  End: {{ formatDate(round.end_date, { showHours: true }) }}
-                </p>
-              </div>
-
-              <div class="round-actions">
-                <ui-button size="sm" variant="secondary" @click="openDetails(round)">
-                  View details
-                </ui-button>
-
-                <ui-button
-                  v-if="canManageTournament && round.status === 'draft'"
-                  size="sm"
-                  variant="secondary"
-                  @click="openEdit(round)"
-                >
-                  Edit
-                </ui-button>
-
-                <template
-                  v-if="getEffectiveRoundStatus(round) === 'active' && user?.role === 'team'"
-                >
-                  <ui-query-block :query="submissionsQuery">
-                    <ui-query-field>
-                      <template #skeleton>
-                        <ui-skeleton variant="rect" width="110px" height="36px" />
-                      </template>
-                      <ui-button
-                        v-if="submittedRoundIds.has(round.id)"
-                        size="sm"
-                        variant="secondary"
-                        @click="openSubmissionsSection"
-                      >
-                        View submission
-                      </ui-button>
-                      <ui-button v-else size="sm" @click="openSubmissionForm(round)">
-                        Submit
-                      </ui-button>
-                    </ui-query-field>
-                  </ui-query-block>
                 </template>
-              </div>
-            </ui-card>
+
+                <div class="round-status">
+                  <span>Status:</span>
+                  <ui-badge :variant="badgeVariant(getEffectiveRoundStatus(round))">
+                    {{ badgeStatus(getEffectiveRoundStatus(round)) }}
+                  </ui-badge>
+                </div>
+
+                <div class="round-dates">
+                  <p class="text-muted">
+                    Start: {{ formatDate(round.start_date, { showHours: true }) }}
+                  </p>
+                  <p
+                    class="text-muted"
+                    :id="isDeadlineRound(round) ? deadlineEndDateTarget : undefined"
+                  >
+                    End: {{ formatDate(round.end_date, { showHours: true }) }}
+                  </p>
+                </div>
+
+                <div class="round-actions">
+                  <ui-button size="sm" variant="secondary" @click="openDetails(round)">
+                    View details
+                  </ui-button>
+
+                  <ui-button
+                    v-if="canManageTournament && round.status === 'draft'"
+                    size="sm"
+                    variant="secondary"
+                    @click="openEdit(round)"
+                  >
+                    Edit
+                  </ui-button>
+
+                  <template
+                    v-if="getEffectiveRoundStatus(round) === 'active' && user?.role === 'team'"
+                  >
+                    <ui-query-block :query="submissionsQuery">
+                      <ui-query-field>
+                        <template #skeleton>
+                          <ui-skeleton variant="rect" width="110px" height="36px" />
+                        </template>
+                        <ui-button
+                          v-if="submittedRoundIds.has(round.id)"
+                          size="sm"
+                          variant="secondary"
+                          @click="openSubmissionsSection"
+                        >
+                          View submission
+                        </ui-button>
+                        <ui-button v-else size="sm" @click="openSubmissionForm(round)">
+                          Submit
+                        </ui-button>
+                      </ui-query-field>
+                    </ui-query-block>
+                  </template>
+                </div>
+              </ui-card>
+            </div>
           </div>
         </template>
       </ui-query-field>

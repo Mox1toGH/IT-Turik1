@@ -30,6 +30,8 @@ import { customInstance } from '../../lib/apiClient/helpers';
 import type { ErrorType , BodyType } from '../../lib/apiClient/helpers';
 
 
+type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
+
 
 
 /**
@@ -37,7 +39,7 @@ import type { ErrorType , BodyType } from '../../lib/apiClient/helpers';
  */
 export const verifyCorruptedArchivePassword = (
     corruptedArchivePasswordRequest: MaybeRef<CorruptedArchivePasswordRequest>,
- signal?: AbortSignal
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
       corruptedArchivePasswordRequest = unref(corruptedArchivePasswordRequest);
       
@@ -46,21 +48,21 @@ export const verifyCorruptedArchivePassword = (
       headers: {'Content-Type': 'application/json', },
       data: corruptedArchivePasswordRequest, signal
     },
-      );
+      options);
     }
   
 
 
 export const getVerifyCorruptedArchivePasswordMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyCorruptedArchivePassword>>, TError,{data: BodyType<CorruptedArchivePasswordRequest>}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyCorruptedArchivePassword>>, TError,{data: BodyType<CorruptedArchivePasswordRequest>}, TContext>, request?: SecondParameter<typeof customInstance>}
 ): UseMutationOptions<Awaited<ReturnType<typeof verifyCorruptedArchivePassword>>, TError,{data: BodyType<CorruptedArchivePasswordRequest>}, TContext> => {
 
 const mutationKey = ['verifyCorruptedArchivePassword'];
-const {mutation: mutationOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+      : {mutation: { mutationKey, }, request: undefined};
 
       
 
@@ -68,7 +70,7 @@ const {mutation: mutationOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof verifyCorruptedArchivePassword>>, {data: BodyType<CorruptedArchivePasswordRequest>}> = (props) => {
           const {data} = props ?? {};
 
-          return  verifyCorruptedArchivePassword(data,)
+          return  verifyCorruptedArchivePassword(data,requestOptions)
         }
 
         
@@ -84,7 +86,7 @@ const {mutation: mutationOptions} = options ?
  * @summary Verify Corrupted Archive Password
  */
 export const useVerifyCorruptedArchivePassword = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyCorruptedArchivePassword>>, TError,{data: BodyType<CorruptedArchivePasswordRequest>}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyCorruptedArchivePassword>>, TError,{data: BodyType<CorruptedArchivePasswordRequest>}, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationReturnType<
         Awaited<ReturnType<typeof verifyCorruptedArchivePassword>>,
         TError,

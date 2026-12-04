@@ -13,6 +13,11 @@ export interface Input {
 }
 
 /**
+ * Filter by submission ID
+ */
+export type JuryAssignmentFiltersSubmissionId = number | null;
+
+/**
  * Filter by single round ID
  */
 export type JuryAssignmentFiltersRoundId = number | null;
@@ -44,6 +49,8 @@ export const JuryAssignmentFiltersEvaluationStatus = {
  * Query params for GET /jury-assignments (page / page_size come from the paginator).
  */
 export interface JuryAssignmentFilters {
+  /** Filter by submission ID */
+  submission_id?: JuryAssignmentFiltersSubmissionId;
   /** Filter by single round ID */
   round_id?: JuryAssignmentFiltersRoundId;
   /** Comma-separated round IDs */
@@ -1537,11 +1544,15 @@ export interface TournamentListResponse {
 
 export type OrganizerTournamentOverviewItemActiveRoundName = string | null;
 
+export type OrganizerTournamentOverviewItemActiveRoundId = number | null;
+
 export type OrganizerTournamentOverviewItemNextRoundName = string | null;
 
 export type OrganizerTournamentOverviewItemNextDeadline = string | null;
 
 export type OrganizerTournamentOverviewItemNextDeadlineRound = string | null;
+
+export type OrganizerTournamentOverviewItemNextDeadlineRoundId = number | null;
 
 export interface OrganizerTournamentOverviewItem {
   id: number;
@@ -1549,9 +1560,11 @@ export interface OrganizerTournamentOverviewItem {
   status: TournamentStatus;
   registered_teams: number;
   active_round_name?: OrganizerTournamentOverviewItemActiveRoundName;
+  active_round_id?: OrganizerTournamentOverviewItemActiveRoundId;
   next_round_name?: OrganizerTournamentOverviewItemNextRoundName;
   next_deadline?: OrganizerTournamentOverviewItemNextDeadline;
   next_deadline_round?: OrganizerTournamentOverviewItemNextDeadlineRound;
+  next_deadline_round_id?: OrganizerTournamentOverviewItemNextDeadlineRoundId;
   rounds_waiting_for_action: number;
 }
 
@@ -1938,6 +1951,10 @@ export interface CorruptedArchivePasswordRequest {
 }
 
 export type ListJuryAssignmentsParams = {
+/**
+ * Filter by submission ID
+ */
+submission_id?: number | null;
 /**
  * Filter by single round ID
  */

@@ -1,5 +1,5 @@
 <template>
-  <div class="team-item">
+  <div :id="`tournament-team-${team.id}`" class="team-item">
     <div class="team-info">
       <Users :class="[{ 'text-muted': !team.is_active }]" :size="28" />
       <RouterLink

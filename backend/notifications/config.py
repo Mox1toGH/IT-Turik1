@@ -23,9 +23,31 @@ class NotificationEvent:
 
     def format(self, context):
         """Returns formatted (title, message, email_subject) for the given context."""
-        ctx = context or {}
+        ctx = dict(context or {})
+        target = ctx.pop('_target', None)
         title = self.title_tpl.format(**ctx)
         message = self.message_tpl.format(**ctx)
+        if target is not None:
+            target_type, target_id, *parent = target
+            parent_id = parent[0] if parent else None
+            if (
+                target_type not in {
+                    'invitation', 'user', 'team', 'news', 'tournament_team',
+                    'round', 'submission',
+                }
+                or type(target_id) is not int
+                or target_id <= 0
+                or (
+                    parent_id is not None
+                    and (type(parent_id) is not int or parent_id <= 0)
+                )
+                or len(parent) > 1
+            ):
+                raise ValueError(f'Invalid notification target: {target!r}')
+            message += f' [target:{target_type}:{target_id}'
+            if parent_id is not None:
+                message += f':{parent_id}'
+            message += ']'
         email_subject = None
         if self.email_subject_tpl:
             email_subject = self.email_subject_tpl.format(**ctx)

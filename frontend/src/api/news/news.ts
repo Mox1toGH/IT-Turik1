@@ -43,6 +43,8 @@ import { customInstance } from '../../lib/apiClient/helpers';
 import type { ErrorType , BodyType } from '../../lib/apiClient/helpers';
 
 
+type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
+
 
 
 /**
@@ -50,7 +52,7 @@ import type { ErrorType , BodyType } from '../../lib/apiClient/helpers';
  */
 export const listNews = (
     params?: MaybeRef<ListNewsParams>,
- signal?: AbortSignal
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
       params = unref(params);
       
@@ -58,7 +60,7 @@ export const listNews = (
       {url: `http://localhost:8000/api/news`, method: 'GET',
         params: unref(params), signal
     },
-      );
+      options);
     }
   
 
@@ -71,16 +73,16 @@ export const getListNewsQueryKey = (params?: MaybeRef<ListNewsParams>,) => {
     }
 
     
-export const getListNewsQueryOptions = <TData = Awaited<ReturnType<typeof listNews>>, TError = ErrorType<ErrorResponse>>(params?: MaybeRef<ListNewsParams>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listNews>>, TError, TData>>, }
+export const getListNewsQueryOptions = <TData = Awaited<ReturnType<typeof listNews>>, TError = ErrorType<ErrorResponse>>(params?: MaybeRef<ListNewsParams>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listNews>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
 ) => {
 
-const {query: queryOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  getListNewsQueryKey(params);
 
   
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listNews>>> = ({ signal }) => listNews(params, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listNews>>> = ({ signal }) => listNews(params, requestOptions, signal);
 
       
 
@@ -98,7 +100,7 @@ export type ListNewsQueryError = ErrorType<ErrorResponse>
  */
 
 export function useListNews<TData = Awaited<ReturnType<typeof listNews>>, TError = ErrorType<ErrorResponse>>(
- params?: MaybeRef<ListNewsParams>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listNews>>, TError, TData>>, }
+ params?: MaybeRef<ListNewsParams>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listNews>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient 
  ): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -119,7 +121,7 @@ export function useListNews<TData = Awaited<ReturnType<typeof listNews>>, TError
  */
 export const createNews = (
     newsArticleRequest: MaybeRef<NewsArticleRequest>,
- signal?: AbortSignal
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
       newsArticleRequest = unref(newsArticleRequest);
       
@@ -128,21 +130,21 @@ export const createNews = (
       headers: {'Content-Type': 'application/json', },
       data: newsArticleRequest, signal
     },
-      );
+      options);
     }
   
 
 
 export const getCreateNewsMutationOptions = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createNews>>, TError,{data: BodyType<NewsArticleRequest>}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createNews>>, TError,{data: BodyType<NewsArticleRequest>}, TContext>, request?: SecondParameter<typeof customInstance>}
 ): UseMutationOptions<Awaited<ReturnType<typeof createNews>>, TError,{data: BodyType<NewsArticleRequest>}, TContext> => {
 
 const mutationKey = ['createNews'];
-const {mutation: mutationOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+      : {mutation: { mutationKey, }, request: undefined};
 
       
 
@@ -150,7 +152,7 @@ const {mutation: mutationOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof createNews>>, {data: BodyType<NewsArticleRequest>}> = (props) => {
           const {data} = props ?? {};
 
-          return  createNews(data,)
+          return  createNews(data,requestOptions)
         }
 
         
@@ -166,7 +168,7 @@ const {mutation: mutationOptions} = options ?
  * @summary Create News
  */
 export const useCreateNews = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createNews>>, TError,{data: BodyType<NewsArticleRequest>}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createNews>>, TError,{data: BodyType<NewsArticleRequest>}, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationReturnType<
         Awaited<ReturnType<typeof createNews>>,
         TError,
@@ -183,14 +185,14 @@ export const useCreateNews = <TError = ErrorType<ErrorResponse>,
  */
 export const getNews = (
     articleId: MaybeRef<number>,
- signal?: AbortSignal
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
       articleId = unref(articleId);
       
       return customInstance<GetNewsResponse>(
       {url: `http://localhost:8000/api/news/${articleId}`, method: 'GET', signal
     },
-      );
+      options);
     }
   
 
@@ -203,16 +205,16 @@ export const getGetNewsQueryKey = (articleId?: MaybeRef<number>,) => {
     }
 
     
-export const getGetNewsQueryOptions = <TData = Awaited<ReturnType<typeof getNews>>, TError = ErrorType<ErrorResponse>>(articleId: MaybeRef<number>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNews>>, TError, TData>>, }
+export const getGetNewsQueryOptions = <TData = Awaited<ReturnType<typeof getNews>>, TError = ErrorType<ErrorResponse>>(articleId: MaybeRef<number>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNews>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
 ) => {
 
-const {query: queryOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  getGetNewsQueryKey(articleId);
 
   
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getNews>>> = ({ signal }) => getNews(articleId, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getNews>>> = ({ signal }) => getNews(articleId, requestOptions, signal);
 
       
 
@@ -230,7 +232,7 @@ export type GetNewsQueryError = ErrorType<ErrorResponse>
  */
 
 export function useGetNews<TData = Awaited<ReturnType<typeof getNews>>, TError = ErrorType<ErrorResponse>>(
- articleId: MaybeRef<number>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNews>>, TError, TData>>, }
+ articleId: MaybeRef<number>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNews>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient 
  ): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -252,7 +254,7 @@ export function useGetNews<TData = Awaited<ReturnType<typeof getNews>>, TError =
 export const updateNews = (
     articleId: MaybeRef<number>,
     newsArticlePatchRequest: MaybeRef<NewsArticlePatchRequest>,
- ) => {
+ options?: SecondParameter<typeof customInstance>,) => {
       articleId = unref(articleId);
 newsArticlePatchRequest = unref(newsArticlePatchRequest);
       
@@ -261,21 +263,21 @@ newsArticlePatchRequest = unref(newsArticlePatchRequest);
       headers: {'Content-Type': 'application/json', },
       data: newsArticlePatchRequest
     },
-      );
+      options);
     }
   
 
 
 export const getUpdateNewsMutationOptions = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateNews>>, TError,{articleId: number;data: BodyType<NewsArticlePatchRequest>}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateNews>>, TError,{articleId: number;data: BodyType<NewsArticlePatchRequest>}, TContext>, request?: SecondParameter<typeof customInstance>}
 ): UseMutationOptions<Awaited<ReturnType<typeof updateNews>>, TError,{articleId: number;data: BodyType<NewsArticlePatchRequest>}, TContext> => {
 
 const mutationKey = ['updateNews'];
-const {mutation: mutationOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+      : {mutation: { mutationKey, }, request: undefined};
 
       
 
@@ -283,7 +285,7 @@ const {mutation: mutationOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateNews>>, {articleId: number;data: BodyType<NewsArticlePatchRequest>}> = (props) => {
           const {articleId,data} = props ?? {};
 
-          return  updateNews(articleId,data,)
+          return  updateNews(articleId,data,requestOptions)
         }
 
         
@@ -299,7 +301,7 @@ const {mutation: mutationOptions} = options ?
  * @summary Update News
  */
 export const useUpdateNews = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateNews>>, TError,{articleId: number;data: BodyType<NewsArticlePatchRequest>}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateNews>>, TError,{articleId: number;data: BodyType<NewsArticlePatchRequest>}, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationReturnType<
         Awaited<ReturnType<typeof updateNews>>,
         TError,
@@ -316,27 +318,27 @@ export const useUpdateNews = <TError = ErrorType<ErrorResponse>,
  */
 export const deleteNews = (
     articleId: MaybeRef<number>,
- ) => {
+ options?: SecondParameter<typeof customInstance>,) => {
       articleId = unref(articleId);
       
       return customInstance<void>(
       {url: `http://localhost:8000/api/news/${articleId}`, method: 'DELETE'
     },
-      );
+      options);
     }
   
 
 
 export const getDeleteNewsMutationOptions = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteNews>>, TError,{articleId: number}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteNews>>, TError,{articleId: number}, TContext>, request?: SecondParameter<typeof customInstance>}
 ): UseMutationOptions<Awaited<ReturnType<typeof deleteNews>>, TError,{articleId: number}, TContext> => {
 
 const mutationKey = ['deleteNews'];
-const {mutation: mutationOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+      : {mutation: { mutationKey, }, request: undefined};
 
       
 
@@ -344,7 +346,7 @@ const {mutation: mutationOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteNews>>, {articleId: number}> = (props) => {
           const {articleId} = props ?? {};
 
-          return  deleteNews(articleId,)
+          return  deleteNews(articleId,requestOptions)
         }
 
         
@@ -360,7 +362,7 @@ const {mutation: mutationOptions} = options ?
  * @summary Delete News
  */
 export const useDeleteNews = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteNews>>, TError,{articleId: number}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteNews>>, TError,{articleId: number}, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationReturnType<
         Awaited<ReturnType<typeof deleteNews>>,
         TError,

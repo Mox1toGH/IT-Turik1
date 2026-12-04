@@ -37,6 +37,7 @@
             <ui-card
               v-for="invitation in pendingInboxInvitations"
               :key="`invite-${invitation.id}`"
+              :id="`team-invitation-${invitation.id}`"
               class="team-item"
             >
               <div class="team-body">

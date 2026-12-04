@@ -35,6 +35,7 @@
               <article
                 v-for="invitation in filteredPendingInvitations"
                 :key="`invitation-pending-${invitation.id}`"
+                :id="`team-invitation-${invitation.id}`"
                 class="invitation-card"
               >
                 <div class="team-invitations-user">
@@ -58,6 +59,7 @@
               <article
                 v-for="invitation in filteredDeclinedInvitations"
                 :key="`invitation-declined-${invitation.id}`"
+                :id="`team-invitation-${invitation.id}`"
                 class="invitation-card"
               >
                 <div class="team-invitations-user">

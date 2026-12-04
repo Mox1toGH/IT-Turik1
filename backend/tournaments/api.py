@@ -152,11 +152,30 @@ def _notify_round_participants(round_obj: Round, event_type: str):
         context={
             'round_name': round_obj.name,
             'tournament_name': round_obj.tournament.name,
+            '_target': ('round', round_obj.id, round_obj.tournament_id),
+        },
+    )
+
+
+def _notify_tournament_finished(tournament: Tournament):
+    final_round = tournament.rounds.order_by('-start_date', '-id').first()
+    if final_round is None:
+        return
+
+    NotificationService.notify(
+        recipients=_participants(tournament),
+        event_type='tournament_finished',
+        context={
+            'tournament_name': tournament.name,
+            '_target': ('round', final_round.id, tournament.id),
         },
     )
 
 
 def _sync_and_notify_closed_rounds():
+    running_tournament_ids = list(
+        Tournament.objects.filter(status=Tournament.STATUS_RUNNING).values_list('id', flat=True)
+    )
     status_sync = sync_time_based_statuses()
     if status_sync['closed_round_ids']:
         rounds = Round.objects.select_related('tournament').filter(
@@ -164,6 +183,12 @@ def _sync_and_notify_closed_rounds():
         )
         for round_obj in rounds:
             _notify_round_participants(round_obj, 'tournament_round_submissions_closed')
+    newly_finished = Tournament.objects.filter(
+        id__in=running_tournament_ids,
+        status=Tournament.STATUS_FINISHED,
+    )
+    for tournament in newly_finished:
+        _notify_tournament_finished(tournament)
 
 
 def _update_model(instance, values):
@@ -574,6 +599,11 @@ def disqualify_team_from_tournament(request, id: int, registration_pk: int, payl
             'team_name': registration.team.name,
             'tournament_name': registration.tournament.name,
             'reason': registration.disqualification_reason or 'No reason provided',
+            '_target': (
+                'tournament_team',
+                registration.team_id,
+                registration.tournament_id,
+            ),
         },
     )
     return {
@@ -1096,6 +1126,7 @@ def register_team(request, id: int, payload: TeamRegistrationRequest):
         context={
             'team_name': team.name,
             'tournament_name': tournament.name,
+            '_target': ('tournament_team', team.id, tournament.id),
         },
     )
     registration = TournamentTeamRegistration.objects.select_related('team').get(pk=registration.pk)
@@ -1122,6 +1153,15 @@ def leave_team(request, id: int, payload: TeamRegistrationRequest):
             'team_id': team.id,
             'registration_id': registration.id,
             'user_id': request.auth.id,
+        },
+    )
+    NotificationService.notify(
+        recipients=_team_participants(team),
+        event_type='tournament_team_unregistered',
+        context={
+            'team_name': team.name,
+            'tournament_name': tournament.name,
+            '_target': ('team', team.id),
         },
     )
 
@@ -1423,6 +1463,9 @@ def mark_round_evaluated_view(request, id: int):
         round_obj = mark_round_evaluated(get_object_or_404(_rounds(), pk=id))
     except ValidationError as error:
         _validation_error(error)
+    _notify_round_participants(round_obj, 'tournament_round_evaluated')
+    if round_obj.tournament.status == Tournament.STATUS_FINISHED:
+        _notify_tournament_finished(round_obj.tournament)
     logger.info('Round marked evaluated', extra={'round_id': id, 'status': round_obj.status})
 
     return _round_response_data(round_obj)

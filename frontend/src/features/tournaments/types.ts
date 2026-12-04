@@ -53,6 +53,31 @@ export interface Tournament {
   registered_team?: { id: number; name: string; is_public: boolean } | null
 }
 
+export interface OrganizerTournamentOverviewItem {
+  id: number
+  name: string
+  status: TournamentStatus
+  registered_teams: number
+  active_round_name: string | null
+  next_round_name: string | null
+  next_deadline: string | null
+  next_deadline_round: string | null
+  rounds_waiting_for_action: number
+}
+
+export interface OrganizerTournamentOverview {
+  tournaments: OrganizerTournamentOverviewItem[]
+  total: number
+  summary: {
+    managed_tournaments: number
+    running: number
+    registration: number
+    draft: number
+    finished: number
+    rounds_waiting_for_evaluation: number
+  }
+}
+
 export interface TournamentArchive {
   id: number
   name: string

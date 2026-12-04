@@ -25,7 +25,7 @@
       </template>
 
       <template #members>
-        <div class="members-workspace">
+        <div :id="`team-members-workspace-${teamId}`" class="members-workspace">
           <ui-input
             v-model="searchInput"
             placeholder="Search by username or email"
@@ -252,9 +252,7 @@ function handleTeamVisibilityUpdate(isPublic: boolean) {
 }
 
 const tabItems = computed<TabItem[]>(() => {
-  const items: TabItem[] = [
-    { value: 'overview', label: 'Overview' },
-  ]
+  const items: TabItem[] = [{ value: 'overview', label: 'Overview' }]
   if (!team.value?.is_invited) items.push({ value: 'members', label: 'Members' })
   if (activeTournament.value) items.push({ value: 'tournaments', label: 'Tournaments' })
   if (isCaptain.value) items.push({ value: 'settings', label: 'Manage team' })

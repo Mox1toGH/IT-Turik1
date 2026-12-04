@@ -46,6 +46,8 @@ import { customInstance } from '../../lib/apiClient/helpers';
 import type { ErrorType , BodyType } from '../../lib/apiClient/helpers';
 
 
+type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
+
 
 
 /**
@@ -53,7 +55,7 @@ import type { ErrorType , BodyType } from '../../lib/apiClient/helpers';
  */
 export const listNotifications = (
     params?: MaybeRef<ListNotificationsParams>,
- signal?: AbortSignal
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
       params = unref(params);
       
@@ -61,7 +63,7 @@ export const listNotifications = (
       {url: `http://localhost:8000/api/notifications`, method: 'GET',
         params: unref(params), signal
     },
-      );
+      options);
     }
   
 
@@ -74,16 +76,16 @@ export const getListNotificationsQueryKey = (params?: MaybeRef<ListNotifications
     }
 
     
-export const getListNotificationsQueryOptions = <TData = Awaited<ReturnType<typeof listNotifications>>, TError = ErrorType<ErrorResponse>>(params?: MaybeRef<ListNotificationsParams>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listNotifications>>, TError, TData>>, }
+export const getListNotificationsQueryOptions = <TData = Awaited<ReturnType<typeof listNotifications>>, TError = ErrorType<ErrorResponse>>(params?: MaybeRef<ListNotificationsParams>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listNotifications>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
 ) => {
 
-const {query: queryOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  getListNotificationsQueryKey(params);
 
   
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listNotifications>>> = ({ signal }) => listNotifications(params, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listNotifications>>> = ({ signal }) => listNotifications(params, requestOptions, signal);
 
       
 
@@ -101,7 +103,7 @@ export type ListNotificationsQueryError = ErrorType<ErrorResponse>
  */
 
 export function useListNotifications<TData = Awaited<ReturnType<typeof listNotifications>>, TError = ErrorType<ErrorResponse>>(
- params?: MaybeRef<ListNotificationsParams>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listNotifications>>, TError, TData>>, }
+ params?: MaybeRef<ListNotificationsParams>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listNotifications>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient 
  ): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -122,28 +124,28 @@ export function useListNotifications<TData = Awaited<ReturnType<typeof listNotif
  */
 export const markNotificationRead = (
     notificationId: MaybeRef<number>,
- signal?: AbortSignal
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
       notificationId = unref(notificationId);
       
       return customInstance<MarkNotificationReadResponse>(
       {url: `http://localhost:8000/api/notifications/${notificationId}/read`, method: 'POST', signal
     },
-      );
+      options);
     }
   
 
 
 export const getMarkNotificationReadMutationOptions = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markNotificationRead>>, TError,{notificationId: number}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markNotificationRead>>, TError,{notificationId: number}, TContext>, request?: SecondParameter<typeof customInstance>}
 ): UseMutationOptions<Awaited<ReturnType<typeof markNotificationRead>>, TError,{notificationId: number}, TContext> => {
 
 const mutationKey = ['markNotificationRead'];
-const {mutation: mutationOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+      : {mutation: { mutationKey, }, request: undefined};
 
       
 
@@ -151,7 +153,7 @@ const {mutation: mutationOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof markNotificationRead>>, {notificationId: number}> = (props) => {
           const {notificationId} = props ?? {};
 
-          return  markNotificationRead(notificationId,)
+          return  markNotificationRead(notificationId,requestOptions)
         }
 
         
@@ -167,7 +169,7 @@ const {mutation: mutationOptions} = options ?
  * @summary Mark Notification Read
  */
 export const useMarkNotificationRead = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markNotificationRead>>, TError,{notificationId: number}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markNotificationRead>>, TError,{notificationId: number}, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationReturnType<
         Awaited<ReturnType<typeof markNotificationRead>>,
         TError,
@@ -184,28 +186,28 @@ export const useMarkNotificationRead = <TError = ErrorType<ErrorResponse>,
  */
 export const markAllNotificationsRead = (
     
- signal?: AbortSignal
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
       
       
       return customInstance<MarkedCountResponse>(
       {url: `http://localhost:8000/api/notifications/read-all`, method: 'POST', signal
     },
-      );
+      options);
     }
   
 
 
 export const getMarkAllNotificationsReadMutationOptions = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markAllNotificationsRead>>, TError,void, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markAllNotificationsRead>>, TError,void, TContext>, request?: SecondParameter<typeof customInstance>}
 ): UseMutationOptions<Awaited<ReturnType<typeof markAllNotificationsRead>>, TError,void, TContext> => {
 
 const mutationKey = ['markAllNotificationsRead'];
-const {mutation: mutationOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+      : {mutation: { mutationKey, }, request: undefined};
 
       
 
@@ -213,7 +215,7 @@ const {mutation: mutationOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof markAllNotificationsRead>>, void> = () => {
           
 
-          return  markAllNotificationsRead()
+          return  markAllNotificationsRead(requestOptions)
         }
 
         
@@ -229,7 +231,7 @@ const {mutation: mutationOptions} = options ?
  * @summary Mark All Notifications Read
  */
 export const useMarkAllNotificationsRead = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markAllNotificationsRead>>, TError,void, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markAllNotificationsRead>>, TError,void, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationReturnType<
         Awaited<ReturnType<typeof markAllNotificationsRead>>,
         TError,
@@ -246,14 +248,14 @@ export const useMarkAllNotificationsRead = <TError = ErrorType<ErrorResponse>,
  */
 export const getUnreadNotificationCount = (
     
- signal?: AbortSignal
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
       
       
       return customInstance<UnreadCountResponse>(
       {url: `http://localhost:8000/api/notifications/unread-count`, method: 'GET', signal
     },
-      );
+      options);
     }
   
 
@@ -266,16 +268,16 @@ export const getGetUnreadNotificationCountQueryKey = () => {
     }
 
     
-export const getGetUnreadNotificationCountQueryOptions = <TData = Awaited<ReturnType<typeof getUnreadNotificationCount>>, TError = ErrorType<ErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUnreadNotificationCount>>, TError, TData>>, }
+export const getGetUnreadNotificationCountQueryOptions = <TData = Awaited<ReturnType<typeof getUnreadNotificationCount>>, TError = ErrorType<ErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUnreadNotificationCount>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
 ) => {
 
-const {query: queryOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  getGetUnreadNotificationCountQueryKey();
 
   
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getUnreadNotificationCount>>> = ({ signal }) => getUnreadNotificationCount(signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getUnreadNotificationCount>>> = ({ signal }) => getUnreadNotificationCount(requestOptions, signal);
 
       
 
@@ -293,7 +295,7 @@ export type GetUnreadNotificationCountQueryError = ErrorType<ErrorResponse>
  */
 
 export function useGetUnreadNotificationCount<TData = Awaited<ReturnType<typeof getUnreadNotificationCount>>, TError = ErrorType<ErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUnreadNotificationCount>>, TError, TData>>, }
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUnreadNotificationCount>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient 
  ): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -314,27 +316,27 @@ export function useGetUnreadNotificationCount<TData = Awaited<ReturnType<typeof 
  */
 export const deleteAllNotifications = (
     
- ) => {
+ options?: SecondParameter<typeof customInstance>,) => {
       
       
       return customInstance<DeletedCountResponse>(
       {url: `http://localhost:8000/api/notifications/delete-all`, method: 'DELETE'
     },
-      );
+      options);
     }
   
 
 
 export const getDeleteAllNotificationsMutationOptions = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAllNotifications>>, TError,void, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAllNotifications>>, TError,void, TContext>, request?: SecondParameter<typeof customInstance>}
 ): UseMutationOptions<Awaited<ReturnType<typeof deleteAllNotifications>>, TError,void, TContext> => {
 
 const mutationKey = ['deleteAllNotifications'];
-const {mutation: mutationOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+      : {mutation: { mutationKey, }, request: undefined};
 
       
 
@@ -342,7 +344,7 @@ const {mutation: mutationOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteAllNotifications>>, void> = () => {
           
 
-          return  deleteAllNotifications()
+          return  deleteAllNotifications(requestOptions)
         }
 
         
@@ -358,7 +360,7 @@ const {mutation: mutationOptions} = options ?
  * @summary Delete All Notifications
  */
 export const useDeleteAllNotifications = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAllNotifications>>, TError,void, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAllNotifications>>, TError,void, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationReturnType<
         Awaited<ReturnType<typeof deleteAllNotifications>>,
         TError,
@@ -375,14 +377,14 @@ export const useDeleteAllNotifications = <TError = ErrorType<ErrorResponse>,
  */
 export const getNotificationSettings = (
     
- signal?: AbortSignal
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
       
       
       return customInstance<NotificationSettingsResponse>(
       {url: `http://localhost:8000/api/notifications/settings`, method: 'GET', signal
     },
-      );
+      options);
     }
   
 
@@ -395,16 +397,16 @@ export const getGetNotificationSettingsQueryKey = () => {
     }
 
     
-export const getGetNotificationSettingsQueryOptions = <TData = Awaited<ReturnType<typeof getNotificationSettings>>, TError = ErrorType<ErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNotificationSettings>>, TError, TData>>, }
+export const getGetNotificationSettingsQueryOptions = <TData = Awaited<ReturnType<typeof getNotificationSettings>>, TError = ErrorType<ErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNotificationSettings>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
 ) => {
 
-const {query: queryOptions} = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  getGetNotificationSettingsQueryKey();
 
   
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getNotificationSettings>>> = ({ signal }) => getNotificationSettings(signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getNotificationSettings>>> = ({ signal }) => getNotificationSettings(requestOptions, signal);
 
       
 
@@ -422,7 +424,7 @@ export type GetNotificationSettingsQueryError = ErrorType<ErrorResponse>
  */
 
 export function useGetNotificationSettings<TData = Awaited<ReturnType<typeof getNotificationSettings>>, TError = ErrorType<ErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNotificationSettings>>, TError, TData>>, }
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNotificationSettings>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient 
  ): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -443,7 +445,7 @@ export function useGetNotificationSettings<TData = Awaited<ReturnType<typeof get
  */
 export const updateNotificationConfig = (
     notificationConfigUpdateRequest: MaybeRef<NotificationConfigUpdateRequest>,
- signal?: AbortSignal
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
       notificationConfigUpdateRequest = unref(notificationConfigUpdateRequest);
       
@@ -452,21 +454,21 @@ export const updateNotificationConfig = (
       headers: {'Content-Type': 'application/json', },
       data: notificationConfigUpdateRequest, signal
     },
-      );
+      options);
     }
   
 
 
 export const getUpdateNotificationConfigMutationOptions = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateNotificationConfig>>, TError,{data: BodyType<NotificationConfigUpdateRequest>}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateNotificationConfig>>, TError,{data: BodyType<NotificationConfigUpdateRequest>}, TContext>, request?: SecondParameter<typeof customInstance>}
 ): UseMutationOptions<Awaited<ReturnType<typeof updateNotificationConfig>>, TError,{data: BodyType<NotificationConfigUpdateRequest>}, TContext> => {
 
 const mutationKey = ['updateNotificationConfig'];
-const {mutation: mutationOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+      : {mutation: { mutationKey, }, request: undefined};
 
       
 
@@ -474,7 +476,7 @@ const {mutation: mutationOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateNotificationConfig>>, {data: BodyType<NotificationConfigUpdateRequest>}> = (props) => {
           const {data} = props ?? {};
 
-          return  updateNotificationConfig(data,)
+          return  updateNotificationConfig(data,requestOptions)
         }
 
         
@@ -490,7 +492,7 @@ const {mutation: mutationOptions} = options ?
  * @summary Update Notification Config
  */
 export const useUpdateNotificationConfig = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateNotificationConfig>>, TError,{data: BodyType<NotificationConfigUpdateRequest>}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateNotificationConfig>>, TError,{data: BodyType<NotificationConfigUpdateRequest>}, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationReturnType<
         Awaited<ReturnType<typeof updateNotificationConfig>>,
         TError,
@@ -507,7 +509,7 @@ export const useUpdateNotificationConfig = <TError = ErrorType<ErrorResponse>,
  */
 export const updateGlobalNotificationConfig = (
     globalConfigUpdateRequest: MaybeRef<GlobalConfigUpdateRequest>,
- signal?: AbortSignal
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
       globalConfigUpdateRequest = unref(globalConfigUpdateRequest);
       
@@ -516,21 +518,21 @@ export const updateGlobalNotificationConfig = (
       headers: {'Content-Type': 'application/json', },
       data: globalConfigUpdateRequest, signal
     },
-      );
+      options);
     }
   
 
 
 export const getUpdateGlobalNotificationConfigMutationOptions = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateGlobalNotificationConfig>>, TError,{data: BodyType<GlobalConfigUpdateRequest>}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateGlobalNotificationConfig>>, TError,{data: BodyType<GlobalConfigUpdateRequest>}, TContext>, request?: SecondParameter<typeof customInstance>}
 ): UseMutationOptions<Awaited<ReturnType<typeof updateGlobalNotificationConfig>>, TError,{data: BodyType<GlobalConfigUpdateRequest>}, TContext> => {
 
 const mutationKey = ['updateGlobalNotificationConfig'];
-const {mutation: mutationOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+      : {mutation: { mutationKey, }, request: undefined};
 
       
 
@@ -538,7 +540,7 @@ const {mutation: mutationOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateGlobalNotificationConfig>>, {data: BodyType<GlobalConfigUpdateRequest>}> = (props) => {
           const {data} = props ?? {};
 
-          return  updateGlobalNotificationConfig(data,)
+          return  updateGlobalNotificationConfig(data,requestOptions)
         }
 
         
@@ -554,7 +556,7 @@ const {mutation: mutationOptions} = options ?
  * @summary Update Global Notification Config
  */
 export const useUpdateGlobalNotificationConfig = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateGlobalNotificationConfig>>, TError,{data: BodyType<GlobalConfigUpdateRequest>}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateGlobalNotificationConfig>>, TError,{data: BodyType<GlobalConfigUpdateRequest>}, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationReturnType<
         Awaited<ReturnType<typeof updateGlobalNotificationConfig>>,
         TError,
@@ -571,27 +573,27 @@ export const useUpdateGlobalNotificationConfig = <TError = ErrorType<ErrorRespon
  */
 export const deleteNotification = (
     notificationId: MaybeRef<number>,
- ) => {
+ options?: SecondParameter<typeof customInstance>,) => {
       notificationId = unref(notificationId);
       
       return customInstance<void>(
       {url: `http://localhost:8000/api/notifications/${notificationId}`, method: 'DELETE'
     },
-      );
+      options);
     }
   
 
 
 export const getDeleteNotificationMutationOptions = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteNotification>>, TError,{notificationId: number}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteNotification>>, TError,{notificationId: number}, TContext>, request?: SecondParameter<typeof customInstance>}
 ): UseMutationOptions<Awaited<ReturnType<typeof deleteNotification>>, TError,{notificationId: number}, TContext> => {
 
 const mutationKey = ['deleteNotification'];
-const {mutation: mutationOptions} = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+      : {mutation: { mutationKey, }, request: undefined};
 
       
 
@@ -599,7 +601,7 @@ const {mutation: mutationOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteNotification>>, {notificationId: number}> = (props) => {
           const {notificationId} = props ?? {};
 
-          return  deleteNotification(notificationId,)
+          return  deleteNotification(notificationId,requestOptions)
         }
 
         
@@ -615,7 +617,7 @@ const {mutation: mutationOptions} = options ?
  * @summary Delete Notification
  */
 export const useDeleteNotification = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteNotification>>, TError,{notificationId: number}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteNotification>>, TError,{notificationId: number}, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationReturnType<
         Awaited<ReturnType<typeof deleteNotification>>,
         TError,

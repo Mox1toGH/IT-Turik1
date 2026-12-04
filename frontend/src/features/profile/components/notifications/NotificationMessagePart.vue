@@ -22,7 +22,7 @@
 </template>
 
 <script setup lang="ts">
-import type { NotificationMessagePart } from '../../composables/useNotifications'
+import type { NotificationMessagePart } from '@/shared/lib/notifications'
 
 defineProps<{
   part: NotificationMessagePart

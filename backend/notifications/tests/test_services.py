@@ -16,6 +16,26 @@ logger = logging.getLogger(__name__)
 
 
 class NotificationServiceTests(TestCase):
+    def test_notify_serializes_target_in_existing_message(self):
+        user = User.objects.create_user(
+            username='notification-target',
+            email='notification-target@example.com',
+        )
+
+        NotificationService.notify(
+            recipients=[user],
+            event_type='news_published',
+            context={
+                'news_id': 3,
+                'news_title': 'Targeted article',
+                '_target': ('news', 3),
+            },
+        )
+
+        notification = Notification.objects.get(recipient=user)
+        self.assertIn('[target:news:3]', notification.message)
+        self.assertIn('[news:3:Targeted article]', notification.message)
+
     def test_notify_rolls_back_with_enclosing_transaction(self):
         user = User.objects.create_user(
             username='notification-rollback',

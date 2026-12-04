@@ -1,5 +1,8 @@
 <template>
-  <ui-card class="assignment-card card-actions-divided">
+  <ui-card
+    :id="`jury-assignment-${assignment.submission}`"
+    class="assignment-card card-actions-divided"
+  >
     <template #header>
       <div class="card-header">
         <div>

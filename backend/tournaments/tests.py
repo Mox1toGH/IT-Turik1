@@ -651,13 +651,12 @@ class TournamentApiTests(APITestCase):
             created_by=other_captain,
         )
 
-        authenticate(self.client, self.captain)
+        authenticate(self.client, self.admin)
         url = reverse('ninja-api:tournament_submissions', kwargs={'id': tournament.id})
         response = self.client.get(url)
 
-        data = response.json()['items']
-
         self.assertEqual(response.status_code, status.HTTP_200_OK)
+        data = response.json()['items']
         self.assertEqual(len(data), 0)
 
     def test_admin_tournament_submissions_do_not_include_other_tournament_submissions(self):

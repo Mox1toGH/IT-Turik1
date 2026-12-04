@@ -220,6 +220,11 @@ def list_jury_assignments(request, filters: JuryAssignmentFilters = Query(...)):
 
     qs = _own_assignments(request.auth).order_by('-created_at', '-id')
 
+    if filters.submission_id is not None:
+        if filters.submission_id <= 0:
+            raise_api_error(HTTPStatus.BAD_REQUEST, 'submission_id must be a positive ID.')
+        qs = qs.filter(submission_id=filters.submission_id)
+
     if filters.round_id is not None:
         if filters.round_id <= 0:
             raise_api_error(HTTPStatus.BAD_REQUEST, 'round_id must be a positive ID.')

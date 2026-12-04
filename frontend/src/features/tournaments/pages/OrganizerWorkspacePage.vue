@@ -267,7 +267,7 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { keepPreviousData, useQuery } from '@tanstack/vue-query'
+import { keepPreviousData } from '@tanstack/vue-query'
 import UiButton from '@/components/ui/UiButton'
 import UiBadge from '@/components/ui/UiBadge'
 import UiCard from '@/components/ui/UiCard'
@@ -278,16 +278,9 @@ import UiPopover from '@/components/ui/UiPopover'
 import UiSelect, { type SelectOption, type SelectOptionValue } from '@/components/ui/UiSelect'
 import { UiQueryBlock, UiQueryField } from '@/components/query'
 import UiSkeleton from '@/components/ui/UiSkeleton'
-import { getOrganizerTournamentOverview } from '@/api/tournaments/tournaments'
-import type {
-  OrganizerTournamentOverviewItem,
-  TournamentStatus,
-} from '@/api/backendAPINinja.schemas'
-
-type OrganizerTournamentCard = OrganizerTournamentOverviewItem & {
-  active_round_name?: string | null
-  next_round_name?: string | null
-}
+import { useGetOrganizerTournamentOverview } from '@/api/tournaments/tournaments'
+import { mapOrganizerTournamentOverview } from '../api/organizerOverview.mapper'
+import type { TournamentStatus } from '../types'
 
 const page = ref(1)
 const pageSize = 12
@@ -301,28 +294,25 @@ const statusOptions: SelectOption[] = [
   { value: 'finished', label: 'Finished' },
 ]
 const hasFilters = computed(() => Boolean(search.value || statusFilter.value))
-const overviewQuery = useQuery({
-  queryKey: computed(() => [
-    'organizer',
-    'tournament-overview',
-    page.value,
-    search.value,
-    statusFilter.value,
-  ]),
-  queryFn: ({ signal }) =>
-    getOrganizerTournamentOverview(
-      {
-        page: page.value,
-        page_size: pageSize,
-        search: search.value || undefined,
-        status: statusFilter.value ? (String(statusFilter.value) as TournamentStatus) : undefined,
-      },
-      signal,
-    ),
-  placeholderData: keepPreviousData,
+const overviewParams = computed(() => ({
+  page: page.value,
+  page_size: pageSize,
+  search: search.value || undefined,
+  status: isTournamentStatus(statusFilter.value) ? statusFilter.value : undefined,
+}))
+const overviewQuery = useGetOrganizerTournamentOverview(overviewParams, {
+  query: { placeholderData: keepPreviousData },
 })
-const { data: overview } = overviewQuery
-const tournaments = computed(() => (overview.value?.tournaments ?? []) as OrganizerTournamentCard[])
+const overview = computed(() =>
+  overviewQuery.data.value
+    ? mapOrganizerTournamentOverview(overviewQuery.data.value)
+    : undefined,
+)
+const tournaments = computed(() => overview.value?.tournaments ?? [])
+
+function isTournamentStatus(value: SelectOptionValue | null): value is TournamentStatus {
+  return value === 'draft' || value === 'registration' || value === 'running' || value === 'finished'
+}
 
 function applySearch() {
   search.value = searchInput.value.trim()

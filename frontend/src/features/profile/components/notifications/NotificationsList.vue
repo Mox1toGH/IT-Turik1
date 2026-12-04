@@ -51,11 +51,11 @@ import { UiQueryBlock, UiQueryField } from '@/components/query'
 import UiSkeleton from '@/components/ui/UiSkeleton'
 import NotificationItem from './NotificationItem.vue'
 import type { QueryLike } from '@/composables/useQueryState'
-import type { NotificationResponse } from '@/api/backendAPINinja.schemas'
+import type { Notification } from '@/shared/types/notification'
 
 interface Props {
   query: QueryLike
-  items: NotificationResponse[]
+  items: Notification[]
   page: number
   totalPages: number
 }
@@ -65,7 +65,7 @@ const props = defineProps<Props>()
 const emit = defineEmits<{
   (e: 'mark-read', id: number): void
   (e: 'delete', id: number): void
-  (e: 'redirect', notification: NotificationResponse): void
+  (e: 'redirect', notification: Notification): void
   (e: 'prev'): void
   (e: 'next'): void
 }>()
