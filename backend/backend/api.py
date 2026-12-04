@@ -1,5 +1,5 @@
 from ninja import NinjaAPI
-from ninja.errors import HttpError, ValidationError as NinjaValidationError
+from ninja.errors import HttpError, Throttled, ValidationError as NinjaValidationError
 
 from evaluation.api import router as evaluation_router
 from accounts.api import router as accounts_router
@@ -11,6 +11,23 @@ from tournaments.api import router as tournaments_router
 from corrupted_archive_api import router as corrupted_archive_router
 
 api = NinjaAPI(title='Backend API (Ninja)', urls_namespace='ninja-api')
+
+
+@api.exception_handler(Throttled)
+def throttled_error_handler(request, exc):
+    retry_after = max(0, int(getattr(exc, 'retry_after', 0) or 0))
+    wait_minutes = max(1, (retry_after + 59) // 60)
+    wait_text = f'{wait_minutes} minute' if wait_minutes == 1 else f'{wait_minutes} minutes'
+    response = api.create_response(
+        request,
+        {
+            'message': f'Too many attempts. Try again in {wait_text}.',
+            'details': {'retry_after': retry_after},
+        },
+        status=429,
+    )
+    response['Retry-After'] = str(retry_after)
+    return response
 
 
 @api.exception_handler(HttpError)
