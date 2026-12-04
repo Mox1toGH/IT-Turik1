@@ -74,17 +74,15 @@ const isEmpty = computed(() => props.items.length === 0)
 </script>
 
 <style scoped>
-.loading-state {
-  padding: 0.5rem 0;
-  display: flex;
-  flex-direction: column;
+.loading-state,
+.notifications-feed {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
   gap: 0.85rem;
 }
 
-.notifications-feed {
-  display: flex;
-  flex-direction: column;
-  gap: 0.85rem;
+.loading-state {
+  padding: 0.5rem 0;
 }
 
 .pagination-controls {

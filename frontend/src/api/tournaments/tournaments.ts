@@ -52,6 +52,7 @@ import type {
   ListTournamentTeamsParams,
   ListTournamentsParams,
   MyCalendarResponse,
+  OrganizerTournamentOverviewResponse,
   PagedEligibleTeamResponse,
   PagedEventResponse,
   PagedOwnSubmissionResponse,
@@ -689,6 +690,74 @@ export function useListTournaments<TData = Awaited<ReturnType<typeof listTournam
  ): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getListTournamentsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = unref(queryOptions).queryKey as DataTag<QueryKey, TData, TError>;
+
+  return query;
+}
+
+
+
+
+/**
+ * @summary Organizer Tournament Overview
+ */
+export const getOrganizerTournamentOverview = (
+    
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<OrganizerTournamentOverviewResponse>(
+      {url: `http://localhost:8000/api/tournaments/organizer/overview`, method: 'GET', signal
+    },
+      options);
+    }
+  
+
+
+
+export const getGetOrganizerTournamentOverviewQueryKey = () => {
+    return [
+    'http:','localhost:8000','api','tournaments','organizer','overview'
+    ] as const;
+    }
+
+    
+export const getGetOrganizerTournamentOverviewQueryOptions = <TData = Awaited<ReturnType<typeof getOrganizerTournamentOverview>>, TError = ErrorType<ErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrganizerTournamentOverview>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  getGetOrganizerTournamentOverviewQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getOrganizerTournamentOverview>>> = ({ signal }) => getOrganizerTournamentOverview(requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOrganizerTournamentOverview>>, TError, TData> 
+}
+
+export type GetOrganizerTournamentOverviewQueryResult = NonNullable<Awaited<ReturnType<typeof getOrganizerTournamentOverview>>>
+export type GetOrganizerTournamentOverviewQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary Organizer Tournament Overview
+ */
+
+export function useGetOrganizerTournamentOverview<TData = Awaited<ReturnType<typeof getOrganizerTournamentOverview>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOrganizerTournamentOverview>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetOrganizerTournamentOverviewQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

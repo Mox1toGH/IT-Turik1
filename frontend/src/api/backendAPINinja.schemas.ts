@@ -846,7 +846,6 @@ export interface AdminTeamListItemResponse {
   name: string;
   email: string;
   captain_id: number;
-  captain_username: string;
   is_public: boolean;
   organization?: string;
   contact_telegram?: string;
@@ -856,6 +855,7 @@ export interface AdminTeamListItemResponse {
   is_member: boolean;
   can_request_to_join: boolean;
   is_in_active_tournament: boolean;
+  captain_username: string;
   active_tournament_name?: AdminTeamListItemResponseActiveTournamentName;
 }
 
@@ -1533,6 +1533,28 @@ export interface ExportToGoogleCalendarRequest {
 export interface TournamentListResponse {
   data: TournamentResponse[];
   total: number;
+}
+
+export type OrganizerTournamentOverviewItemNextDeadline = string | null;
+
+export type OrganizerTournamentOverviewItemNextDeadlineRound = string | null;
+
+export interface OrganizerTournamentOverviewItem {
+  id: number;
+  name: string;
+  status: TournamentStatus;
+  registered_teams: number;
+  next_deadline?: OrganizerTournamentOverviewItemNextDeadline;
+  next_deadline_round?: OrganizerTournamentOverviewItemNextDeadlineRound;
+  rounds_waiting_for_action: number;
+}
+
+export type OrganizerTournamentOverviewResponseSummary = {[key: string]: number};
+
+export interface OrganizerTournamentOverviewResponse {
+  tournaments: OrganizerTournamentOverviewItem[];
+  total: number;
+  summary: OrganizerTournamentOverviewResponseSummary;
 }
 
 export type ArchiveStandingResponseCriteriaBreakdown = {[key: string]: number};

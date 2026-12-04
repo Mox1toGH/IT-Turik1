@@ -9,8 +9,10 @@ export interface TournamentFormFields {
   startTime: string
   endDate: Date
   endTime: string
-  max_teams: number | null
-  min_team_members: number | null
+  max_teams: number
+  max_teams_no_limit: boolean
+  min_team_members: number
+  min_team_members_no_limit: boolean
 }
 
 export interface TournamentFormController {
@@ -42,8 +44,10 @@ export function createTournamentFormDefaults(): TournamentFormFields {
     startTime: toTime(startDateTime),
     endDate: endDateTime,
     endTime: toTime(endDateTime),
-    max_teams: null,
-    min_team_members: null,
+    max_teams: 2,
+    max_teams_no_limit: true,
+    min_team_members: 2,
+    min_team_members_no_limit: true,
   }
 }
 
@@ -51,8 +55,8 @@ export function toTournamentPayload(values: TournamentFormFields): TournamentFor
   return {
     name: values.name,
     description: values.description,
-    max_teams: values.max_teams,
-    min_team_members: values.min_team_members,
+    max_teams: values.max_teams_no_limit ? null : values.max_teams,
+    min_team_members: values.min_team_members_no_limit ? null : values.min_team_members,
     start_date: combineDateAndTime(values.startDate, values.startTime).toISOString(),
     end_date: combineDateAndTime(values.endDate, values.endTime).toISOString(),
   }
@@ -66,9 +70,15 @@ export function toTournamentUpdatePayload(
 
   if (values.name !== original.name) payload.name = values.name
   if (values.description !== original.description) payload.description = values.description
-  if (values.max_teams !== original.max_teams) payload.max_teams = values.max_teams
-  if (values.min_team_members !== original.min_team_members)
-    payload.min_team_members = values.min_team_members
+  const maxTeams = values.max_teams_no_limit ? null : values.max_teams
+  const originalMaxTeams = original.max_teams_no_limit ? null : original.max_teams
+  if (maxTeams !== originalMaxTeams) payload.max_teams = maxTeams
+
+  const minTeamMembers = values.min_team_members_no_limit ? null : values.min_team_members
+  const originalMinTeamMembers = original.min_team_members_no_limit
+    ? null
+    : original.min_team_members
+  if (minTeamMembers !== originalMinTeamMembers) payload.min_team_members = minTeamMembers
 
   if (
     values.startDate.getTime() !== original.startDate.getTime() ||
