@@ -41,7 +41,7 @@ from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
 
-from evaluation.models import LeaderboardEntry
+from evaluation.models import JuryAssignment, LeaderboardEntry
 from teams.models import Team, TeamMember
 from tournaments.models import Tournament, TournamentTeamRegistration
 
@@ -924,6 +924,29 @@ def update_admin_user(request, pk: int, payload: AdminUserUpdateRequest):
     data = payload.model_dump(exclude_unset=True, exclude_none=True)
     if not data:
         return user
+    requested_role = data.get('role', user.role)
+    if hasattr(requested_role, 'value'):
+        requested_role = requested_role.value
+    if requested_role != user.role and user.role == 'team' and requested_role != 'team':
+        has_active_team_registration = Team.objects.filter(
+            Q(captain_id=user.id) | Q(team_members__user_id=user.id),
+            tournament_registrations__is_active=True,
+        ).exists()
+        if has_active_team_registration:
+            raise_api_error(
+                HTTPStatus.BAD_REQUEST,
+                'Cannot change this user from team while they belong to a team with an active tournament registration.',
+            )
+    if requested_role != user.role and user.role == 'jury' and requested_role != 'jury':
+        has_pending_jury_assignments = JuryAssignment.objects.filter(
+            jury_id=user.id,
+            evaluation__isnull=True,
+        ).exists()
+        if has_pending_jury_assignments:
+            raise_api_error(
+                HTTPStatus.BAD_REQUEST,
+                'Cannot change this user from jury while they have unevaluated assignments.',
+            )
     if user.id == request.auth.id and (
         data.get('role', user.role) != 'admin' or not data.get('is_active', user.is_active)
     ):
