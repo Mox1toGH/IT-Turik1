@@ -64,8 +64,11 @@ export function installApiInterceptors() {
 
       if (isAxiosError(responseError)) {
         if (responseError.response?.data) {
+          const data = responseError.response.data
           return Promise.reject({
-            ...responseError.response.data,
+            ...(typeof data === 'object' && data !== null && !Array.isArray(data)
+              ? data
+              : { message: String(data) }),
             _axiosError: responseError,
           })
         }

@@ -28,6 +28,7 @@
             </ui-button>
           </div>
         </form>
+        <p v-if="error?.message" class="error request-error">{{ error.message }}</p>
       </ui-card>
       <router-link class="back-to-sign-in" to="/login">Back to sign in</router-link>
     </section>
@@ -119,6 +120,10 @@ const handleSubmit = () => {
 .error {
   color: var(--destructive);
   font-size: 0.8rem;
+}
+
+.request-error {
+  margin: 0;
 }
 
 .footer-actions {

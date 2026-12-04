@@ -100,7 +100,18 @@ def _rich_text_data(value):
                 }
             ],
         }
-    return {}
+    return {'type': 'doc', 'content': []}
+
+
+def _normalized_round_rich_text(round_obj, field_name):
+    value = getattr(round_obj, field_name)
+    if value is None or (not isinstance(value, (dict, str))) or value == {}:
+        logger.warning(
+            'Invalid rich-text value on round; using an empty document',
+            extra={'round_id': round_obj.pk, 'field': field_name},
+        )
+        return {'type': 'doc', 'content': []}
+    return _rich_text_data(value)
 
 
 def _validation_error(error):
@@ -303,9 +314,9 @@ def _round_response_data(round_obj):
         'id': round_obj.id,
         'tournament': round_obj.tournament_id,
         'name': round_obj.name,
-        'description': _rich_text_data(round_obj.description),
-        'tech_requirements': _rich_text_data(round_obj.tech_requirements),
-        'must_have_requirements': _rich_text_data(round_obj.must_have_requirements),
+        'description': _normalized_round_rich_text(round_obj, 'description'),
+        'tech_requirements': _normalized_round_rich_text(round_obj, 'tech_requirements'),
+        'must_have_requirements': _normalized_round_rich_text(round_obj, 'must_have_requirements'),
         'criteria': _criteria_data(round_obj.criteria),
         'start_date': round_obj.start_date,
         'end_date': round_obj.end_date,
@@ -696,9 +707,9 @@ def get_my_calendar(request):
         'rounds': [
             {
                 'id': round_obj.id, 'tournament': round_obj.tournament_id, 'name': round_obj.name,
-                'description': _rich_text_data(round_obj.description),
-                'tech_requirements': _rich_text_data(round_obj.tech_requirements),
-                'must_have_requirements': _rich_text_data(round_obj.must_have_requirements),
+                'description': _normalized_round_rich_text(round_obj, 'description'),
+                'tech_requirements': _normalized_round_rich_text(round_obj, 'tech_requirements'),
+                'must_have_requirements': _normalized_round_rich_text(round_obj, 'must_have_requirements'),
                 'criteria': _criteria_data(round_obj.criteria), 'start_date': round_obj.start_date,
                 'end_date': round_obj.end_date, 'passing_count': round_obj.passing_count,
                 'evaluation_criteria': round_obj.evaluation_criteria, 'materials': round_obj.materials,
