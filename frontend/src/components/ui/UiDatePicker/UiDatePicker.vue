@@ -103,7 +103,8 @@ function handleValueChange(value: DateValue | undefined) {
 
 .datepicker-field:focus-within {
   outline: none;
-  box-shadow: 0 0 0 2px var(--ring);
+  border-color: transparent;
+  box-shadow: inset 0 0 0 2px var(--ring);
 }
 
 .datepicker-field.invalid {

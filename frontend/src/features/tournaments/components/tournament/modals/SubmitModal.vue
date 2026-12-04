@@ -160,8 +160,4 @@ const toggleClose = () => {
   gap: 1rem;
 }
 
-.form-hint {
-  color: var(--muted-foreground);
-  font-size: var(--text-xs);
-}
 </style>

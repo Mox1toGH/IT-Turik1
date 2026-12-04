@@ -180,7 +180,7 @@ onBeforeUnmount(() => {
 
 .scroll-control:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px var(--ring);
+  box-shadow: inset 0 0 0 2px var(--ring);
 }
 
 .scroll-control span {

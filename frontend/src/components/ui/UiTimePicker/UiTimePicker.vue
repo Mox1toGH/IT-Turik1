@@ -102,7 +102,7 @@ function handleTimeChange(value: TimeLike | undefined) {
 
 .time-field:focus-within {
   outline: none;
-  box-shadow: 0 0 0 2px var(--ring);
+  box-shadow: inset 0 0 0 2px var(--ring);
 }
 
 .time-field.invalid {

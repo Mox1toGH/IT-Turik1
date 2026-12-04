@@ -66,12 +66,7 @@ export const CreateTournamentSchema = v.pipe(
 
   v.forward(
     v.partialCheck(
-      [
-        ['max_teams'],
-        ['min_team_members'],
-        ['max_teams_no_limit'],
-        ['min_team_members_no_limit'],
-      ],
+      [['max_teams'], ['min_team_members'], ['max_teams_no_limit'], ['min_team_members_no_limit']],
       (input) =>
         input.max_teams_no_limit ||
         input.min_team_members_no_limit ||
@@ -121,9 +116,9 @@ export const CreateRoundSchema = v.pipe(
       v.minLength(1, 'At least one criterion is required'),
     ),
 
-    start_date: v.date(),
+    start_date: v.date('Start date is required'),
     start_time: TimeSchema,
-    end_date: v.date(),
+    end_date: v.date('End date is required'),
     end_time: TimeSchema,
   }),
 

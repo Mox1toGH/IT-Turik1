@@ -95,6 +95,15 @@ const sizeClass = computed(() => sizes[props.size])
   box-shadow: 0 0 0 2px var(--ring);
 }
 
+.btn:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--ring);
+}
+
+.primary-btn:focus-visible {
+  box-shadow: 0 0 0 3px var(--ring);
+}
+
 .btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
