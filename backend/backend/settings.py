@@ -2,6 +2,7 @@ import os
 from datetime import timedelta
 from pathlib import Path
 
+from celery.schedules import crontab
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
@@ -240,6 +241,10 @@ CELERY_BEAT_SCHEDULE = {
     "drain-notification-deliveries": {
         "task": "notifications.drain_pending_deliveries",
         "schedule": 60.0,
+    },
+    "flush-expired-tokens": {
+        "task": "accounts.flush_expired_tokens",
+        "schedule": crontab(hour=3, minute=0),
     },
 }
 

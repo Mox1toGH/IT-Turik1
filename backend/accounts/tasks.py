@@ -3,6 +3,7 @@ import logging
 from celery import shared_task
 from django.conf import settings
 from django.core.mail import EmailMessage
+from django.core.management import call_command
 from django.template.loader import render_to_string
 
 logger = logging.getLogger(__name__)
@@ -30,3 +31,9 @@ def sync_google_calendar_task(user_id: int) -> None:
 
     user = User.objects.get(pk=user_id)
     sync_all_calendar_items(user)
+
+
+@shared_task(name="accounts.flush_expired_tokens")
+def flush_expired_tokens() -> None:
+    """Remove expired Simple JWT outstanding and blacklisted token records."""
+    call_command("flushexpiredtokens")
