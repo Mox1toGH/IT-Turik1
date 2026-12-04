@@ -5,6 +5,7 @@
     </div>
 
     <header
+      id="tournament-overview"
       class="tournament-hero"
       :class="{ 'tournament-hero--with-banner': Boolean(tournament?.banner) }"
     >

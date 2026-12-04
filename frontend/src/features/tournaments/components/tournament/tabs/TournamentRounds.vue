@@ -23,7 +23,12 @@
             message="Rounds created for this tournament show up here."
           />
           <div v-else class="rounds-list">
-            <ui-card v-for="round in rounds" :key="round.id" class="round-card">
+            <ui-card
+              v-for="round in rounds"
+              :id="round.status === 'active' ? activeRoundCardTarget : undefined"
+              :key="round.id"
+              class="round-card"
+            >
               <template #header>
                 <div class="round-header">
                   <h4>{{ truncateText(round.name ?? '-', 40) }}</h4>
@@ -55,7 +60,12 @@
                 <p class="text-muted">
                   Start: {{ formatDate(round.start_date, { showHours: true }) }}
                 </p>
-                <p class="text-muted">End: {{ formatDate(round.end_date, { showHours: true }) }}</p>
+                <p
+                  class="text-muted"
+                  :id="isDeadlineRound(round) ? deadlineEndDateTarget : undefined"
+                >
+                  End: {{ formatDate(round.end_date, { showHours: true }) }}
+                </p>
               </div>
 
               <div class="round-actions">
@@ -169,6 +179,13 @@ const { data: submissions } = submissionsQuery
 const { data: registeredTeams, isLoading: isLoadingRegisteredTeams } = registeredTeamsQuery
 
 const rounds = computed(() => roundsQuery.data.value?.items ?? [])
+const activeRoundCardTarget = `tournament-${props.tournamentId}-active-round-card`
+const deadlineEndDateTarget = `tournament-${props.tournamentId}-next-deadline-end-date`
+
+function isDeadlineRound(round: RoundResponse) {
+  const deadlineRound = route.query.deadlineRound
+  return typeof deadlineRound === 'string' && round.name === deadlineRound
+}
 function finishesTournamentWhenEvaluated(roundId: number): boolean {
   return (
     props.tournament?.status === 'running' &&

@@ -6,7 +6,7 @@
 
     <ui-tabs :items="tabItems" query-key="section">
       <template #information>
-        <div class="tournament-grid">
+        <div id="tournament-participants" class="tournament-grid">
           <TournamentInfo :tournament-id="id" />
           <TournamentTeams :tournament-id="id" />
         </div>
@@ -17,31 +17,37 @@
       </template>
 
       <template #rounds>
-        <TournamentRounds :tournament-id="id" :tournament="tournament" />
+        <div id="tournament-rounds">
+          <TournamentRounds :tournament-id="id" :tournament="tournament" />
+        </div>
       </template>
 
       <template #submissions>
-        <template v-if="user">
-          <TournamentSubmissions v-if="user?.role === 'team'" :tournament-id="id" />
-          <JuryAssign
-            v-else-if="canManageTournaments"
-            :tournament-id="id"
-            :tournament-status="tournament?.status ?? 'draft'"
-          />
-          <ui-card v-else>
-            <p>Submissions are available for team members and tournament managers.</p>
+        <div id="tournament-submissions">
+          <template v-if="user">
+            <TournamentSubmissions v-if="user?.role === 'team'" :tournament-id="id" />
+            <JuryAssign
+              v-else-if="canManageTournaments"
+              :tournament-id="id"
+              :tournament-status="tournament?.status ?? 'draft'"
+            />
+            <ui-card v-else>
+              <p>Submissions are available for team members and tournament managers.</p>
+            </ui-card>
+          </template>
+          <ui-card v-else-if="userQuery.isError.value">
+            <p>Could not load your access level.</p>
           </ui-card>
-        </template>
-        <ui-card v-else-if="userQuery.isError.value">
-          <p>Could not load your access level.</p>
-        </ui-card>
+        </div>
       </template>
 
       <template #schedule>
-        <TournamentSchedule
-          :tournament-id="id"
-          :tournament-status="tournament?.status ?? 'draft'"
-        />
+        <div id="tournament-schedule">
+          <TournamentSchedule
+            :tournament-id="id"
+            :tournament-status="tournament?.status ?? 'draft'"
+          />
+        </div>
       </template>
 
       <template #leaderboard>

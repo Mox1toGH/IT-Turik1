@@ -36,8 +36,6 @@ import { customInstance } from '../../lib/apiClient/helpers';
 import type { ErrorType } from '../../lib/apiClient/helpers';
 
 
-type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
-
 
 
 /**
@@ -45,14 +43,14 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
  */
 export const getPlayerStats = (
     
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+ signal?: AbortSignal
 ) => {
       
       
       return customInstance<PlayerStatsResponse>(
       {url: `http://localhost:8000/api/stats/player`, method: 'GET', signal
     },
-      options);
+      );
     }
   
 
@@ -65,16 +63,16 @@ export const getGetPlayerStatsQueryKey = () => {
     }
 
     
-export const getGetPlayerStatsQueryOptions = <TData = Awaited<ReturnType<typeof getPlayerStats>>, TError = ErrorType<ErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlayerStats>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export const getGetPlayerStatsQueryOptions = <TData = Awaited<ReturnType<typeof getPlayerStats>>, TError = ErrorType<ErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlayerStats>>, TError, TData>>, }
 ) => {
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+const {query: queryOptions} = options ?? {};
 
   const queryKey =  getGetPlayerStatsQueryKey();
 
   
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPlayerStats>>> = ({ signal }) => getPlayerStats(requestOptions, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPlayerStats>>> = ({ signal }) => getPlayerStats(signal);
 
       
 
@@ -92,7 +90,7 @@ export type GetPlayerStatsQueryError = ErrorType<ErrorResponse>
  */
 
 export function useGetPlayerStats<TData = Awaited<ReturnType<typeof getPlayerStats>>, TError = ErrorType<ErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlayerStats>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlayerStats>>, TError, TData>>, }
  , queryClient?: QueryClient 
  ): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -113,14 +111,14 @@ export function useGetPlayerStats<TData = Awaited<ReturnType<typeof getPlayerSta
  */
 export const getTeamStats = (
     teamId: MaybeRef<number>,
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+ signal?: AbortSignal
 ) => {
       teamId = unref(teamId);
       
       return customInstance<TeamStatsResponse>(
       {url: `http://localhost:8000/api/stats/team/${teamId}`, method: 'GET', signal
     },
-      options);
+      );
     }
   
 
@@ -133,16 +131,16 @@ export const getGetTeamStatsQueryKey = (teamId?: MaybeRef<number>,) => {
     }
 
     
-export const getGetTeamStatsQueryOptions = <TData = Awaited<ReturnType<typeof getTeamStats>>, TError = ErrorType<ErrorResponse>>(teamId: MaybeRef<number>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTeamStats>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export const getGetTeamStatsQueryOptions = <TData = Awaited<ReturnType<typeof getTeamStats>>, TError = ErrorType<ErrorResponse>>(teamId: MaybeRef<number>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTeamStats>>, TError, TData>>, }
 ) => {
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+const {query: queryOptions} = options ?? {};
 
   const queryKey =  getGetTeamStatsQueryKey(teamId);
 
   
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getTeamStats>>> = ({ signal }) => getTeamStats(teamId, requestOptions, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getTeamStats>>> = ({ signal }) => getTeamStats(teamId, signal);
 
       
 
@@ -160,7 +158,7 @@ export type GetTeamStatsQueryError = ErrorType<ErrorResponse>
  */
 
 export function useGetTeamStats<TData = Awaited<ReturnType<typeof getTeamStats>>, TError = ErrorType<ErrorResponse>>(
- teamId: MaybeRef<number>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTeamStats>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ teamId: MaybeRef<number>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTeamStats>>, TError, TData>>, }
  , queryClient?: QueryClient 
  ): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -181,14 +179,14 @@ export function useGetTeamStats<TData = Awaited<ReturnType<typeof getTeamStats>>
  */
 export const getTournamentStats = (
     tournamentId: MaybeRef<number>,
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+ signal?: AbortSignal
 ) => {
       tournamentId = unref(tournamentId);
       
       return customInstance<TournamentStatsResponse>(
       {url: `http://localhost:8000/api/stats/tournament/${tournamentId}`, method: 'GET', signal
     },
-      options);
+      );
     }
   
 
@@ -201,16 +199,16 @@ export const getGetTournamentStatsQueryKey = (tournamentId?: MaybeRef<number>,) 
     }
 
     
-export const getGetTournamentStatsQueryOptions = <TData = Awaited<ReturnType<typeof getTournamentStats>>, TError = ErrorType<ErrorResponse>>(tournamentId: MaybeRef<number>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTournamentStats>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export const getGetTournamentStatsQueryOptions = <TData = Awaited<ReturnType<typeof getTournamentStats>>, TError = ErrorType<ErrorResponse>>(tournamentId: MaybeRef<number>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTournamentStats>>, TError, TData>>, }
 ) => {
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+const {query: queryOptions} = options ?? {};
 
   const queryKey =  getGetTournamentStatsQueryKey(tournamentId);
 
   
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getTournamentStats>>> = ({ signal }) => getTournamentStats(tournamentId, requestOptions, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getTournamentStats>>> = ({ signal }) => getTournamentStats(tournamentId, signal);
 
       
 
@@ -228,7 +226,7 @@ export type GetTournamentStatsQueryError = ErrorType<ErrorResponse>
  */
 
 export function useGetTournamentStats<TData = Awaited<ReturnType<typeof getTournamentStats>>, TError = ErrorType<ErrorResponse>>(
- tournamentId: MaybeRef<number>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTournamentStats>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ tournamentId: MaybeRef<number>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTournamentStats>>, TError, TData>>, }
  , queryClient?: QueryClient 
  ): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -249,14 +247,14 @@ export function useGetTournamentStats<TData = Awaited<ReturnType<typeof getTourn
  */
 export const getAdminStats = (
     
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+ signal?: AbortSignal
 ) => {
       
       
       return customInstance<AdminStatsResponse>(
       {url: `http://localhost:8000/api/stats/admin`, method: 'GET', signal
     },
-      options);
+      );
     }
   
 
@@ -269,16 +267,16 @@ export const getGetAdminStatsQueryKey = () => {
     }
 
     
-export const getGetAdminStatsQueryOptions = <TData = Awaited<ReturnType<typeof getAdminStats>>, TError = ErrorType<ErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminStats>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export const getGetAdminStatsQueryOptions = <TData = Awaited<ReturnType<typeof getAdminStats>>, TError = ErrorType<ErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminStats>>, TError, TData>>, }
 ) => {
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+const {query: queryOptions} = options ?? {};
 
   const queryKey =  getGetAdminStatsQueryKey();
 
   
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminStats>>> = ({ signal }) => getAdminStats(requestOptions, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminStats>>> = ({ signal }) => getAdminStats(signal);
 
       
 
@@ -296,7 +294,7 @@ export type GetAdminStatsQueryError = ErrorType<ErrorResponse>
  */
 
 export function useGetAdminStats<TData = Awaited<ReturnType<typeof getAdminStats>>, TError = ErrorType<ErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminStats>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminStats>>, TError, TData>>, }
  , queryClient?: QueryClient 
  ): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 

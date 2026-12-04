@@ -1535,6 +1535,10 @@ export interface TournamentListResponse {
   total: number;
 }
 
+export type OrganizerTournamentOverviewItemActiveRoundName = string | null;
+
+export type OrganizerTournamentOverviewItemNextRoundName = string | null;
+
 export type OrganizerTournamentOverviewItemNextDeadline = string | null;
 
 export type OrganizerTournamentOverviewItemNextDeadlineRound = string | null;
@@ -1544,6 +1548,8 @@ export interface OrganizerTournamentOverviewItem {
   name: string;
   status: TournamentStatus;
   registered_teams: number;
+  active_round_name?: OrganizerTournamentOverviewItemActiveRoundName;
+  next_round_name?: OrganizerTournamentOverviewItemNextRoundName;
   next_deadline?: OrganizerTournamentOverviewItemNextDeadline;
   next_deadline_round?: OrganizerTournamentOverviewItemNextDeadlineRound;
   rounds_waiting_for_action: number;
@@ -2096,6 +2102,13 @@ page?: number;
 page_size?: number;
 searchQuery?: string | null;
 status?: string | null;
+};
+
+export type GetOrganizerTournamentOverviewParams = {
+search?: string | null;
+status?: TournamentStatus | null;
+page?: number;
+page_size?: number;
 };
 
 export type ListTournamentArchiveParams = {

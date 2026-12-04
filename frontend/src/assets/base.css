@@ -223,6 +223,20 @@ a {
   color: inherit;
 }
 
+.card-link {
+  display: block;
+  color: inherit;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.card-link:hover,
+.card-link:focus-visible {
+  color: var(--primary);
+}
+
 .page-shell {
   display: grid;
   gap: 1rem;

@@ -112,7 +112,10 @@
         <div v-else class="tournament-list">
           <ui-card v-for="tournament in tournaments" :key="tournament.id" class="tournament-card">
             <header class="tournament-heading">
-              <router-link class="tournament-name" :to="tournamentPath(tournament.id)">
+              <router-link
+                class="tournament-name"
+                :to="tournamentPath(tournament.id, undefined, 'tournament-overview')"
+              >
                 {{ tournament.name }}
               </router-link>
             </header>
@@ -133,10 +136,20 @@
               </div>
               <div>
                 <span class="card-label">Next submission deadline</span>
-                <strong v-if="tournament.next_deadline">
-                  {{ tournament.next_deadline_round }} ·
+                <router-link
+                  v-if="tournament.next_deadline"
+                  class="card-link"
+                  :to="
+                    tournamentPath(
+                      tournament.id,
+                      'rounds',
+                      `tournament-${tournament.id}-next-deadline-end-date`,
+                      tournament.next_deadline_round,
+                    )
+                  "
+                >
                   {{ formatDeadline(tournament.next_deadline) }}
-                </strong>
+                </router-link>
                 <strong v-else class="text-muted">No open submission deadline</strong>
               </div>
               <div>
@@ -150,7 +163,20 @@
               </div>
               <div>
                 <span class="card-label">Active round</span>
-                <strong>{{ tournament.active_round_name || 'No active round' }}</strong>
+                <router-link
+                  v-if="tournament.active_round_name"
+                  class="card-link"
+                  :to="
+                    tournamentPath(
+                      tournament.id,
+                      'rounds',
+                      `tournament-${tournament.id}-active-round-card`,
+                    )
+                  "
+                >
+                  {{ tournament.active_round_name }}
+                </router-link>
+                <strong v-else>No active round</strong>
               </div>
               <div>
                 <span class="card-label">Next round</span>
@@ -159,7 +185,11 @@
             </div>
 
             <div class="tournament-actions">
-              <ui-button as-link size="sm" :to="tournamentPath(tournament.id)">
+              <ui-button
+                as-link
+                size="sm"
+                :to="tournamentPath(tournament.id, undefined, 'tournament-overview')"
+              >
                 Open workspace
               </ui-button>
               <ui-popover
@@ -178,7 +208,7 @@
                   <nav class="action-menu" :aria-label="`${tournament.name} actions`">
                     <router-link
                       class="menu-link"
-                      :to="tournamentPath(tournament.id, 'information')"
+                      :to="tournamentPath(tournament.id, 'information', 'tournament-participants')"
                       @click="close"
                     >
                       Participants
@@ -192,28 +222,28 @@
                     </router-link>
                     <router-link
                       class="menu-link"
-                      :to="tournamentPath(tournament.id, 'submissions')"
+                      :to="tournamentPath(tournament.id, 'submissions', 'tournament-submissions')"
                       @click="close"
                     >
                       Submissions &amp; jury
                     </router-link>
                     <router-link
                       class="menu-link"
-                      :to="tournamentPath(tournament.id, 'schedule')"
+                      :to="tournamentPath(tournament.id, 'schedule', 'tournament-schedule')"
                       @click="close"
                     >
                       Schedule &amp; events
                     </router-link>
                     <router-link
                       class="menu-link"
-                      :to="tournamentPath(tournament.id, 'management')"
+                      :to="tournamentPath(tournament.id, 'management', 'tournament-management')"
                       @click="close"
                     >
                       Settings &amp; banner
                     </router-link>
                     <router-link
                       class="menu-link"
-                      :to="`/tournaments/${tournament.id}/edit`"
+                      :to="`/tournaments/${tournament.id}/edit?hilhilghElem=tournament-edit-details`"
                       @click="close"
                     >
                       Edit details
@@ -249,7 +279,10 @@ import UiSelect, { type SelectOption, type SelectOptionValue } from '@/component
 import { UiQueryBlock, UiQueryField } from '@/components/query'
 import UiSkeleton from '@/components/ui/UiSkeleton'
 import { getOrganizerTournamentOverview } from '@/api/tournaments/tournaments'
-import type { OrganizerTournamentOverviewItem } from '@/api/backendAPINinja.schemas'
+import type {
+  OrganizerTournamentOverviewItem,
+  TournamentStatus,
+} from '@/api/backendAPINinja.schemas'
 
 type OrganizerTournamentCard = OrganizerTournamentOverviewItem & {
   active_round_name?: string | null
@@ -279,21 +312,17 @@ const overviewQuery = useQuery({
   queryFn: ({ signal }) =>
     getOrganizerTournamentOverview(
       {
-        params: {
-          page: page.value,
-          page_size: pageSize,
-          search: search.value || undefined,
-          status: statusFilter.value ? String(statusFilter.value) : undefined,
-        },
+        page: page.value,
+        page_size: pageSize,
+        search: search.value || undefined,
+        status: statusFilter.value ? (String(statusFilter.value) as TournamentStatus) : undefined,
       },
       signal,
     ),
   placeholderData: keepPreviousData,
 })
 const { data: overview } = overviewQuery
-const tournaments = computed(
-  () => (overview.value?.tournaments ?? []) as OrganizerTournamentCard[],
-)
+const tournaments = computed(() => (overview.value?.tournaments ?? []) as OrganizerTournamentCard[])
 
 function applySearch() {
   search.value = searchInput.value.trim()
@@ -319,8 +348,21 @@ watch(
   },
 )
 
-function tournamentPath(id: number, section?: string) {
-  return section ? `/tournaments/${id}?section=${section}` : `/tournaments/${id}`
+function tournamentPath(
+  id: number,
+  section?: string,
+  highlightId?: string,
+  deadlineRound?: string | null,
+) {
+  const query = [
+    section && `section=${encodeURIComponent(section)}`,
+    highlightId && `hilhilghElem=${encodeURIComponent(highlightId)}`,
+    deadlineRound && `deadlineRound=${encodeURIComponent(deadlineRound)}`,
+  ]
+    .filter(Boolean)
+    .join('&')
+
+  return `/tournaments/${id}${query ? `?${query}` : ''}`
 }
 
 function statusLabel(status: string) {
@@ -512,6 +554,7 @@ function formatDeadline(value: string) {
 }
 
 .tournament-meta strong {
+  display: block;
   font-size: var(--text-sm);
   overflow-wrap: anywhere;
 }

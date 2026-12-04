@@ -50,8 +50,6 @@ import { customInstance } from '../../lib/apiClient/helpers';
 import type { ErrorType , BodyType } from '../../lib/apiClient/helpers';
 
 
-type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
-
 
 
 /**
@@ -59,7 +57,7 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
  */
 export const listJuryAssignments = (
     params?: MaybeRef<ListJuryAssignmentsParams>,
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+ signal?: AbortSignal
 ) => {
       params = unref(params);
       
@@ -67,7 +65,7 @@ export const listJuryAssignments = (
       {url: `http://localhost:8000/api/evaluation/jury-assignments`, method: 'GET',
         params: unref(params), signal
     },
-      options);
+      );
     }
   
 
@@ -80,16 +78,16 @@ export const getListJuryAssignmentsQueryKey = (params?: MaybeRef<ListJuryAssignm
     }
 
     
-export const getListJuryAssignmentsQueryOptions = <TData = Awaited<ReturnType<typeof listJuryAssignments>>, TError = ErrorType<ErrorResponse>>(params?: MaybeRef<ListJuryAssignmentsParams>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listJuryAssignments>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export const getListJuryAssignmentsQueryOptions = <TData = Awaited<ReturnType<typeof listJuryAssignments>>, TError = ErrorType<ErrorResponse>>(params?: MaybeRef<ListJuryAssignmentsParams>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listJuryAssignments>>, TError, TData>>, }
 ) => {
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+const {query: queryOptions} = options ?? {};
 
   const queryKey =  getListJuryAssignmentsQueryKey(params);
 
   
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listJuryAssignments>>> = ({ signal }) => listJuryAssignments(params, requestOptions, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listJuryAssignments>>> = ({ signal }) => listJuryAssignments(params, signal);
 
       
 
@@ -107,7 +105,7 @@ export type ListJuryAssignmentsQueryError = ErrorType<ErrorResponse>
  */
 
 export function useListJuryAssignments<TData = Awaited<ReturnType<typeof listJuryAssignments>>, TError = ErrorType<ErrorResponse>>(
- params?: MaybeRef<ListJuryAssignmentsParams>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listJuryAssignments>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ params?: MaybeRef<ListJuryAssignmentsParams>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listJuryAssignments>>, TError, TData>>, }
  , queryClient?: QueryClient 
  ): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -128,7 +126,7 @@ export function useListJuryAssignments<TData = Awaited<ReturnType<typeof listJur
  */
 export const createJuryEvaluation = (
     submissionEvaluationRequest: MaybeRef<SubmissionEvaluationRequest>,
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+ signal?: AbortSignal
 ) => {
       submissionEvaluationRequest = unref(submissionEvaluationRequest);
       
@@ -137,21 +135,21 @@ export const createJuryEvaluation = (
       headers: {'Content-Type': 'application/json', },
       data: submissionEvaluationRequest, signal
     },
-      options);
+      );
     }
   
 
 
 export const getCreateJuryEvaluationMutationOptions = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createJuryEvaluation>>, TError,{data: BodyType<SubmissionEvaluationRequest>}, TContext>, request?: SecondParameter<typeof customInstance>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createJuryEvaluation>>, TError,{data: BodyType<SubmissionEvaluationRequest>}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof createJuryEvaluation>>, TError,{data: BodyType<SubmissionEvaluationRequest>}, TContext> => {
 
 const mutationKey = ['createJuryEvaluation'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
+const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+      : {mutation: { mutationKey, }};
 
       
 
@@ -159,7 +157,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof createJuryEvaluation>>, {data: BodyType<SubmissionEvaluationRequest>}> = (props) => {
           const {data} = props ?? {};
 
-          return  createJuryEvaluation(data,requestOptions)
+          return  createJuryEvaluation(data,)
         }
 
         
@@ -175,7 +173,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
  * @summary Create Jury Evaluation
  */
 export const useCreateJuryEvaluation = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createJuryEvaluation>>, TError,{data: BodyType<SubmissionEvaluationRequest>}, TContext>, request?: SecondParameter<typeof customInstance>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createJuryEvaluation>>, TError,{data: BodyType<SubmissionEvaluationRequest>}, TContext>, }
  , queryClient?: QueryClient): UseMutationReturnType<
         Awaited<ReturnType<typeof createJuryEvaluation>>,
         TError,
@@ -192,14 +190,14 @@ export const useCreateJuryEvaluation = <TError = ErrorType<ErrorResponse>,
  */
 export const getJuryEvaluation = (
     evaluationId: MaybeRef<number>,
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+ signal?: AbortSignal
 ) => {
       evaluationId = unref(evaluationId);
       
       return customInstance<GetJuryEvaluationResponse>(
       {url: `http://localhost:8000/api/evaluation/jury-evaluations/${evaluationId}`, method: 'GET', signal
     },
-      options);
+      );
     }
   
 
@@ -212,16 +210,16 @@ export const getGetJuryEvaluationQueryKey = (evaluationId?: MaybeRef<number>,) =
     }
 
     
-export const getGetJuryEvaluationQueryOptions = <TData = Awaited<ReturnType<typeof getJuryEvaluation>>, TError = ErrorType<ErrorResponse>>(evaluationId: MaybeRef<number>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getJuryEvaluation>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export const getGetJuryEvaluationQueryOptions = <TData = Awaited<ReturnType<typeof getJuryEvaluation>>, TError = ErrorType<ErrorResponse>>(evaluationId: MaybeRef<number>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getJuryEvaluation>>, TError, TData>>, }
 ) => {
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+const {query: queryOptions} = options ?? {};
 
   const queryKey =  getGetJuryEvaluationQueryKey(evaluationId);
 
   
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getJuryEvaluation>>> = ({ signal }) => getJuryEvaluation(evaluationId, requestOptions, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getJuryEvaluation>>> = ({ signal }) => getJuryEvaluation(evaluationId, signal);
 
       
 
@@ -239,7 +237,7 @@ export type GetJuryEvaluationQueryError = ErrorType<ErrorResponse>
  */
 
 export function useGetJuryEvaluation<TData = Awaited<ReturnType<typeof getJuryEvaluation>>, TError = ErrorType<ErrorResponse>>(
- evaluationId: MaybeRef<number>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getJuryEvaluation>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ evaluationId: MaybeRef<number>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getJuryEvaluation>>, TError, TData>>, }
  , queryClient?: QueryClient 
  ): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -261,7 +259,7 @@ export function useGetJuryEvaluation<TData = Awaited<ReturnType<typeof getJuryEv
 export const updateJuryEvaluation = (
     evaluationId: MaybeRef<number>,
     submissionEvaluationPatchRequest: MaybeRef<SubmissionEvaluationPatchRequest>,
- options?: SecondParameter<typeof customInstance>,) => {
+ ) => {
       evaluationId = unref(evaluationId);
 submissionEvaluationPatchRequest = unref(submissionEvaluationPatchRequest);
       
@@ -270,21 +268,21 @@ submissionEvaluationPatchRequest = unref(submissionEvaluationPatchRequest);
       headers: {'Content-Type': 'application/json', },
       data: submissionEvaluationPatchRequest
     },
-      options);
+      );
     }
   
 
 
 export const getUpdateJuryEvaluationMutationOptions = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateJuryEvaluation>>, TError,{evaluationId: number;data: BodyType<SubmissionEvaluationPatchRequest>}, TContext>, request?: SecondParameter<typeof customInstance>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateJuryEvaluation>>, TError,{evaluationId: number;data: BodyType<SubmissionEvaluationPatchRequest>}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof updateJuryEvaluation>>, TError,{evaluationId: number;data: BodyType<SubmissionEvaluationPatchRequest>}, TContext> => {
 
 const mutationKey = ['updateJuryEvaluation'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
+const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+      : {mutation: { mutationKey, }};
 
       
 
@@ -292,7 +290,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateJuryEvaluation>>, {evaluationId: number;data: BodyType<SubmissionEvaluationPatchRequest>}> = (props) => {
           const {evaluationId,data} = props ?? {};
 
-          return  updateJuryEvaluation(evaluationId,data,requestOptions)
+          return  updateJuryEvaluation(evaluationId,data,)
         }
 
         
@@ -308,7 +306,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
  * @summary Update Jury Evaluation
  */
 export const useUpdateJuryEvaluation = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateJuryEvaluation>>, TError,{evaluationId: number;data: BodyType<SubmissionEvaluationPatchRequest>}, TContext>, request?: SecondParameter<typeof customInstance>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateJuryEvaluation>>, TError,{evaluationId: number;data: BodyType<SubmissionEvaluationPatchRequest>}, TContext>, }
  , queryClient?: QueryClient): UseMutationReturnType<
         Awaited<ReturnType<typeof updateJuryEvaluation>>,
         TError,
@@ -325,27 +323,27 @@ export const useUpdateJuryEvaluation = <TError = ErrorType<ErrorResponse>,
  */
 export const deleteJuryEvaluation = (
     evaluationId: MaybeRef<number>,
- options?: SecondParameter<typeof customInstance>,) => {
+ ) => {
       evaluationId = unref(evaluationId);
       
       return customInstance<void>(
       {url: `http://localhost:8000/api/evaluation/jury-evaluations/${evaluationId}`, method: 'DELETE'
     },
-      options);
+      );
     }
   
 
 
 export const getDeleteJuryEvaluationMutationOptions = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteJuryEvaluation>>, TError,{evaluationId: number}, TContext>, request?: SecondParameter<typeof customInstance>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteJuryEvaluation>>, TError,{evaluationId: number}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof deleteJuryEvaluation>>, TError,{evaluationId: number}, TContext> => {
 
 const mutationKey = ['deleteJuryEvaluation'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
+const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+      : {mutation: { mutationKey, }};
 
       
 
@@ -353,7 +351,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteJuryEvaluation>>, {evaluationId: number}> = (props) => {
           const {evaluationId} = props ?? {};
 
-          return  deleteJuryEvaluation(evaluationId,requestOptions)
+          return  deleteJuryEvaluation(evaluationId,)
         }
 
         
@@ -369,7 +367,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
  * @summary Delete Jury Evaluation
  */
 export const useDeleteJuryEvaluation = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteJuryEvaluation>>, TError,{evaluationId: number}, TContext>, request?: SecondParameter<typeof customInstance>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteJuryEvaluation>>, TError,{evaluationId: number}, TContext>, }
  , queryClient?: QueryClient): UseMutationReturnType<
         Awaited<ReturnType<typeof deleteJuryEvaluation>>,
         TError,
@@ -387,7 +385,7 @@ export const useDeleteJuryEvaluation = <TError = ErrorType<ErrorResponse>,
 export const assignJuryToRound = (
     roundId: MaybeRef<number>,
     juryAssignmentItemRequest: MaybeRef<JuryAssignmentItemRequest[]>,
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+ signal?: AbortSignal
 ) => {
       roundId = unref(roundId);
 juryAssignmentItemRequest = unref(juryAssignmentItemRequest);
@@ -397,21 +395,21 @@ juryAssignmentItemRequest = unref(juryAssignmentItemRequest);
       headers: {'Content-Type': 'application/json', },
       data: juryAssignmentItemRequest, signal
     },
-      options);
+      );
     }
   
 
 
 export const getAssignJuryToRoundMutationOptions = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof assignJuryToRound>>, TError,{roundId: number;data: BodyType<JuryAssignmentItemRequest[]>}, TContext>, request?: SecondParameter<typeof customInstance>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof assignJuryToRound>>, TError,{roundId: number;data: BodyType<JuryAssignmentItemRequest[]>}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof assignJuryToRound>>, TError,{roundId: number;data: BodyType<JuryAssignmentItemRequest[]>}, TContext> => {
 
 const mutationKey = ['assignJuryToRound'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
+const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
       : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+      : {mutation: { mutationKey, }};
 
       
 
@@ -419,7 +417,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof assignJuryToRound>>, {roundId: number;data: BodyType<JuryAssignmentItemRequest[]>}> = (props) => {
           const {roundId,data} = props ?? {};
 
-          return  assignJuryToRound(roundId,data,requestOptions)
+          return  assignJuryToRound(roundId,data,)
         }
 
         
@@ -435,7 +433,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
  * @summary Assign Jury To Round
  */
 export const useAssignJuryToRound = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof assignJuryToRound>>, TError,{roundId: number;data: BodyType<JuryAssignmentItemRequest[]>}, TContext>, request?: SecondParameter<typeof customInstance>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof assignJuryToRound>>, TError,{roundId: number;data: BodyType<JuryAssignmentItemRequest[]>}, TContext>, }
  , queryClient?: QueryClient): UseMutationReturnType<
         Awaited<ReturnType<typeof assignJuryToRound>>,
         TError,
@@ -453,7 +451,7 @@ export const useAssignJuryToRound = <TError = ErrorType<ErrorResponse>,
 export const listAvailableJury = (
     roundId: MaybeRef<number>,
     params?: MaybeRef<ListAvailableJuryParams>,
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+ signal?: AbortSignal
 ) => {
       roundId = unref(roundId);
 params = unref(params);
@@ -462,7 +460,7 @@ params = unref(params);
       {url: `http://localhost:8000/api/evaluation/rounds/${roundId}/available-jury`, method: 'GET',
         params: unref(params), signal
     },
-      options);
+      );
     }
   
 
@@ -477,16 +475,16 @@ export const getListAvailableJuryQueryKey = (roundId?: MaybeRef<number>,
 
     
 export const getListAvailableJuryQueryOptions = <TData = Awaited<ReturnType<typeof listAvailableJury>>, TError = ErrorType<ErrorResponse>>(roundId: MaybeRef<number>,
-    params?: MaybeRef<ListAvailableJuryParams>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAvailableJury>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+    params?: MaybeRef<ListAvailableJuryParams>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAvailableJury>>, TError, TData>>, }
 ) => {
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+const {query: queryOptions} = options ?? {};
 
   const queryKey =  getListAvailableJuryQueryKey(roundId,params);
 
   
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAvailableJury>>> = ({ signal }) => listAvailableJury(roundId,params, requestOptions, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAvailableJury>>> = ({ signal }) => listAvailableJury(roundId,params, signal);
 
       
 
@@ -505,7 +503,7 @@ export type ListAvailableJuryQueryError = ErrorType<ErrorResponse>
 
 export function useListAvailableJury<TData = Awaited<ReturnType<typeof listAvailableJury>>, TError = ErrorType<ErrorResponse>>(
  roundId: MaybeRef<number>,
-    params?: MaybeRef<ListAvailableJuryParams>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAvailableJury>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+    params?: MaybeRef<ListAvailableJuryParams>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAvailableJury>>, TError, TData>>, }
  , queryClient?: QueryClient 
  ): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -526,14 +524,14 @@ export function useListAvailableJury<TData = Awaited<ReturnType<typeof listAvail
  */
 export const getRoundLeaderboard = (
     roundId: MaybeRef<number>,
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+ signal?: AbortSignal
 ) => {
       roundId = unref(roundId);
       
       return customInstance<RoundLeaderboardResponse>(
       {url: `http://localhost:8000/api/evaluation/rounds/${roundId}/leaderboard`, method: 'GET', signal
     },
-      options);
+      );
     }
   
 
@@ -546,16 +544,16 @@ export const getGetRoundLeaderboardQueryKey = (roundId?: MaybeRef<number>,) => {
     }
 
     
-export const getGetRoundLeaderboardQueryOptions = <TData = Awaited<ReturnType<typeof getRoundLeaderboard>>, TError = ErrorType<ErrorResponse>>(roundId: MaybeRef<number>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRoundLeaderboard>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export const getGetRoundLeaderboardQueryOptions = <TData = Awaited<ReturnType<typeof getRoundLeaderboard>>, TError = ErrorType<ErrorResponse>>(roundId: MaybeRef<number>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRoundLeaderboard>>, TError, TData>>, }
 ) => {
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+const {query: queryOptions} = options ?? {};
 
   const queryKey =  getGetRoundLeaderboardQueryKey(roundId);
 
   
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRoundLeaderboard>>> = ({ signal }) => getRoundLeaderboard(roundId, requestOptions, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRoundLeaderboard>>> = ({ signal }) => getRoundLeaderboard(roundId, signal);
 
       
 
@@ -573,7 +571,7 @@ export type GetRoundLeaderboardQueryError = ErrorType<ErrorResponse>
  */
 
 export function useGetRoundLeaderboard<TData = Awaited<ReturnType<typeof getRoundLeaderboard>>, TError = ErrorType<ErrorResponse>>(
- roundId: MaybeRef<number>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRoundLeaderboard>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ roundId: MaybeRef<number>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRoundLeaderboard>>, TError, TData>>, }
  , queryClient?: QueryClient 
  ): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -594,14 +592,14 @@ export function useGetRoundLeaderboard<TData = Awaited<ReturnType<typeof getRoun
  */
 export const getTournamentLeaderboard = (
     tournamentId: MaybeRef<number>,
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+ signal?: AbortSignal
 ) => {
       tournamentId = unref(tournamentId);
       
       return customInstance<TournamentLeaderboardResponse>(
       {url: `http://localhost:8000/api/evaluation/tournaments/${tournamentId}/leaderboard`, method: 'GET', signal
     },
-      options);
+      );
     }
   
 
@@ -614,16 +612,16 @@ export const getGetTournamentLeaderboardQueryKey = (tournamentId?: MaybeRef<numb
     }
 
     
-export const getGetTournamentLeaderboardQueryOptions = <TData = Awaited<ReturnType<typeof getTournamentLeaderboard>>, TError = ErrorType<ErrorResponse>>(tournamentId: MaybeRef<number>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTournamentLeaderboard>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export const getGetTournamentLeaderboardQueryOptions = <TData = Awaited<ReturnType<typeof getTournamentLeaderboard>>, TError = ErrorType<ErrorResponse>>(tournamentId: MaybeRef<number>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTournamentLeaderboard>>, TError, TData>>, }
 ) => {
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+const {query: queryOptions} = options ?? {};
 
   const queryKey =  getGetTournamentLeaderboardQueryKey(tournamentId);
 
   
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getTournamentLeaderboard>>> = ({ signal }) => getTournamentLeaderboard(tournamentId, requestOptions, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getTournamentLeaderboard>>> = ({ signal }) => getTournamentLeaderboard(tournamentId, signal);
 
       
 
@@ -641,7 +639,7 @@ export type GetTournamentLeaderboardQueryError = ErrorType<ErrorResponse>
  */
 
 export function useGetTournamentLeaderboard<TData = Awaited<ReturnType<typeof getTournamentLeaderboard>>, TError = ErrorType<ErrorResponse>>(
- tournamentId: MaybeRef<number>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTournamentLeaderboard>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ tournamentId: MaybeRef<number>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTournamentLeaderboard>>, TError, TData>>, }
  , queryClient?: QueryClient 
  ): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
@@ -662,14 +660,14 @@ export function useGetTournamentLeaderboard<TData = Awaited<ReturnType<typeof ge
  */
 export const getRoundPassingStatus = (
     roundId: MaybeRef<number>,
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+ signal?: AbortSignal
 ) => {
       roundId = unref(roundId);
       
       return customInstance<RoundPassingStatusResponse>(
       {url: `http://localhost:8000/api/evaluation/rounds/${roundId}/passing-status`, method: 'GET', signal
     },
-      options);
+      );
     }
   
 
@@ -682,16 +680,16 @@ export const getGetRoundPassingStatusQueryKey = (roundId?: MaybeRef<number>,) =>
     }
 
     
-export const getGetRoundPassingStatusQueryOptions = <TData = Awaited<ReturnType<typeof getRoundPassingStatus>>, TError = ErrorType<ErrorResponse>>(roundId: MaybeRef<number>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRoundPassingStatus>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export const getGetRoundPassingStatusQueryOptions = <TData = Awaited<ReturnType<typeof getRoundPassingStatus>>, TError = ErrorType<ErrorResponse>>(roundId: MaybeRef<number>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRoundPassingStatus>>, TError, TData>>, }
 ) => {
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+const {query: queryOptions} = options ?? {};
 
   const queryKey =  getGetRoundPassingStatusQueryKey(roundId);
 
   
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRoundPassingStatus>>> = ({ signal }) => getRoundPassingStatus(roundId, requestOptions, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRoundPassingStatus>>> = ({ signal }) => getRoundPassingStatus(roundId, signal);
 
       
 
@@ -709,7 +707,7 @@ export type GetRoundPassingStatusQueryError = ErrorType<ErrorResponse>
  */
 
 export function useGetRoundPassingStatus<TData = Awaited<ReturnType<typeof getRoundPassingStatus>>, TError = ErrorType<ErrorResponse>>(
- roundId: MaybeRef<number>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRoundPassingStatus>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ roundId: MaybeRef<number>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRoundPassingStatus>>, TError, TData>>, }
  , queryClient?: QueryClient 
  ): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 

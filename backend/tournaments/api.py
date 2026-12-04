@@ -890,9 +890,11 @@ def organizer_tournament_overview(
             'active_round_name': (
                 (active_round.name or active_round.default_name) if active_round else None
             ),
+            'active_round_id': active_round.id if active_round else None,
             'next_round_name': (next_round.name or next_round.default_name) if next_round else None,
             'next_deadline': active_round.end_date if active_round else None,
             'next_deadline_round': active_round.name if active_round else None,
+            'next_deadline_round_id': active_round.id if active_round else None,
             'rounds_waiting_for_action': sum(
                 round_obj.status == Round.STATUS_SUBMISSION_CLOSED for round_obj in rounds
             ),
