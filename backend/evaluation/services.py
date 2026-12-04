@@ -1,4 +1,5 @@
 from django.db import transaction
+from django.db.models import Q
 from backend.ninja_exceptions import ValidationError
 from accounts.models import User
 from notifications.services import NotificationService
@@ -30,6 +31,18 @@ def replace_round_jury_assignments(round_obj, assignments_data):
             raise ValidationError({'jury': 'Each submission must have at least one jury member.'})
         if len(jury_ids) != len(set(jury_ids)):
             raise ValidationError({'jury': f'Duplicate jury ids found for submission {submission_id}.'})
+
+        conflicted_jury_ids = set(
+            User.objects.filter(pk__in=jury_ids).filter(
+                Q(captained_teams__pk=item['submission'].team_id)
+                | Q(team_memberships__team_id=item['submission'].team_id)
+            ).values_list('id', flat=True)
+        )
+        if conflicted_jury_ids:
+            conflicted_text = ', '.join(str(item) for item in sorted(conflicted_jury_ids))
+            raise ValidationError({
+                'jury': f'Team members cannot be assigned to evaluate their own submission: {conflicted_text}.'
+            })
 
         jury_count_per_submission.add(len(jury_ids))
         all_jury_ids.update(jury_ids)
@@ -82,6 +95,11 @@ def replace_round_jury_assignments(round_obj, assignments_data):
 
 def get_available_jury(*, round_obj, include_assigned=True):
     jury_queryset = User.objects.filter(role='jury').order_by('id')
+    submitting_team_ids = round_obj.submissions.values_list('team_id', flat=True)
+    jury_queryset = jury_queryset.exclude(
+        Q(captained_teams__submissions__round=round_obj)
+        | Q(team_memberships__team_id__in=submitting_team_ids)
+    ).distinct()
     if include_assigned:
         return jury_queryset
 

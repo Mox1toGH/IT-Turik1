@@ -84,6 +84,23 @@ class ManualJuryAssignmentApiTests(APITestCase):
         response = self.client.post(reverse('ninja-api:round_assign_jury', kwargs={'round_id': self.round_obj.id}), payload, format='json')
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
+    def test_assign_jury_rejects_submitter_team_member(self):
+        captain = self.team.captain
+        captain.role = 'jury'
+        captain.save(update_fields=['role'])
+        payload = [
+            {'submission': self.submission1.id, 'jury': [captain.id]},
+            {'submission': self.submission2.id, 'jury': [self.jury1.id]},
+        ]
+        authenticate(self.client, self.admin)
+        response = self.client.post(
+            reverse('ninja-api:round_assign_jury', kwargs={'round_id': self.round_obj.id}),
+            payload,
+            format='json',
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('own submission', response.json())
+
     def test_assign_jury_rejects_when_round_not_submission_closed(self):
         self.round_obj.status = Round.STATUS_ACTIVE
         self.round_obj.save()
@@ -115,8 +132,20 @@ class ManualJuryAssignmentApiTests(APITestCase):
         response = self.client.get(reverse('ninja-api:round_available_jury', kwargs={'round_id': self.round_obj.id}))
         data = response.json()
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        returned_ids = {item['id'] for item in data}
+        returned_ids = {item['id'] for item in data['items']}
         self.assertEqual(returned_ids, {self.jury1.id, self.jury2.id, self.jury3.id})
+
+    def test_available_jury_excludes_members_of_submitting_teams(self):
+        captain = self.team.captain
+        captain.role = 'jury'
+        captain.save(update_fields=['role'])
+        authenticate(self.client, self.admin)
+        response = self.client.get(
+            reverse('ninja-api:round_available_jury', kwargs={'round_id': self.round_obj.id})
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        returned_ids = {item['id'] for item in response.json()['items']}
+        self.assertNotIn(captain.id, returned_ids)
 
     def test_available_jury_excludes_assigned_when_requested(self):
         JuryAssignment.objects.create(submission=self.submission1, jury=self.jury1)
@@ -124,5 +153,5 @@ class ManualJuryAssignmentApiTests(APITestCase):
         response = self.client.get(reverse('ninja-api:round_available_jury', kwargs={'round_id': self.round_obj.id}), {'include_assigned': 'false'})
         data = response.json()
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        returned_ids = {item['id'] for item in data}
+        returned_ids = {item['id'] for item in data['items']}
         self.assertEqual(returned_ids, {self.jury2.id, self.jury3.id})
