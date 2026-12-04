@@ -36,6 +36,13 @@ class CriterionResponse(Schema):
     description: str
     max_score: float
 
+    @field_validator('description')
+    @classmethod
+    def validate_description(cls, value):
+        if not value.strip():
+            raise ValueError('Criterion description is required.')
+        return value
+
 class TeamSummaryResponse(Schema):
     id: int
     name: str
@@ -225,8 +232,6 @@ class RoundCreateRequest(Schema):
         for index, criterion in enumerate(value):
             if not criterion.name.strip():
                 raise ValueError(f'Criterion {index + 1} name is required.')
-            if not criterion.description.strip():
-                raise ValueError(f'Criterion {index + 1} description is required.')
             if criterion.max_score < 1:
                 raise ValueError(f'Criterion {index + 1} max score must be at least 1.')
         return value

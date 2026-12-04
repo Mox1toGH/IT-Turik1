@@ -1,3 +1,4 @@
+from django.core.exceptions import ValidationError
 from django.urls import reverse
 from django.utils import timezone
 from rest_framework import status
@@ -1617,6 +1618,14 @@ class TournamentApiTests(APITestCase):
             description='',
             tech_requirements='',
             must_have_requirements='',
+            criteria=[
+                {
+                    'id': 'quality',
+                    'name': 'Quality',
+                    'description': 'Quality of the submitted work.',
+                    'max_score': 10,
+                }
+            ],
             start_date=tournament.start_date,
             end_date=tournament.end_date,
         )
@@ -1655,6 +1664,108 @@ class TournamentApiTests(APITestCase):
         self.assertEqual(calendar_round['description'], empty_document)
         self.assertEqual(calendar_round['tech_requirements'], empty_document)
         self.assertEqual(calendar_round['must_have_requirements'], empty_document)
+        self.assertEqual(
+            calendar_round['criteria'][0]['description'],
+            'Quality of the submitted work.',
+        )
+
+        tournament_response = self.client.get(reverse('ninja-api:tournaments')).json()
+        listed_tournament = next(
+            item for item in tournament_response['data'] if item['id'] == tournament.id
+        )
+        self.assertEqual(
+            listed_tournament['rounds'][0]['criteria'][0]['description'],
+            'Quality of the submitted work.',
+        )
+
+        round_response = self.client.get(
+            reverse('ninja-api:round_detail', kwargs={'id': round_obj.id})
+        ).json()
+        self.assertEqual(
+            round_response['criteria'][0]['description'],
+            'Quality of the submitted work.',
+        )
+
+    def test_round_creation_rejects_missing_or_blank_criterion_description(self):
+        tournament = Tournament.objects.create(
+            created_by=self.admin,
+            status=Tournament.STATUS_REGISTRATION,
+            **self.tournament_data,
+        )
+        authenticate(self.client, self.admin)
+        url = reverse('ninja-api:rounds', kwargs={'tournament_pk': tournament.id})
+        invalid_criteria = [
+            {'id': 'c1', 'name': 'Criterion', 'max_score': 10},
+            {'id': 'c1', 'name': 'Criterion', 'description': '', 'max_score': 10},
+            {'id': 'c1', 'name': 'Criterion', 'description': '  \t ', 'max_score': 10},
+        ]
+
+        for criterion in invalid_criteria:
+            with self.subTest(criterion=criterion):
+                payload = self._round_payload('Round with invalid criterion')
+                payload['criteria'] = [criterion]
+                response = self.client.post(url, payload, format='json')
+                self.assertEqual(
+                    response.status_code,
+                    status.HTTP_400_BAD_REQUEST,
+                    response.content,
+                )
+                self.assertIn(b'description', response.content.lower())
+
+    def test_round_update_rejects_blank_criterion_description(self):
+        round_obj = Round.objects.create(
+            tournament=self.tournament,
+            name='Round with criterion',
+            description={},
+            tech_requirements={},
+            must_have_requirements={},
+            criteria=[
+                {
+                    'id': 'c1',
+                    'name': 'Criterion',
+                    'description': 'A valid criterion description.',
+                    'max_score': 10,
+                }
+            ],
+            start_date=self.tournament.start_date,
+            end_date=self.tournament.end_date,
+        )
+        authenticate(self.client, self.admin)
+        url = reverse('ninja-api:round_detail', kwargs={'id': round_obj.id})
+
+        response = self.client.patch(
+            url,
+            {
+                'criteria': [
+                    {'id': 'c1', 'name': 'Criterion', 'description': '   ', 'max_score': 10}
+                ]
+            },
+            format='json',
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST, response.content)
+        self.assertIn(b'description', response.content.lower())
+        round_obj.refresh_from_db()
+        self.assertEqual(
+            round_obj.criteria[0]['description'],
+            'A valid criterion description.',
+        )
+
+    def test_round_model_rejects_missing_criterion_description(self):
+        round_obj = Round(
+            tournament=self.tournament,
+            name='Invalid round',
+            description={},
+            tech_requirements={},
+            must_have_requirements={},
+            criteria=[{'id': 'c1', 'name': 'Criterion', 'max_score': 10}],
+            start_date=self.tournament.start_date,
+            end_date=self.tournament.end_date,
+        )
+
+        with self.assertRaises(ValidationError) as context:
+            round_obj.full_clean()
+        self.assertIn('description', context.exception.message_dict['criteria'][0])
 
     def test_tournament_list_pagination_page_size(self):
         for i in range(25):

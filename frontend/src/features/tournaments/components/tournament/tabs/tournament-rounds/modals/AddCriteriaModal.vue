@@ -29,9 +29,15 @@
           <label class="form-item full-width">
             <span class="field-label">Description</span>
             <ui-text-area
-              v-model="newCriterion.description"
+              :model-value="newCriterion.description"
+              :is-invalid="!!descriptionError"
               placeholder="Short description of what judges should assess"
+              required
+              @update:model-value="handleDescriptionInput"
             />
+            <small v-if="descriptionError" class="description-error" role="alert">
+              {{ descriptionError }}
+            </small>
           </label>
         </div>
 
@@ -86,6 +92,7 @@ const emit = defineEmits<{
 const modelValue = defineModel<Criterion[]>({ default: () => [] })
 
 const isOpen = ref(false)
+const descriptionError = ref('')
 const criteriaList = computed(() => modelValue.value ?? [])
 const criteriaCount = computed(() => criteriaList.value.length)
 
@@ -96,6 +103,7 @@ const newCriterion = ref<Omit<Criterion, 'id'>>({
 })
 
 function openModal() {
+  descriptionError.value = ''
   isOpen.value = true
 }
 
@@ -109,7 +117,11 @@ function addCriterion() {
   const description = newCriterion.value.description.trim()
   const maxScore = Number(newCriterion.value.max_score)
 
-  if (!name || !description || maxScore < 1) return
+  if (!description) {
+    descriptionError.value = 'Criterion description is required.'
+    return
+  }
+  if (!name || maxScore < 1) return
 
   modelValue.value = [
     ...criteriaList.value,
@@ -122,7 +134,13 @@ function addCriterion() {
   ]
 
   newCriterion.value = { name: '', description: '', max_score: 1 }
+  descriptionError.value = ''
   emit('blur')
+}
+
+function handleDescriptionInput(value: string) {
+  newCriterion.value.description = value
+  if (value.trim()) descriptionError.value = ''
 }
 
 function removeCriterion(id: string) {
@@ -215,6 +233,11 @@ function removeCriterion(id: string) {
   color: var(--muted-foreground);
   font-size: 0.9rem;
   line-height: 1.5;
+}
+
+.description-error {
+  color: var(--destructive);
+  font-size: 0.82rem;
 }
 
 .add-criteria-grid {

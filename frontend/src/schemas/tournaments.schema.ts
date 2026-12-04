@@ -106,7 +106,13 @@ export const CreateRoundSchema = v.pipe(
         v.object({
           id: v.string(),
           name: v.pipe(v.string(), v.minLength(1, 'Criterion name is required')),
-          description: v.pipe(v.string(), v.minLength(1, 'Criterion description is required')),
+          description: v.pipe(
+            v.string(),
+            v.check(
+              (value) => value.trim().length > 0,
+              'Criterion description is required.',
+            ),
+          ),
           max_score: v.pipe(
             v.number('must be a number'),
             v.minValue(1, 'Max score must be at least 1'),

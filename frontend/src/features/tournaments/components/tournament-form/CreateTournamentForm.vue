@@ -1,6 +1,6 @@
 <template>
   <tournament-form-fields
-    :form="form"
+    v-model:form="form"
     :pending="isPending"
     pending-text="Creating..."
     submit-text="Create tournament"
@@ -9,7 +9,7 @@
 </template>
 
 <script setup lang="ts">
-import { unref } from 'vue'
+import { shallowRef, unref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useCreateTournament } from '@/api/tournaments/tournaments'
 import { useForm } from '@/composables/useForm'
@@ -24,15 +24,14 @@ import {
 
 const router = useRouter()
 const { showNotification } = useNotification()
-const form = useForm<TournamentFormValues>(
-  CreateTournamentSchema as never,
-  createTournamentFormDefaults(),
+const form = shallowRef(
+  useForm<TournamentFormValues>(CreateTournamentSchema as never, createTournamentFormDefaults()),
 )
 const { mutate: createTournament, isPending } = useCreateTournament()
 
 function handleSubmit() {
-  const values = unref(form.fields)
-  if (!form.validate()) return
+  const values = unref(form.value.fields)
+  if (!form.value.validate()) return
 
   createTournament(
     { data: toTournamentPayload(values) },
@@ -43,7 +42,7 @@ function handleSubmit() {
       },
       onError(error) {
         for (const [field, messages] of Object.entries(error?.details ?? {})) {
-          form.setError(
+          form.value.setError(
             field,
             Array.isArray(messages) ? (messages[0] ?? 'Invalid value') : messages,
           )

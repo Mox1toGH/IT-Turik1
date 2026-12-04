@@ -151,17 +151,17 @@ import UiTimePicker from '@/components/ui/UiTimePicker'
 import type { UseFormReturn } from '@/composables/useForm'
 import type { TournamentFormFields } from '../../composables/useTournamentForm'
 
-const props = defineProps<{
-  form: UseFormReturn<TournamentFormFields>
+defineProps<{
   pending: boolean
   pendingText: string
   submitText: string
 }>()
+const form = defineModel<UseFormReturn<TournamentFormFields>>('form', { required: true })
 defineEmits<{ submit: [] }>()
 
 function validateLimits() {
-  props.form.validateField('max_teams')
-  props.form.validateField('min_team_members')
+  form.value.validateField('max_teams')
+  form.value.validateField('min_team_members')
 }
 </script>
 
