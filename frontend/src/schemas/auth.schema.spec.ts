@@ -3,29 +3,61 @@ import * as v from 'valibot'
 import {
   DiscoverySourceOptions,
   RegisterSchema,
+  RegisterStep1Schema,
   RegisterStep2Schema,
   RegisterStep3Schema,
   RegisterStep4Schema,
+  RegisterStep5Schema,
+  RegisterStep6Schema,
 } from './auth.schema'
 
 describe('registration schemas', () => {
+  it('keeps username, email, and password together in the first step', () => {
+    expect(
+      v.safeParse(RegisterStep1Schema, {
+        username: 'sample_user',
+        email: 'sample@example.com',
+        password: 'StrongPass123!',
+      }).success,
+    ).toBe(true)
+    expect(
+      v.safeParse(RegisterStep1Schema, {
+        username: '',
+        email: 'sample@example.com',
+        password: 'StrongPass123!',
+      }).success,
+    ).toBe(false)
+  })
+
+  it('requires a city and a full school name without abbreviations', () => {
+    expect(v.safeParse(RegisterStep3Schema, { city: 'Kyiv', school_name: '   ' }).success).toBe(
+      false,
+    )
+    const result = v.safeParse(RegisterStep3Schema, {
+      city: 'Kyiv',
+      school_name: '  Official School Name  ',
+    })
+    expect(result.success).toBe(true)
+    if (result.success) expect(result.output.school_name).toBe('Official School Name')
+  })
+
   it('requires at least one social contact', () => {
     expect(
-      v.safeParse(RegisterStep2Schema, { contact_discord: '', contact_telegram: '  ' }).success,
+      v.safeParse(RegisterStep4Schema, { contact_discord: '', contact_telegram: '  ' }).success,
     ).toBe(false)
     expect(
-      v.safeParse(RegisterStep2Schema, { contact_discord: '', contact_telegram: '@player' })
+      v.safeParse(RegisterStep4Schema, { contact_discord: '', contact_telegram: '@player' })
         .success,
     ).toBe(true)
     expect(
-      v.safeParse(RegisterStep2Schema, { contact_discord: 'player', contact_telegram: '' }).success,
+      v.safeParse(RegisterStep4Schema, { contact_discord: 'player', contact_telegram: '' }).success,
     ).toBe(true)
   })
 
   it('requires a valid discovery source', () => {
-    expect(v.safeParse(RegisterStep4Schema, { discovery_source: [] }).success).toBe(false)
+    expect(v.safeParse(RegisterStep6Schema, { discovery_source: [] }).success).toBe(false)
     expect(
-      v.safeParse(RegisterStep4Schema, {
+      v.safeParse(RegisterStep6Schema, {
         discovery_source: [DiscoverySourceOptions[0], DiscoverySourceOptions[1]],
       }).success,
     ).toBe(true)
@@ -33,10 +65,10 @@ describe('registration schemas', () => {
 
   it('requires a code for restricted roles and parses a complete registration', () => {
     expect(
-      v.safeParse(RegisterStep3Schema, { role: 'organizer', activation_code: '' }).success,
+      v.safeParse(RegisterStep5Schema, { role: 'organizer', activation_code: '' }).success,
     ).toBe(false)
     expect(
-      v.safeParse(RegisterStep3Schema, { role: 'organizer', activation_code: 'CODE-123' }).success,
+      v.safeParse(RegisterStep5Schema, { role: 'organizer', activation_code: 'CODE-123' }).success,
     ).toBe(true)
 
     expect(
@@ -49,6 +81,7 @@ describe('registration schemas', () => {
         activation_code: '',
         phone: '+380501234567',
         city: 'Kyiv',
+        school_name: 'Sample School',
         gender: 'female',
         contact_discord: '',
         contact_telegram: 'sample_user',

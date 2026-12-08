@@ -25,6 +25,12 @@ const UsernameSchema = v.pipe(
 const FullNameSchema = v.pipe(v.string(), v.minLength(1, 'Full name cannot be empty'))
 const EmailSchema = v.pipe(v.string(), v.email('Invalid email'))
 const CitySchema = v.pipe(v.string(), v.minLength(2, 'City must be at least 2 characters.'))
+const SchoolNameSchema = v.pipe(
+  v.string(),
+  v.trim(),
+  v.minLength(1, 'Enter the full school name without abbreviations.'),
+  v.maxLength(255, 'School name must be at most 255 characters.'),
+)
 const RoleSchema = v.picklist<UserRole[]>(['admin', 'jury', 'organizer', 'team'])
 const OptionalActivationCodeSchema = v.optional(v.string())
 const GenderSchema = v.picklist(['female', 'male'], 'Select female or male.')
@@ -46,15 +52,22 @@ const DiscoverySourceSchema = v.pipe(
 
 export const RegisterStep1Schema = v.object({
   username: UsernameSchema,
-  full_name: FullNameSchema,
   email: EmailSchema,
   password: PasswordSchema,
+})
+
+export const RegisterStep2Schema = v.object({
+  full_name: FullNameSchema,
   phone: PhoneSchema,
-  city: CitySchema,
   gender: GenderSchema,
 })
 
-export const RegisterStep2Schema = v.pipe(
+export const RegisterStep3Schema = v.object({
+  city: CitySchema,
+  school_name: SchoolNameSchema,
+})
+
+export const RegisterStep4Schema = v.pipe(
   v.object({
     contact_discord: v.string(),
     contact_telegram: v.string(),
@@ -68,7 +81,7 @@ export const RegisterStep2Schema = v.pipe(
   ),
 )
 
-export const RegisterStep3Schema = v.pipe(
+export const RegisterStep5Schema = v.pipe(
   v.object({
     role: RoleSchema,
     activation_code: OptionalActivationCodeSchema,
@@ -82,7 +95,7 @@ export const RegisterStep3Schema = v.pipe(
   ),
 )
 
-export const RegisterStep4Schema = v.object({
+export const RegisterStep6Schema = v.object({
   discovery_source: DiscoverySourceSchema,
 })
 
@@ -91,4 +104,6 @@ export const RegisterSchema = v.intersect([
   RegisterStep2Schema,
   RegisterStep3Schema,
   RegisterStep4Schema,
+  RegisterStep5Schema,
+  RegisterStep6Schema,
 ])

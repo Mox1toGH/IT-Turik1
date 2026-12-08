@@ -415,10 +415,6 @@ export interface RegisterResponse {
 export type RegisterRequestActivationCode = string | null;
 
 export interface RegisterRequest {
-  /**
-   * @minLength 1
-   * @maxLength 150
-   */
   username: string;
   email: string;
   password: string;
@@ -426,18 +422,11 @@ export interface RegisterRequest {
   full_name?: string;
   phone?: string;
   city?: string;
-  gender: 'female' | 'male';
+  school_name: string;
+  gender: string;
   contact_discord: string;
   contact_telegram: string;
-  discovery_source: (
-    | 'Від друзів або однокласників'
-    | 'Від батьків'
-    | 'Із соціальних мереж Star for Life Ukraine'
-    | 'Від громадської або благодійної організації'
-    | 'З інших соціальних мереж або інформаційних ресурсів'
-    | 'Раніше брав(-ла) участь у програмах Star for Life Ukraine'
-    | 'Від учителя/представника школи'
-  )[];
+  discovery_source: string[];
   activation_code?: RegisterRequestActivationCode;
 }
 

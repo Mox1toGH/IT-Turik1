@@ -10,6 +10,7 @@ export interface RegisterFormValues {
   activation_code?: string
   phone: string
   city: string
+  school_name: string
   gender: 'female' | 'male' | ''
   contact_discord: string
   contact_telegram: string

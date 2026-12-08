@@ -277,12 +277,18 @@ def _active_counts() -> dict:
 # TODO: split every api validator into separate file
 def register_user(request, payload: RegisterRequest):
     email = payload.email.strip()
+    city = payload.city.strip()
+    school_name = payload.school_name.strip()
     contact_discord = payload.contact_discord.strip()
     contact_telegram = payload.contact_telegram.strip()
     validation_errors = {}
 
     if not payload.username or len(payload.username) > 150:
         validation_errors['username'] = 'Username must be between 1 and 150 characters.'
+    if not 2 <= len(city) <= 100:
+        validation_errors['city'] = 'City must be between 2 and 100 characters.'
+    if not school_name or len(school_name) > 255:
+        validation_errors['school_name'] = 'Enter a full school name of at most 255 characters.'
 
     try:
         validate_email(email)
@@ -329,7 +335,8 @@ def register_user(request, payload: RegisterRequest):
         role=payload.role,
         full_name=payload.full_name,
         phone=payload.phone,
-        city=payload.city,
+        city=city,
+        school_name=school_name,
         gender=payload.gender,
         contact_discord=contact_discord,
         contact_telegram=contact_telegram,

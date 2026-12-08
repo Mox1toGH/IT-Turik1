@@ -41,8 +41,10 @@
 
         <div class="form-fields">
           <RegisterBasicInfoStep v-if="currentStep === 0" v-model:form="form" />
-          <RegisterSocialLinksStep v-else-if="currentStep === 1" v-model:form="form" />
-          <RegisterRoleStep v-else-if="currentStep === 2" v-model:form="form" />
+          <RegisterProfileStep v-else-if="currentStep === 1" v-model:form="form" />
+          <RegisterSchoolStep v-else-if="currentStep === 2" v-model:form="form" />
+          <RegisterSocialLinksStep v-else-if="currentStep === 3" v-model:form="form" />
+          <RegisterRoleStep v-else-if="currentStep === 4" v-model:form="form" />
           <RegisterDiscoveryStep v-else v-model:form="form" />
         </div>
 
@@ -93,6 +95,8 @@ import UiCard from '@/components/ui/UiCard'
 import RegisterBasicInfoStep from '../components/registration/RegisterBasicInfoStep.vue'
 import RegisterDiscoveryStep from '../components/registration/RegisterDiscoveryStep.vue'
 import RegisterRoleStep from '../components/registration/RegisterRoleStep.vue'
+import RegisterProfileStep from '../components/registration/RegisterProfileStep.vue'
+import RegisterSchoolStep from '../components/registration/RegisterSchoolStep.vue'
 import RegisterSocialLinksStep from '../components/registration/RegisterSocialLinksStep.vue'
 import { useNotification } from '@/composables/useNotification'
 import { useForm } from '@/composables/useForm'
@@ -103,6 +107,8 @@ import {
   RegisterStep2Schema,
   RegisterStep3Schema,
   RegisterStep4Schema,
+  RegisterStep5Schema,
+  RegisterStep6Schema,
 } from '@/schemas/auth.schema'
 import { useRegisterUser, type GoogleAuthMutationResult } from '@/api/accounts/accounts'
 import { useRouter } from 'vue-router'
@@ -117,6 +123,7 @@ const form = useForm<RegisterFormValues>(RegisterSchema, {
   activation_code: '',
   phone: '',
   city: '',
+  school_name: '',
   gender: '',
   contact_discord: '',
   contact_telegram: '',
@@ -124,7 +131,9 @@ const form = useForm<RegisterFormValues>(RegisterSchema, {
 })
 
 const steps = [
-  { title: 'Basic information', description: 'Tell us a little about yourself.' },
+  { title: 'Account details', description: 'Choose your username and secure your account.' },
+  { title: 'Personal information', description: 'Tell us a little about yourself.' },
+  { title: 'School details', description: 'Tell us where you study.' },
   { title: 'Social links', description: 'Add at least one way for your team to contact you.' },
   {
     title: 'Choose your role',
@@ -140,9 +149,13 @@ const stepSchemas = [
   RegisterStep2Schema,
   RegisterStep3Schema,
   RegisterStep4Schema,
+  RegisterStep5Schema,
+  RegisterStep6Schema,
 ]
 const stepFields: Array<Array<keyof RegisterFormValues>> = [
-  ['username', 'full_name', 'email', 'password', 'phone', 'city', 'gender'],
+  ['username', 'email', 'password'],
+  ['full_name', 'phone', 'gender'],
+  ['city', 'school_name'],
   ['contact_discord', 'contact_telegram'],
   ['role', 'activation_code'],
   ['discovery_source'],

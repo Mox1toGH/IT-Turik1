@@ -27,6 +27,7 @@ class User(AbstractUser):
     full_name = models.CharField(max_length=255, blank=True)
     phone = models.CharField(max_length=20, blank=True)
     city = models.CharField(max_length=100, blank=True)
+    school_name = models.CharField(max_length=255, blank=True)
     gender = models.CharField(max_length=10, choices=GENDER_CHOICES, blank=True)
     contact_discord = models.CharField(max_length=100, blank=True)
     contact_telegram = models.CharField(max_length=100, blank=True)

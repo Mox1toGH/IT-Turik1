@@ -146,6 +146,7 @@ class RoleRegistrationTests(APITestCase):
             'full_name': 'Test User',
             'phone': '+380501234567',
             'city': 'Kyiv',
+            'school_name': 'Example Secondary School',
             'gender': 'female',
             'contact_discord': '',
             'contact_telegram': 'test_user',
@@ -154,7 +155,11 @@ class RoleRegistrationTests(APITestCase):
         }
 
     def test_team_member_registration_does_not_require_code(self):
-        response = self.client.post(self.register_url, self.registration_data(), format='json')
+        response = self.client.post(
+            self.register_url,
+            self.registration_data(school_name=' Example Secondary School '),
+            format='json',
+        )
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(len(mail.outbox), 1)
         self.assertEqual(mail.outbox[0].content_subtype, 'html')
@@ -162,6 +167,7 @@ class RoleRegistrationTests(APITestCase):
         self.assertIn('TournamentOS', mail.outbox[0].body)
         user = User.objects.get(username='u')
         self.assertEqual(user.gender, 'female')
+        self.assertEqual(user.school_name, 'Example Secondary School')
         self.assertEqual(user.contact_telegram, 'test_user')
         self.assertEqual(user.discovery_source, ['Від друзів або однокласників', 'Від батьків'])
 
@@ -172,6 +178,16 @@ class RoleRegistrationTests(APITestCase):
             format='json',
         )
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertFalse(User.objects.filter(username='u').exists())
+
+    def test_registration_requires_a_full_school_name(self):
+        response = self.client.post(
+            self.register_url,
+            self.registration_data(school_name='   '),
+            format='json',
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('school_name', response.json()['details'])
         self.assertFalse(User.objects.filter(username='u').exists())
 
     def test_registration_trims_email_and_social_contacts(self):

@@ -42,6 +42,7 @@ class RegisterRequest(Schema):
     full_name: str = ''
     phone: str = ''
     city: str = ''
+    school_name: str
     gender: str
     contact_discord: str
     contact_telegram: str
