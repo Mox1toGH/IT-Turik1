@@ -17,12 +17,20 @@ class User(AbstractUser):
         ('jury', 'Jury'),
         ('organizer', 'Organizer'),
     )
+    GENDER_CHOICES = (
+        ('female', 'Female'),
+        ('male', 'Male'),
+    )
 
     role = models.CharField(max_length=20, choices=ROLE_CHOICES, default='team')
     needs_onboarding = models.BooleanField(default=False)
     full_name = models.CharField(max_length=255, blank=True)
     phone = models.CharField(max_length=20, blank=True)
     city = models.CharField(max_length=100, blank=True)
+    gender = models.CharField(max_length=10, choices=GENDER_CHOICES, blank=True)
+    contact_discord = models.CharField(max_length=100, blank=True)
+    contact_telegram = models.CharField(max_length=100, blank=True)
+    discovery_source = models.JSONField(default=list, blank=True)
     avatar = models.ImageField(upload_to='avatars/', blank=True, null=True)
     email = models.EmailField(unique=True)
     google_calendar_token = models.JSONField(blank=True, null=True)

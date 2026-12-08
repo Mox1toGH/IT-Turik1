@@ -17,220 +17,181 @@
 
     <div class="auth-rule" aria-hidden="true"></div>
 
-    <div>
-      <ui-card class="register-card">
-        <div v-if="isSuccess" class="notice success">
-          Registration completed. Check <strong>{{ form.fields.value.email }}</strong> to activate
-          your account.
+    <ui-card class="register-card">
+      <div v-if="isSuccess" class="notice success">
+        Registration completed. Check <strong>{{ form.fields.value.email }}</strong> to activate
+        your account.
+      </div>
+
+      <form v-else novalidate class="register-form" @submit.prevent="handleStepSubmit">
+        <div class="step-heading">
+          <div class="step-count">Step {{ currentStep + 1 }} of {{ steps.length }}</div>
+          <h2>{{ activeStep.title }}</h2>
+          <p>{{ activeStep.description }}</p>
+        </div>
+        <div
+          class="progress-track"
+          role="progressbar"
+          :aria-valuenow="currentStep + 1"
+          aria-valuemin="1"
+          :aria-valuemax="steps.length"
+        >
+          <span :style="{ width: `${((currentStep + 1) / steps.length) * 100}%` }"></span>
         </div>
 
-        <form v-else novalidate @submit.prevent="handleRegister" class="register-form">
-          <div class="register-fields">
-            <div class="form-grid">
-              <label class="form-item">
-                <p class="form-label">Username</p>
-                <ui-input
-                  v-model="form.fields.value.username"
-                  @blur="form.validateField('username')"
-                  placeholder="johndoe"
-                  required
-                  :is-invalid="!!form.errors.value.username"
-                />
-                <small v-if="form.errors.value.username" class="text-error">{{
-                  form.errors.value.username
-                }}</small>
-              </label>
+        <div class="form-fields">
+          <RegisterBasicInfoStep v-if="currentStep === 0" v-model:form="form" />
+          <RegisterSocialLinksStep v-else-if="currentStep === 1" v-model:form="form" />
+          <RegisterRoleStep v-else-if="currentStep === 2" v-model:form="form" />
+          <RegisterDiscoveryStep v-else v-model:form="form" />
+        </div>
 
-              <label class="form-item">
-                <p class="form-label">Email</p>
-                <ui-input
-                  v-model="form.fields.value.email"
-                  @blur="form.validateField('email')"
-                  :is-invalid="!!form.errors.value.email"
-                  placeholder="name@mail.com"
-                  required
-                />
-                <small v-if="form.errors.value.email" class="text-error">{{
-                  form.errors.value.email
-                }}</small>
-              </label>
-
-              <label class="form-item">
-                <p class="form-label">Password</p>
-                <ui-password-field
-                  v-model="form.fields.value.password"
-                  autocomplete="new-password"
-                  :is-invalid="!!form.errors.value.password"
-                  placeholder="********"
-                  required
-                  @blur="form.validateField('password')"
-                />
-                <small v-if="form.errors.value.password" class="text-error">{{
-                  form.errors.value.password
-                }}</small>
-              </label>
-
-              <label class="form-item">
-                <p class="form-label">Role</p>
-                <ui-select
-                  v-model="form.fields.value.role"
-                  @blur="form.validateField('role')"
-                  :options="roleOptions"
-                  class="select-control"
-                />
-              </label>
-            </div>
-
-            <label v-if="isRestrictedRole" class="form-item">
-              <p class="form-label full-width">Activation code</p>
-              <ui-input
-                v-model="form.fields.value.activation_code"
-                @blur="form.validateField('activation_code')"
-                :is-invalid="!!form.errors.value.activation_code"
-                placeholder="Enter one-time activation code"
-                required
-              />
-              <small v-if="form.errors.value.activation_code" class="text-error">{{
-                form.errors.value.activation_code
-              }}</small>
-            </label>
-
-            <div class="profile-fields">
-              <label class="form-item">
-                <p class="form-label full-width">Full name</p>
-                <ui-input
-                  v-model="form.fields.value.full_name"
-                  :is-invalid="!!form.errors.value.full_name"
-                  placeholder="John Doe"
-                  @blur="form.validateField('full_name')"
-                />
-                <small v-if="form.errors.value.full_name" class="text-error">{{
-                  form.errors.value.full_name
-                }}</small>
-              </label>
-
-              <div class="form-grid">
-                <label class="form-item">
-                  <p class="form-label">Phone</p>
-                  <phone-field
-                    v-model="form.fields.value.phone"
-                    :is-invalid="!!form.errors.value.phone"
-                    @blur="form.validateField('phone')"
-                  />
-                  <small class="text-muted">Ukrainian number, e.g. +380 50 123 45 67</small>
-                  <small v-if="form.errors.value.phone" class="text-error">{{
-                    form.errors.value.phone
-                  }}</small>
-                </label>
-
-                <label class="form-item">
-                  <p class="form-label">City</p>
-                  <ui-input
-                    v-model="form.fields.value.city"
-                    @blur="form.validateField('city')"
-                    :is-invalid="!!form.errors.value.city"
-                    placeholder="Kyiv"
-                  />
-                  <small v-if="form.errors.value.city" class="text-error">{{
-                    form.errors.value.city
-                  }}</small>
-                </label>
-              </div>
-            </div>
-          </div>
-
-          <ui-button type="submit" class="submit-btn" :disabled="isLoading">
-            {{ isLoading ? 'Creating account...' : 'Create account' }}
+        <div class="step-actions">
+          <ui-button
+            v-if="currentStep > 0"
+            type="button"
+            variant="secondary"
+            class="back-btn"
+            @click="goToPreviousStep"
+          >
+            Back
           </ui-button>
+          <ui-button type="submit" class="submit-btn" :disabled="isLoading">
+            {{
+              isLoading
+                ? 'Creating account...'
+                : currentStep === steps.length - 1
+                  ? 'Create account'
+                  : 'Next'
+            }}
+          </ui-button>
+        </div>
 
-          <GoogleAuthButton divider-label="or sign up with" @success="saveTokensAndRedirect" />
-        </form>
+        <GoogleAuthButton
+          v-if="currentStep === 0"
+          divider-label="or sign up with"
+          @success="saveTokensAndRedirect"
+        />
+      </form>
 
-        <template #footer>
-          <p class="auth-link">
-            Already have an account?
-            <router-link to="/login">Sign in</router-link>
-          </p>
-        </template>
-      </ui-card>
-    </div>
+      <template #footer>
+        <p class="auth-link">
+          Already have an account?
+          <router-link to="/login">Sign in</router-link>
+        </p>
+      </template>
+    </ui-card>
   </section>
 </template>
 
 <script setup lang="ts">
-import { computed, watch } from 'vue'
+import { computed, ref } from 'vue'
+import * as v from 'valibot'
 import GoogleAuthButton from '@/components/shared/GoogleAuthButton.vue'
-import PhoneField from '@/components/shared/PhoneField.vue'
 import UiButton from '@/components/ui/UiButton'
 import UiCard from '@/components/ui/UiCard'
-import UiInput from '@/components/ui/UiInput'
-import UiPasswordField from '@/components/ui/UiPasswordField'
-import UiSelect from '@/components/ui/UiSelect'
+import RegisterBasicInfoStep from '../components/registration/RegisterBasicInfoStep.vue'
+import RegisterDiscoveryStep from '../components/registration/RegisterDiscoveryStep.vue'
+import RegisterRoleStep from '../components/registration/RegisterRoleStep.vue'
+import RegisterSocialLinksStep from '../components/registration/RegisterSocialLinksStep.vue'
 import { useNotification } from '@/composables/useNotification'
-import { useUserStore } from '@/stores/user'
 import { useForm } from '@/composables/useForm'
-import { RegisterSchema } from '@/schemas/auth.schema'
+import { useUserStore } from '@/stores/user'
+import {
+  RegisterSchema,
+  RegisterStep1Schema,
+  RegisterStep2Schema,
+  RegisterStep3Schema,
+  RegisterStep4Schema,
+} from '@/schemas/auth.schema'
 import { useRegisterUser, type GoogleAuthMutationResult } from '@/api/accounts/accounts'
 import { useRouter } from 'vue-router'
-import type { UserRole } from '@/api/backendAPINinja.schemas'
-
-interface RegisterFormValues {
-  username: string
-  full_name: string
-  email: string
-  password: string
-  role: UserRole
-  activation_code?: string
-  phone: string
-  city: string
-}
+import type { RegisterFormValues } from '../types'
 
 const form = useForm<RegisterFormValues>(RegisterSchema, {
   username: '',
+  full_name: '',
   email: '',
   password: '',
   role: 'team',
-  activation_code: undefined,
-  full_name: '',
+  activation_code: '',
   phone: '',
   city: '',
+  gender: '',
+  contact_discord: '',
+  contact_telegram: '',
+  discovery_source: [],
 })
 
+const steps = [
+  { title: 'Basic information', description: 'Tell us a little about yourself.' },
+  { title: 'Social links', description: 'Add at least one way for your team to contact you.' },
+  {
+    title: 'Choose your role',
+    description: 'Select your platform role and provide a code if needed.',
+  },
+  {
+    title: 'How you found us',
+    description: 'Let us know how you heard about Star for Life Ukraine.',
+  },
+]
+const stepSchemas = [
+  RegisterStep1Schema,
+  RegisterStep2Schema,
+  RegisterStep3Schema,
+  RegisterStep4Schema,
+]
+const stepFields: Array<Array<keyof RegisterFormValues>> = [
+  ['username', 'full_name', 'email', 'password', 'phone', 'city', 'gender'],
+  ['contact_discord', 'contact_telegram'],
+  ['role', 'activation_code'],
+  ['discovery_source'],
+]
+
+const currentStep = ref(0)
+const activeStep = computed(() => steps[currentStep.value]!)
 const storage = useUserStore()
 const router = useRouter()
 const { showNotification } = useNotification()
-
 const { mutate: register, isPending: isLoading, isSuccess } = useRegisterUser()
 
-const restrictedRoles = ['jury', 'organizer', 'admin']
-const roleOptions = [
-  { value: 'team', label: 'Team Member' },
-  { value: 'organizer', label: 'Organizer' },
-  { value: 'jury', label: 'Jury' },
-  { value: 'admin', label: 'Admin' },
-]
+function validateStep() {
+  const fieldNames = stepFields[currentStep.value]!
+  const nextErrors = { ...form.errors.value }
+  for (const field of fieldNames) delete nextErrors[field]
+  form.errors.value = nextErrors
 
-const isRestrictedRole = computed(() => restrictedRoles.includes(form.fields.value.role))
+  const result = v.safeParse(stepSchemas[currentStep.value]!, form.fields.value)
+  if (result.success) return true
 
-watch(
-  () => form.fields.value.role,
-  (newRole) => {
-    if (!restrictedRoles.includes(newRole)) {
-      form.fields.value.activation_code = ''
+  for (const issue of result.issues) {
+    const field = v.getDotPath(issue)
+    if (field && fieldNames.some((fieldName) => fieldName === field)) {
+      form.setError(field, issue.message)
     }
-  },
-)
-
-function saveTokensAndRedirect(data: GoogleAuthMutationResult) {
-  storage.setSession({ authenticated: true, onboarding_required: data.onboarding_required })
-  router.push('/')
+  }
+  return false
 }
 
-function handleRegister() {
-  if (!form.validate()) return
+function goToPreviousStep() {
+  if (currentStep.value > 0) currentStep.value -= 1
+}
+
+function handleStepSubmit() {
+  if (!validateStep()) return
+  if (currentStep.value < steps.length - 1) {
+    currentStep.value += 1
+    return
+  }
+
+  const result = v.safeParse(RegisterSchema, form.fields.value)
+  if (!result.success) {
+    form.validate()
+    return
+  }
 
   register(
-    { data: form.fields.value },
+    { data: { ...result.output, activation_code: result.output.activation_code || null } },
     {
       onError: (error) => {
         for (const [field, message] of Object.entries(error.details || {})) {
@@ -241,6 +202,11 @@ function handleRegister() {
       },
     },
   )
+}
+
+function saveTokensAndRedirect(data: GoogleAuthMutationResult) {
+  storage.setSession({ authenticated: true, onboarding_required: data.onboarding_required })
+  router.push('/')
 }
 </script>
 
@@ -316,28 +282,58 @@ function handleRegister() {
 .register-form {
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
+  gap: 1rem;
 }
 
-.register-fields,
-.profile-fields {
+.step-heading {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.step-heading h2,
+.step-heading p {
+  margin: 0;
+}
+
+.step-heading h2 {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+}
+
+.step-heading p,
+.step-count {
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+}
+
+.step-count {
+  font-weight: 700;
+}
+
+.progress-track {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--border);
+}
+
+.progress-track span {
+  display: block;
+  height: 100%;
+  background: var(--primary);
+  transition: width 0.2s ease;
+}
+
+.form-fields {
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.step-actions {
   display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
-}
-
-.full-width {
-  grid-column: 1 / -1;
-}
-
-.submit-btn {
-  width: 100%;
-}
-
-@media (max-width: 760px) {
-  .form-grid {
-    grid-template-columns: 1fr;
-  }
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
 }
 
 @media (max-width: 760px) {

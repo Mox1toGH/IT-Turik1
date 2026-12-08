@@ -1,4 +1,5 @@
 from django.core import mail
+from django.core.cache import cache
 from django.test import override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -133,21 +134,86 @@ class RoleRegistrationTests(APITestCase):
     register_url = reverse('ninja-api:register')
     role_codes_url = reverse('ninja-api:role_codes_admin')
 
+    def setUp(self):
+        cache.clear()
+
+    def registration_data(self, **overrides):
+        return {
+            'username': 'u',
+            'email': 'u@e.com',
+            'password': 'Pass123!',
+            'role': 'team',
+            'full_name': 'Test User',
+            'phone': '+380501234567',
+            'city': 'Kyiv',
+            'gender': 'female',
+            'contact_discord': '',
+            'contact_telegram': 'test_user',
+            'discovery_source': ['Від друзів або однокласників', 'Від батьків'],
+            **overrides,
+        }
+
     def test_team_member_registration_does_not_require_code(self):
-        response = self.client.post(self.register_url, {'username': 'u', 'email': 'u@e.com', 'password': 'Pass123!', 'role': 'team'}, format='json')
+        response = self.client.post(self.register_url, self.registration_data(), format='json')
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(len(mail.outbox), 1)
         self.assertEqual(mail.outbox[0].content_subtype, 'html')
         self.assertIn('Account activation', mail.outbox[0].body)
         self.assertIn('TournamentOS', mail.outbox[0].body)
+        user = User.objects.get(username='u')
+        self.assertEqual(user.gender, 'female')
+        self.assertEqual(user.contact_telegram, 'test_user')
+        self.assertEqual(user.discovery_source, ['Від друзів або однокласників', 'Від батьків'])
+
+    def test_registration_requires_at_least_one_social_contact(self):
+        response = self.client.post(
+            self.register_url,
+            self.registration_data(contact_telegram='', contact_discord='  '),
+            format='json',
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertFalse(User.objects.filter(username='u').exists())
+
+    def test_registration_trims_email_and_social_contacts(self):
+        response = self.client.post(
+            self.register_url,
+            self.registration_data(email=' u@e.com ', contact_telegram=' test_user '),
+            format='json',
+        )
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        user = User.objects.get(username='u')
+        self.assertEqual(user.email, 'u@e.com')
+        self.assertEqual(user.contact_telegram, 'test_user')
+
+    def test_registration_rejects_invalid_email(self):
+        response = self.client.post(
+            self.register_url,
+            self.registration_data(email='not-an-email'),
+            format='json',
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('email', response.json()['details'])
+
+    def test_registration_rejects_unknown_discovery_source(self):
+        response = self.client.post(
+            self.register_url,
+            self.registration_data(discovery_source=['Unknown source']),
+            format='json',
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('discovery_source', response.json()['details'])
 
     def test_restricted_role_registration_requires_activation_code(self):
-        response = self.client.post(self.register_url, {'username': 'j', 'email': 'j@e.com', 'password': 'Pass123!', 'role': 'jury'}, format='json')
+        response = self.client.post(
+            self.register_url,
+            self.registration_data(username='j', email='j@e.com', role='jury'),
+            format='json',
+        )
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_restricted_role_registration_consumes_code_once(self):
         code = RoleActivationCode.objects.create(code='CODE', role='jury')
-        payload = {'username': 'j1', 'email': 'j1@e.com', 'password': 'Pass123!', 'role': 'jury', 'activation_code': 'CODE'}
+        payload = self.registration_data(username='j1', email='j1@e.com', role='jury', activation_code='CODE')
         response = self.client.post(self.register_url, payload, format='json')
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         response = self.client.post(self.register_url, payload.update({'username': 'j2', 'email': 'j2@e.com'}) or payload, format='json')
@@ -155,7 +221,11 @@ class RoleRegistrationTests(APITestCase):
 
     def test_admin_role_registration_elevates_to_superuser(self):
         RoleActivationCode.objects.create(code='ADMIN', role='admin')
-        response = self.client.post(self.register_url, {'username': 'a', 'email': 'a@e.com', 'password': 'Pass123!', 'role': 'admin', 'activation_code': 'ADMIN'}, format='json')
+        response = self.client.post(
+            self.register_url,
+            self.registration_data(username='a', email='a@e.com', role='admin', activation_code='ADMIN'),
+            format='json',
+        )
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         user = User.objects.get(username='a')
         self.assertTrue(user.is_superuser)

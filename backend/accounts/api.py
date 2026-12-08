@@ -10,6 +10,7 @@ from django.contrib.auth import authenticate
 from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth.tokens import default_token_generator
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.core.validators import validate_email
 from django.db import transaction
 from django.db.models import Count, Q
 from django.http import JsonResponse
@@ -96,6 +97,17 @@ from .schemas import (
 )
 
 router = Router(tags=['accounts'])
+
+GENDER_OPTIONS = {'female', 'male'}
+DISCOVERY_SOURCE_OPTIONS = {
+    'Від друзів або однокласників',
+    'Від батьків',
+    'Із соціальних мереж Star for Life Ukraine',
+    'Від громадської або благодійної організації',
+    'З інших соціальних мереж або інформаційних ресурсів',
+    'Раніше брав(-ла) участь у програмах Star for Life Ukraine',
+    'Від учителя/представника школи',
+}
 
 
 @router.get('/csrf', auth=None, operation_id='getCsrfToken')
@@ -261,7 +273,38 @@ def _active_counts() -> dict:
     url_name="register",
     response={201: RegisterResponse, 400: ErrorResponse},
 )
+
+# TODO: split every api validator into separate file
 def register_user(request, payload: RegisterRequest):
+    email = payload.email.strip()
+    contact_discord = payload.contact_discord.strip()
+    contact_telegram = payload.contact_telegram.strip()
+    validation_errors = {}
+
+    if not payload.username or len(payload.username) > 150:
+        validation_errors['username'] = 'Username must be between 1 and 150 characters.'
+
+    try:
+        validate_email(email)
+    except DjangoValidationError:
+        validation_errors['email'] = 'Enter a valid email address.'
+
+    if len(contact_discord) > 100:
+        validation_errors['contact_discord'] = 'Discord contact must be at most 100 characters.'
+    if len(contact_telegram) > 100:
+        validation_errors['contact_telegram'] = 'Telegram contact must be at most 100 characters.'
+    if not contact_discord and not contact_telegram:
+        validation_errors['contact_telegram'] = 'Provide at least one Discord or Telegram contact.'
+    if payload.gender not in GENDER_OPTIONS:
+        validation_errors['gender'] = 'Select female or male.'
+    if not payload.discovery_source:
+        validation_errors['discovery_source'] = 'Select at least one way you heard about us.'
+    elif any(source not in DISCOVERY_SOURCE_OPTIONS for source in payload.discovery_source):
+        validation_errors['discovery_source'] = 'Select valid ways you heard about us.'
+
+    if validation_errors:
+        raise_api_error(HTTPStatus.BAD_REQUEST, 'Validation failed.', validation_errors)
+
     if User.objects.filter(username__iexact=payload.username).exists():
         raise_api_error(
             HTTPStatus.BAD_REQUEST,
@@ -271,7 +314,7 @@ def register_user(request, payload: RegisterRequest):
             },
         )
 
-    if User.objects.filter(email__iexact=payload.email).exists():
+    if User.objects.filter(email__iexact=email).exists():
         raise_api_error(
             HTTPStatus.BAD_REQUEST,
             "Validation failed.",
@@ -282,11 +325,15 @@ def register_user(request, payload: RegisterRequest):
 
     user = User(
         username=payload.username,
-        email=payload.email,
+        email=email,
         role=payload.role,
         full_name=payload.full_name,
         phone=payload.phone,
         city=payload.city,
+        gender=payload.gender,
+        contact_discord=contact_discord,
+        contact_telegram=contact_telegram,
+        discovery_source=payload.discovery_source,
         is_active=False,
     )
     _check_password_or_400(payload.password, user)

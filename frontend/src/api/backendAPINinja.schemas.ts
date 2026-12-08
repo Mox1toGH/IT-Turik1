@@ -426,6 +426,18 @@ export interface RegisterRequest {
   full_name?: string;
   phone?: string;
   city?: string;
+  gender: 'female' | 'male';
+  contact_discord: string;
+  contact_telegram: string;
+  discovery_source: (
+    | 'Від друзів або однокласників'
+    | 'Від батьків'
+    | 'Із соціальних мереж Star for Life Ukraine'
+    | 'Від громадської або благодійної організації'
+    | 'З інших соціальних мереж або інформаційних ресурсів'
+    | 'Раніше брав(-ла) участь у програмах Star for Life Ukraine'
+    | 'Від учителя/представника школи'
+  )[];
   activation_code?: RegisterRequestActivationCode;
 }
 

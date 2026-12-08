@@ -16,19 +16,79 @@ export const LoginSchema = v.object({
   password: v.pipe(v.string(), v.minLength(1, 'Password cannot be empty')),
 })
 
-export const RegisterSchema = v.object({
-  username: v.pipe(
-    v.string(),
-    v.minLength(3, 'Username must be at least 3 characters.'),
-    v.regex(/^[A-Za-z0-9@.+_-]+$/, 'Use letters, numbers, and @ . + - _ only.'),
-  ),
-  activation_code: v.optional(
-    v.pipe(v.string(), v.trim(), v.minLength(1, 'Activation code cannot be empty')),
-  ),
-  full_name: v.pipe(v.string(), v.minLength(1, 'Full name cannot be empty')),
-  email: v.pipe(v.string(), v.email('Invalid email')),
+const UsernameSchema = v.pipe(
+  v.string(),
+  v.minLength(3, 'Username must be at least 3 characters.'),
+  v.regex(/^[A-Za-z0-9@.+_-]+$/, 'Use letters, numbers, and @ . + - _ only.'),
+)
+
+const FullNameSchema = v.pipe(v.string(), v.minLength(1, 'Full name cannot be empty'))
+const EmailSchema = v.pipe(v.string(), v.email('Invalid email'))
+const CitySchema = v.pipe(v.string(), v.minLength(2, 'City must be at least 2 characters.'))
+const RoleSchema = v.picklist<UserRole[]>(['admin', 'jury', 'organizer', 'team'])
+const OptionalActivationCodeSchema = v.optional(v.string())
+const GenderSchema = v.picklist(['female', 'male'], 'Select female or male.')
+
+export const DiscoverySourceOptions = [
+  'Від друзів або однокласників',
+  'Від батьків',
+  'Із соціальних мереж Star for Life Ukraine',
+  'Від громадської або благодійної організації',
+  'З інших соціальних мереж або інформаційних ресурсів',
+  'Раніше брав(-ла) участь у програмах Star for Life Ukraine',
+  'Від учителя/представника школи',
+] as const
+
+const DiscoverySourceSchema = v.pipe(
+  v.array(v.picklist(DiscoverySourceOptions)),
+  v.minLength(1, 'Select at least one way you heard about us.'),
+)
+
+export const RegisterStep1Schema = v.object({
+  username: UsernameSchema,
+  full_name: FullNameSchema,
+  email: EmailSchema,
   password: PasswordSchema,
-  role: v.picklist<UserRole[]>(['admin', 'jury', 'organizer', 'team']),
   phone: PhoneSchema,
-  city: v.pipe(v.string(), v.minLength(2, 'City must be at least 2 characters.')),
+  city: CitySchema,
+  gender: GenderSchema,
 })
+
+export const RegisterStep2Schema = v.pipe(
+  v.object({
+    contact_discord: v.string(),
+    contact_telegram: v.string(),
+  }),
+  v.forward(
+    v.check(
+      (input) => Boolean(input.contact_discord.trim() || input.contact_telegram.trim()),
+      'Add at least one contact method: Discord or Telegram.',
+    ),
+    ['contact_telegram'],
+  ),
+)
+
+export const RegisterStep3Schema = v.pipe(
+  v.object({
+    role: RoleSchema,
+    activation_code: OptionalActivationCodeSchema,
+  }),
+  v.forward(
+    v.check(
+      (input) => input.role === 'team' || Boolean(input.activation_code?.trim()),
+      'Activation code is required for this role.',
+    ),
+    ['activation_code'],
+  ),
+)
+
+export const RegisterStep4Schema = v.object({
+  discovery_source: DiscoverySourceSchema,
+})
+
+export const RegisterSchema = v.intersect([
+  RegisterStep1Schema,
+  RegisterStep2Schema,
+  RegisterStep3Schema,
+  RegisterStep4Schema,
+])
