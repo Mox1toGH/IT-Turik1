@@ -33,6 +33,7 @@ from backend.auth_throttling import (
     PasswordResetIPThrottle,
     PasswordResetIdentityThrottle,
     RegisterIPThrottle,
+    UsernameAvailabilityIPThrottle,
 )
 from backend.media import absolute_media_url
 from backend.uploads import validate_and_clean_image
@@ -89,6 +90,7 @@ from .schemas import (
     RoleActivationCodeResponse,
     TeamUserListResponse,
     TokenRefreshResponse,
+    UsernameAvailabilityResponse,
     UserAvatarResponse,
     UserListFilters,
     UpdateUserProfileResponse,
@@ -264,6 +266,27 @@ def _active_counts() -> dict:
 # --------------------------------------------------------------------------
 # Registration / activation / auth
 # --------------------------------------------------------------------------
+
+@router.get(
+    '/username-availability',
+    auth=None,
+    throttle=[UsernameAvailabilityIPThrottle(settings.AUTH_USERNAME_CHECK_IP_RATE)],
+    operation_id='checkUsernameAvailability',
+    url_name='username_availability',
+    response={200: UsernameAvailabilityResponse, 400: ErrorResponse},
+)
+def check_username_availability(request, username: str):
+    if not username or len(username) > 150:
+        raise_api_error(
+            HTTPStatus.BAD_REQUEST,
+            'Validation failed.',
+            {'username': 'Username must be between 1 and 150 characters.'},
+        )
+
+    return {
+        'available': not User.objects.filter(username__iexact=username).exists(),
+    }
+
 
 @router.post(
     '/register',

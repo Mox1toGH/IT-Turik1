@@ -60,7 +60,8 @@ LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO").upper()
 # configured with REDIS_URL). Rates use Django Ninja's number/period format.
 AUTH_LOGIN_RATE = os.getenv("AUTH_LOGIN_RATE", "5/min")
 AUTH_LOGIN_IP_RATE = os.getenv("AUTH_LOGIN_IP_RATE", "30/min")
-AUTH_REGISTER_IP_RATE = os.getenv("AUTH_REGISTER_IP_RATE", "5/hour")
+AUTH_USERNAME_CHECK_IP_RATE = os.getenv("AUTH_USERNAME_CHECK_IP_RATE", "60/min")
+AUTH_REGISTER_IP_RATE = os.getenv("AUTH_REGISTER_IP_RATE", "10/hour")
 AUTH_PASSWORD_RESET_RATE = os.getenv("AUTH_PASSWORD_RESET_RATE", "3/hour")
 AUTH_PASSWORD_RESET_IP_RATE = os.getenv("AUTH_PASSWORD_RESET_IP_RATE", "10/hour")
 AUTH_PASSWORD_RESET_CONFIRM_IP_RATE = os.getenv(

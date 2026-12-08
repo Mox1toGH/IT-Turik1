@@ -40,7 +40,12 @@
         </div>
 
         <div class="form-fields">
-          <RegisterBasicInfoStep v-if="currentStep === 0" v-model:form="form" />
+          <RegisterBasicInfoStep
+            v-if="currentStep === 0"
+            v-model:form="form"
+            :username-availability="usernameAvailability"
+            @username-blur="checkUsernameAvailability"
+          />
           <RegisterProfileStep v-else-if="currentStep === 1" v-model:form="form" />
           <RegisterSchoolStep v-else-if="currentStep === 2" v-model:form="form" />
           <RegisterSocialLinksStep v-else-if="currentStep === 3" v-model:form="form" />
@@ -110,7 +115,11 @@ import {
   RegisterStep5Schema,
   RegisterStep6Schema,
 } from '@/schemas/auth.schema'
-import { useRegisterUser, type GoogleAuthMutationResult } from '@/api/accounts/accounts'
+import {
+  checkUsernameAvailability as requestUsernameAvailability,
+  useRegisterUser,
+  type GoogleAuthMutationResult,
+} from '@/api/accounts/accounts'
 import { useRouter } from 'vue-router'
 import type { RegisterFormValues } from '../types'
 
@@ -168,6 +177,112 @@ const router = useRouter()
 const { showNotification } = useNotification()
 const { mutate: register, isPending: isLoading, isSuccess } = useRegisterUser()
 
+type UsernameStatus = 'checking' | 'available' | 'taken' | 'error'
+
+let checkedUsername: { value: string; available: boolean } | undefined
+let pendingUsernameCheck: { value: string; promise: Promise<boolean> } | undefined
+const usernameAvailability = ref<{
+  username: string
+  status: UsernameStatus
+  message?: string
+} | null>(null)
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
+}
+
+function getUsernameCheckFailureMessage(error: unknown): string {
+  if (!isRecord(error)) {
+    return 'The username check failed unexpectedly. Please try again.'
+  }
+
+  const axiosError = isRecord(error._axiosError) ? error._axiosError : error
+  const statusCode =
+    isRecord(axiosError.response) && typeof axiosError.response.status === 'number'
+      ? axiosError.response.status
+      : null
+  const errorCode = typeof axiosError.code === 'string' ? axiosError.code : null
+
+  if (errorCode === 'ECONNABORTED' || errorCode === 'ETIMEDOUT') {
+    return 'The username check timed out before the server responded. Please try again.'
+  }
+  if (
+    error.code === 'network_error' ||
+    (statusCode === null && (errorCode === 'ERR_NETWORK' || 'request' in axiosError))
+  ) {
+    return "We couldn't reach the server to check your username. Check your internet connection and try again."
+  }
+  if (statusCode === 429 && typeof error.message === 'string') {
+    return error.message
+  }
+  if (statusCode !== null && statusCode >= 500) {
+    return 'The server encountered an error while checking your username. Please try again in a moment.'
+  }
+
+  const details = isRecord(error.details) ? error.details.username : null
+  if (typeof details === 'string') {
+    return `The server couldn't check this username: ${details}`
+  }
+  if (Array.isArray(details)) {
+    const messages = details.filter((detail): detail is string => typeof detail === 'string')
+    if (messages.length) return `The server couldn't check this username: ${messages.join(' ')}`
+  }
+  if (statusCode !== null) {
+    return `The username check was rejected by the server (HTTP ${statusCode}). Please review the username and try again.`
+  }
+
+  return 'The username check failed unexpectedly. Please try again.'
+}
+
+async function checkUsernameAvailability() {
+  form.validateField('username')
+  if (form.errors.value.username) {
+    usernameAvailability.value = null
+    return false
+  }
+
+  const username = form.fields.value.username.trim()
+  if (checkedUsername?.value === username) {
+    usernameAvailability.value = {
+      username,
+      status: checkedUsername.available ? 'available' : 'taken',
+    }
+    if (!checkedUsername.available) {
+      form.setError('username', 'This username is already taken.')
+    }
+    return checkedUsername.available
+  }
+  if (pendingUsernameCheck?.value === username) {
+    usernameAvailability.value = { username, status: 'checking' }
+    return pendingUsernameCheck.promise
+  }
+
+  usernameAvailability.value = { username, status: 'checking' }
+  const promise = requestUsernameAvailability({ username })
+    .then(({ available }) => {
+      if (form.fields.value.username.trim() !== username) return false
+      checkedUsername = { value: username, available }
+      usernameAvailability.value = { username, status: available ? 'available' : 'taken' }
+      if (!available) form.setError('username', 'This username is already taken.')
+      return available
+    })
+    .catch((error: unknown) => {
+      if (form.fields.value.username.trim() === username) {
+        const message = getUsernameCheckFailureMessage(error)
+        usernameAvailability.value = { username, status: 'error', message }
+        form.setError('username', message)
+        showNotification(message, 'error')
+      }
+      return false
+    })
+    .finally(() => {
+      if (pendingUsernameCheck?.value === username) pendingUsernameCheck = undefined
+    })
+
+  pendingUsernameCheck = { value: username, promise }
+  return promise
+}
+
 function validateStep() {
   const fieldNames = stepFields[currentStep.value]!
   const nextErrors = { ...form.errors.value }
@@ -190,8 +305,9 @@ function goToPreviousStep() {
   if (currentStep.value > 0) currentStep.value -= 1
 }
 
-function handleStepSubmit() {
+async function handleStepSubmit() {
   if (!validateStep()) return
+  if (currentStep.value === 0 && !(await checkUsernameAvailability())) return
   if (currentStep.value < steps.length - 1) {
     currentStep.value += 1
     return

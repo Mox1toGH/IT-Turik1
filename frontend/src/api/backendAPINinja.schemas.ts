@@ -397,6 +397,10 @@ export interface RoundPassingStatusResponse {
   results: PassingStatusItemResponse[];
 }
 
+export interface UsernameAvailabilityResponse {
+  available: boolean;
+}
+
 export type RegisterResponseFullName = string | null;
 
 export type RegisterResponsePhone = string | null;
@@ -1993,6 +1997,10 @@ include_assigned?: boolean;
  */
 page?: number;
 page_size?: number | null;
+};
+
+export type CheckUsernameAvailabilityParams = {
+username: string;
 };
 
 export type UpdateUserAvatarBody = {

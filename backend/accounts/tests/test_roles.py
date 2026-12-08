@@ -132,10 +132,25 @@ class AdminRoleConflictTests(APITestCase):
 @override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend')
 class RoleRegistrationTests(APITestCase):
     register_url = reverse('ninja-api:register')
+    username_availability_url = reverse('ninja-api:username_availability')
     role_codes_url = reverse('ninja-api:role_codes_admin')
 
     def setUp(self):
         cache.clear()
+
+    def test_username_availability_is_case_insensitive(self):
+        User.objects.create_user(username='ExistingUser', email='existing@example.com', password='Pass123!')
+
+        response = self.client.get(self.username_availability_url, {'username': 'existinguser'})
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertFalse(response.json()['available'])
+
+    def test_username_availability_accepts_unused_name(self):
+        response = self.client.get(self.username_availability_url, {'username': 'newuser'})
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertTrue(response.json()['available'])
 
     def registration_data(self, **overrides):
         return {

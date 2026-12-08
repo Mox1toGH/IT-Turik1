@@ -33,6 +33,7 @@ import type {
   AdminUserResponse,
   AdminUserUpdateRequest,
   ChangePasswordRequest,
+  CheckUsernameAvailabilityParams,
   ErrorResponse,
   GetUser200,
   GetUserProfileResponse,
@@ -66,7 +67,8 @@ import type {
   UpdateUserAvatarBody,
   UpdateUserProfileResponse,
   UserAvatarResponse,
-  UserUpdateRequest
+  UserUpdateRequest,
+  UsernameAvailabilityResponse
 } from '../backendAPINinja.schemas';
 
 import { customInstance } from '../../lib/apiClient/helpers';
@@ -208,6 +210,75 @@ export const useLogout = <TError = ErrorType<unknown>,
       return useMutation(mutationOptions, queryClient);
     }
     /**
+ * @summary Check Username Availability
+ */
+export const checkUsernameAvailability = (
+    params: MaybeRef<CheckUsernameAvailabilityParams>,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      params = unref(params);
+      
+      return customInstance<UsernameAvailabilityResponse>(
+      {url: `http://localhost:8000/api/accounts/username-availability`, method: 'GET',
+        params: unref(params), signal
+    },
+      options);
+    }
+  
+
+
+
+export const getCheckUsernameAvailabilityQueryKey = (params?: MaybeRef<CheckUsernameAvailabilityParams>,) => {
+    return [
+    'http:','localhost:8000','api','accounts','username-availability', ...(params ? [params]: [])
+    ] as const;
+    }
+
+    
+export const getCheckUsernameAvailabilityQueryOptions = <TData = Awaited<ReturnType<typeof checkUsernameAvailability>>, TError = ErrorType<ErrorResponse>>(params: MaybeRef<CheckUsernameAvailabilityParams>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof checkUsernameAvailability>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  getCheckUsernameAvailabilityQueryKey(params);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof checkUsernameAvailability>>> = ({ signal }) => checkUsernameAvailability(params, requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof checkUsernameAvailability>>, TError, TData> 
+}
+
+export type CheckUsernameAvailabilityQueryResult = NonNullable<Awaited<ReturnType<typeof checkUsernameAvailability>>>
+export type CheckUsernameAvailabilityQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary Check Username Availability
+ */
+
+export function useCheckUsernameAvailability<TData = Awaited<ReturnType<typeof checkUsernameAvailability>>, TError = ErrorType<ErrorResponse>>(
+ params: MaybeRef<CheckUsernameAvailabilityParams>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof checkUsernameAvailability>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getCheckUsernameAvailabilityQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = unref(queryOptions).queryKey as DataTag<QueryKey, TData, TError>;
+
+  return query;
+}
+
+
+
+
+/**
  * @summary Register User
  */
 export const registerUser = (

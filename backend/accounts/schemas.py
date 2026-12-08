@@ -49,6 +49,9 @@ class RegisterRequest(Schema):
     discovery_source: list[str]
     activation_code: Optional[str] = None
 
+class UsernameAvailabilityResponse(Schema):
+    available: bool
+
 class RegisterResponse(Schema):
     username: str
     email: str
