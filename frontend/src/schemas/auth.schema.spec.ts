@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import * as v from 'valibot'
 import {
   DiscoverySourceOptions,
+  RegionOptions,
+  ResidenceOptions,
   RegisterSchema,
   RegisterStep1Schema,
   RegisterStep2Schema,
@@ -29,12 +31,17 @@ describe('registration schemas', () => {
     ).toBe(false)
   })
 
-  it('requires a city and a full school name without abbreviations', () => {
-    expect(v.safeParse(RegisterStep3Schema, { city: 'Kyiv', school_name: '   ' }).success).toBe(
-      false,
-    )
+  it('requires one predefined region and a full school name without abbreviations', () => {
+    expect(v.safeParse(RegisterStep3Schema, { region: '', school_name: '   ' }).success).toBe(false)
+    expect(v.safeParse(RegisterStep3Schema, { region: [RegionOptions[0]], school_name: 'School' }).success).toBe(false)
+    expect(
+      v.safeParse(RegisterStep3Schema, {
+        region: ResidenceOptions.displaced,
+        school_name: 'Official School Name',
+      }).success,
+    ).toBe(true)
     const result = v.safeParse(RegisterStep3Schema, {
-      city: 'Kyiv',
+      region: RegionOptions[0],
       school_name: '  Official School Name  ',
     })
     expect(result.success).toBe(true)
@@ -80,7 +87,7 @@ describe('registration schemas', () => {
         role: 'team',
         activation_code: '',
         phone: '+380501234567',
-        city: 'Kyiv',
+        region: RegionOptions[0],
         school_name: 'Sample School',
         gender: 'female',
         contact_discord: '',

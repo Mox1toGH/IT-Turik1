@@ -131,7 +131,7 @@ const form = useForm<RegisterFormValues>(RegisterSchema, {
   role: 'team',
   activation_code: '',
   phone: '',
-  city: '',
+  region: '',
   school_name: '',
   gender: '',
   contact_discord: '',
@@ -164,7 +164,7 @@ const stepSchemas = [
 const stepFields: Array<Array<keyof RegisterFormValues>> = [
   ['username', 'email', 'password'],
   ['full_name', 'phone', 'gender'],
-  ['city', 'school_name'],
+  ['region', 'school_name'],
   ['contact_discord', 'contact_telegram'],
   ['role', 'activation_code'],
   ['discovery_source'],

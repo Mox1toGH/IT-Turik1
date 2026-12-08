@@ -160,7 +160,7 @@ class RoleRegistrationTests(APITestCase):
             'role': 'team',
             'full_name': 'Test User',
             'phone': '+380501234567',
-            'city': 'Kyiv',
+            'region': 'Київська',
             'school_name': 'Example Secondary School',
             'gender': 'female',
             'contact_discord': '',
@@ -185,6 +185,17 @@ class RoleRegistrationTests(APITestCase):
         self.assertEqual(user.school_name, 'Example Secondary School')
         self.assertEqual(user.contact_telegram, 'test_user')
         self.assertEqual(user.discovery_source, ['Від друзів або однокласників', 'Від батьків'])
+
+    def test_registration_stores_residence_choice_in_region_field(self):
+        region_choice = 'Тимчасово перебуваю не за основним місцем проживання (ВПО)'
+        response = self.client.post(
+            self.register_url,
+            self.registration_data(region=region_choice),
+            format='json',
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(User.objects.get(username='u').city, region_choice)
 
     def test_registration_requires_at_least_one_social_contact(self):
         response = self.client.post(

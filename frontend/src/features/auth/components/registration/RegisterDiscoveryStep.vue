@@ -6,21 +6,16 @@
         Your answer helps us understand how people find Star for Life Ukraine.
       </small>
     </div>
-    <CheckboxGroupRoot
+    <ui-checkbox-group
       v-model="form.fields.value.discovery_source"
       class="choice-list"
-      role="group"
       aria-label="Referral sources"
     >
       <div v-for="source in DiscoverySourceOptions" :key="source" class="choice-option">
-        <CheckboxRoot :value="source" :aria-label="source" class="checkbox-control">
-          <CheckboxIndicator class="checkbox-indicator">
-            <Check :size="14" aria-hidden="true" />
-          </CheckboxIndicator>
-        </CheckboxRoot>
+        <ui-checkbox :value="source" :aria-label="source" />
         <span>{{ source }}</span>
       </div>
-    </CheckboxGroupRoot>
+    </ui-checkbox-group>
     <small v-if="form.errors.value.discovery_source" class="text-error">{{
       form.errors.value.discovery_source
     }}</small>
@@ -28,8 +23,8 @@
 </template>
 
 <script setup lang="ts">
-import { Check } from 'lucide-vue-next'
-import { CheckboxGroupRoot, CheckboxIndicator, CheckboxRoot } from 'reka-ui'
+import UiCheckbox from '@/components/ui/UiCheckbox'
+import UiCheckboxGroup from '@/components/ui/UiCheckboxGroup'
 import type { UseFormReturn } from '@/composables/useForm'
 import { DiscoverySourceOptions } from '@/schemas/auth.schema'
 import type { RegisterFormValues } from '../../types'
@@ -65,35 +60,4 @@ const form = defineModel<UseFormReturn<RegisterFormValues>>('form', { required: 
   color: var(--foreground);
 }
 
-.checkbox-control {
-  display: inline-flex;
-  flex: 0 0 1.1rem;
-  align-items: center;
-  justify-content: center;
-  width: 1.1rem;
-  height: 1.1rem;
-  margin-top: 0.1rem;
-  padding: 0;
-  border: 1px solid var(--border-strong);
-  border-radius: 4px;
-  background: var(--input);
-  color: var(--primary-foreground);
-  cursor: pointer;
-}
-
-.checkbox-control[data-state='checked'] {
-  border-color: var(--primary);
-  background: var(--primary);
-}
-
-.checkbox-control:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
-}
-
-.checkbox-indicator {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
 </style>

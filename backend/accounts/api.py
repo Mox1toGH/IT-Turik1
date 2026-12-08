@@ -101,6 +101,15 @@ from .schemas import (
 router = Router(tags=['accounts'])
 
 GENDER_OPTIONS = {'female', 'male'}
+REGION_OPTIONS = {
+    'АР Крим', 'Київська', 'Тернопільська', 'Вінницька', 'Кіровоградська', 'Харківська',
+    'Волинська', 'Луганська', 'Херсонська', 'Дніпропетровська', 'Львівська', 'Хмельницька',
+    'Донецька', 'Миколаївська', 'Черкаська', 'Житомирська', 'Одеська', 'Чернівецька',
+    'Закарпатська', 'Полтавська', 'Чернігівська', 'Запорізька', 'Рівненська',
+    'Івано-Франківська', 'Сумська',
+    'Тимчасово перебуваю не за основним місцем проживання (ВПО)',
+    'Проживаю за кордоном',
+}
 DISCOVERY_SOURCE_OPTIONS = {
     'Від друзів або однокласників',
     'Від батьків',
@@ -300,7 +309,7 @@ def check_username_availability(request, username: str):
 # TODO: split every api validator into separate file
 def register_user(request, payload: RegisterRequest):
     email = payload.email.strip()
-    city = payload.city.strip()
+    region = payload.region.strip()
     school_name = payload.school_name.strip()
     contact_discord = payload.contact_discord.strip()
     contact_telegram = payload.contact_telegram.strip()
@@ -308,8 +317,8 @@ def register_user(request, payload: RegisterRequest):
 
     if not payload.username or len(payload.username) > 150:
         validation_errors['username'] = 'Username must be between 1 and 150 characters.'
-    if not 2 <= len(city) <= 100:
-        validation_errors['city'] = 'City must be between 2 and 100 characters.'
+    if region not in REGION_OPTIONS:
+        validation_errors['region'] = 'Select one valid region or residence option.'
     if not school_name or len(school_name) > 255:
         validation_errors['school_name'] = 'Enter a full school name of at most 255 characters.'
 
@@ -358,7 +367,7 @@ def register_user(request, payload: RegisterRequest):
         role=payload.role,
         full_name=payload.full_name,
         phone=payload.phone,
-        city=city,
+        city=region,
         school_name=school_name,
         gender=payload.gender,
         contact_discord=contact_discord,

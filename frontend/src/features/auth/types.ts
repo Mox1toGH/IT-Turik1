@@ -9,7 +9,7 @@ export interface RegisterFormValues {
   role: UserRole
   activation_code?: string
   phone: string
-  city: string
+  region: string
   school_name: string
   gender: 'female' | 'male' | ''
   contact_discord: string

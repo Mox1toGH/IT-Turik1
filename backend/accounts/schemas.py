@@ -41,7 +41,7 @@ class RegisterRequest(Schema):
     role: UserRole = UserRole.TEAM
     full_name: str = ''
     phone: str = ''
-    city: str = ''
+    region: str
     school_name: str
     gender: str
     contact_discord: str

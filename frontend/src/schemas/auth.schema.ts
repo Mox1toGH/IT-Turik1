@@ -24,7 +24,23 @@ const UsernameSchema = v.pipe(
 
 const FullNameSchema = v.pipe(v.string(), v.minLength(1, 'Full name cannot be empty'))
 const EmailSchema = v.pipe(v.string(), v.email('Invalid email'))
-const CitySchema = v.pipe(v.string(), v.minLength(2, 'City must be at least 2 characters.'))
+export const RegionOptions = [
+  'АР Крим', 'Київська', 'Тернопільська', 'Вінницька', 'Кіровоградська', 'Харківська',
+  'Волинська', 'Луганська', 'Херсонська', 'Дніпропетровська', 'Львівська', 'Хмельницька',
+  'Донецька', 'Миколаївська', 'Черкаська', 'Житомирська', 'Одеська', 'Чернівецька',
+  'Закарпатська', 'Полтавська', 'Чернігівська', 'Запорізька', 'Рівненська',
+  'Івано-Франківська', 'Сумська',
+] as const
+export const ResidenceOptions = {
+  displaced: 'Тимчасово перебуваю не за основним місцем проживання (ВПО)',
+  abroad: 'Проживаю за кордоном',
+} as const
+export const RegionFieldOptions = [
+  ...RegionOptions,
+  ResidenceOptions.displaced,
+  ResidenceOptions.abroad,
+] as const
+const RegionSchema = v.picklist(RegionFieldOptions, 'Select a region or residence option.')
 const SchoolNameSchema = v.pipe(
   v.string(),
   v.trim(),
@@ -63,7 +79,7 @@ export const RegisterStep2Schema = v.object({
 })
 
 export const RegisterStep3Schema = v.object({
-  city: CitySchema,
+  region: RegionSchema,
   school_name: SchoolNameSchema,
 })
 

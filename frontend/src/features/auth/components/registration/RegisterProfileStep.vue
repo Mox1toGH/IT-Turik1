@@ -41,26 +41,13 @@
           Choose how you identify so we can address you appropriately.
         </small>
       </div>
-      <RadioGroupRoot
+      <ui-radio-group
         v-model="form.fields.value.gender"
-        class="choice-list"
         name="gender"
         required
         aria-label="Gender"
-      >
-        <div class="choice-option">
-          <RadioGroupItem value="female" aria-label="Female" class="radio-control">
-            <RadioGroupIndicator class="radio-indicator" />
-          </RadioGroupItem>
-          <span>Female</span>
-        </div>
-        <div class="choice-option">
-          <RadioGroupItem value="male" aria-label="Male" class="radio-control">
-            <RadioGroupIndicator class="radio-indicator" />
-          </RadioGroupItem>
-          <span>Male</span>
-        </div>
-      </RadioGroupRoot>
+        :options="genderOptions"
+      />
       <small v-if="form.errors.value.gender" class="text-error">{{
         form.errors.value.gender
       }}</small>
@@ -71,11 +58,15 @@
 <script setup lang="ts">
 import PhoneField from '@/components/shared/PhoneField.vue'
 import UiInput from '@/components/ui/UiInput'
+import UiRadioGroup from '@/components/ui/UiRadioGroup'
 import type { UseFormReturn } from '@/composables/useForm'
 import type { RegisterFormValues } from '../../types'
-import { RadioGroupIndicator, RadioGroupItem, RadioGroupRoot } from 'reka-ui'
 
 const form = defineModel<UseFormReturn<RegisterFormValues>>('form', { required: true })
+const genderOptions = [
+  { value: 'female', label: 'Female' },
+  { value: 'male', label: 'Male' },
+]
 </script>
 
 <style scoped>
@@ -99,47 +90,4 @@ const form = defineModel<UseFormReturn<RegisterFormValues>>('form', { required: 
   border: 0;
 }
 
-.choice-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
-}
-
-.choice-option {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.65rem;
-  color: var(--foreground);
-}
-
-.radio-control {
-  display: inline-flex;
-  flex: 0 0 1.1rem;
-  align-items: center;
-  justify-content: center;
-  width: 1.1rem;
-  height: 1.1rem;
-  margin-top: 0.1rem;
-  padding: 0;
-  border: 1px solid var(--border-strong);
-  border-radius: 50%;
-  background: var(--input);
-  cursor: pointer;
-}
-
-.radio-control[data-state='checked'] {
-  border-color: var(--primary);
-}
-
-.radio-control:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
-}
-
-.radio-indicator {
-  width: 0.55rem;
-  height: 0.55rem;
-  border-radius: 50%;
-  background: var(--primary);
-}
 </style>

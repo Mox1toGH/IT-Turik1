@@ -425,7 +425,7 @@ export interface RegisterRequest {
   role?: UserRole;
   full_name?: string;
   phone?: string;
-  city?: string;
+  region: string;
   school_name: string;
   gender: string;
   contact_discord: string;
