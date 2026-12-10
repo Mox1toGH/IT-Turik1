@@ -468,6 +468,8 @@ function formatDeadline(value: string) {
 }
 
 .tournament-name {
+  display: block;
+  max-width: 100%;
   overflow: hidden;
   color: var(--foreground);
   font-size: var(--text-lg);
