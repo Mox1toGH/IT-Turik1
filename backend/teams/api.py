@@ -447,6 +447,7 @@ def create_team(request, payload: TeamCreateRequest):
             email=payload.email,
             is_public=payload.is_public,
             organization=payload.organization,
+            age_category=payload.age_category,
             contact_telegram=contact_telegram,
             contact_discord=contact_discord,
         )

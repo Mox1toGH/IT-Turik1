@@ -839,11 +839,21 @@ export interface CreateTeamResponse {
   is_in_active_tournament: boolean;
 }
 
+export type TeamCreateRequestAgeCategory = typeof TeamCreateRequestAgeCategory[keyof typeof TeamCreateRequestAgeCategory];
+
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const TeamCreateRequestAgeCategory = {
+  younger: 'younger',
+  older: 'older',
+} as const;
+
 export interface TeamCreateRequest {
   name: string;
   email: string;
   is_public?: boolean;
   organization?: string;
+  age_category: TeamCreateRequestAgeCategory;
   contact_telegram?: string;
   contact_discord?: string;
   member_ids?: number[];
@@ -922,6 +932,8 @@ export type TeamUpdateRequestIsPublic = boolean | null;
 
 export type TeamUpdateRequestOrganization = string | null;
 
+export type TeamUpdateRequestAgeCategory = 'younger' | 'older' | null;
+
 export type TeamUpdateRequestContactTelegram = string | null;
 
 export type TeamUpdateRequestContactDiscord = string | null;
@@ -933,6 +945,7 @@ export interface TeamUpdateRequest {
   email?: TeamUpdateRequestEmail;
   is_public?: TeamUpdateRequestIsPublic;
   organization?: TeamUpdateRequestOrganization;
+  age_category?: TeamUpdateRequestAgeCategory;
   contact_telegram?: TeamUpdateRequestContactTelegram;
   contact_discord?: TeamUpdateRequestContactDiscord;
   member_ids?: TeamUpdateRequestMemberIds;

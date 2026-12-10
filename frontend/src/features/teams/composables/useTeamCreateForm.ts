@@ -30,6 +30,7 @@ export function useTeamCreateForm(): UseTeamCreateFormReturn {
     name: '',
     email: '',
     organization: '',
+    age_category: 'younger',
     contact_telegram: '',
     contact_discord: '',
     is_public: false,

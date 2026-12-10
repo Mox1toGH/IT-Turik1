@@ -8,125 +8,46 @@
       </div>
     </header>
 
-    <form class="team-form" novalidate @submit.prevent="teamForm.handleFormSubmit">
+    <form class="team-form" novalidate @submit.prevent="handleStepSubmit">
+      <div class="step-heading">
+        <div class="step-count">Step {{ currentStep + 1 }} of 3</div>
+        <h2>{{ stepInfo[currentStep]?.title ?? '-' }}</h2>
+        <p>{{ stepInfo[currentStep]?.description ?? '-' }}</p>
+      </div>
+      <div
+        class="progress-track"
+        role="progressbar"
+        :aria-valuenow="currentStep + 1"
+        aria-valuemin="1"
+        aria-valuemax="3"
+      >
+        <span :style="{ width: `${((currentStep + 1) / 3) * 100}%` }"></span>
+      </div>
       <ui-card class="team-form-panel">
-        <div class="team-form-section">
-          <div class="identity-grid">
-            <label class="form-item">
-              <p class="form-label">Team name</p>
-              <ui-input
-                v-model="teamForm.form.fields.value.name"
-                :is-invalid="!!teamForm.form.errors.value.name"
-                required
-                placeholder="Enter team name"
-                @blur="teamForm.form.validateField('name')"
-              />
-              <small v-if="teamForm.form.errors.value.name" class="text-error">{{
-                teamForm.form.errors.value.name
-              }}</small>
-            </label>
-
-            <label class="form-item">
-              <p class="form-label">Team email</p>
-              <ui-input
-                v-model="teamForm.form.fields.value.email"
-                :is-invalid="!!teamForm.form.errors.value.email"
-                type="email"
-                required
-                placeholder="team@example.com"
-                @blur="teamForm.form.validateField('email')"
-              />
-              <small v-if="teamForm.form.errors.value.email" class="text-error">{{
-                teamForm.form.errors.value.email
-              }}</small>
-            </label>
-
-            <label class="form-item">
-              <p class="form-label">Organization</p>
-              <ui-input
-                v-model="teamForm.form.fields.value.organization"
-                :is-invalid="!!teamForm.form.errors.value.organization"
-                placeholder="School, company, or community"
-                @blur="teamForm.form.validateField('organization')"
-              />
-              <small v-if="teamForm.form.errors.value.organization" class="text-error">{{
-                teamForm.form.errors.value.organization
-              }}</small>
-            </label>
-
-            <label class="form-label toggle-field">
-              <span>Team visibility</span>
-              <div class="visibility-control">
-                <span class="visibility-label">Private</span>
-                <ui-switch
-                  v-model="teamForm.form.fields.value.is_public"
-                  :aria-checked="teamForm.form.fields.value.is_public ? 'true' : 'false'"
-                  :aria-label="`Team visibility: ${teamForm.form.fields.value.is_public ? 'Public' : 'Private'}`"
-                  @blur="teamForm.form.validateField('is_public')"
-                />
-                <span class="visibility-label">Public</span>
-              </div>
-              <small v-if="teamForm.form.errors.value.is_public" class="text-error">{{
-                teamForm.form.errors.value.is_public
-              }}</small>
-            </label>
-          </div>
-        </div>
-      </ui-card>
-
-      <ui-card class="team-form-panel">
-        <div class="team-form-section">
-          <div class="contact-grid">
-            <label class="form-item">
-              <p class="form-label">Telegram</p>
-              <ui-input
-                v-model="teamForm.form.fields.value.contact_telegram"
-                :is-invalid="!!teamForm.form.errors.value.contact_telegram"
-                placeholder="@team_username"
-                title="Telegram username: 5-32 characters, start with a letter, letters/digits/_"
-                @blur="teamForm.form.validateField('contact_telegram')"
-              />
-              <small v-if="teamForm.form.errors.value.contact_telegram" class="text-error">{{
-                teamForm.form.errors.value.contact_telegram
-              }}</small>
-            </label>
-
-            <label class="form-item">
-              <p class="form-label">Discord</p>
-              <ui-input
-                v-model="teamForm.form.fields.value.contact_discord"
-                :is-invalid="!!teamForm.form.errors.value.contact_discord"
-                placeholder="team.username"
-                title="Discord username: 2-32 characters, letters/digits/._ with optional #1234"
-                @blur="teamForm.form.validateField('contact_discord')"
-              />
-              <small v-if="teamForm.form.errors.value.contact_discord" class="text-error">{{
-                teamForm.form.errors.value.contact_discord
-              }}</small>
-            </label>
-          </div>
-        </div>
-      </ui-card>
-
-      <ui-card class="team-form-panel">
-        <user-picker
-          v-model="teamForm.form.fields.value.member_ids"
+        <TeamCreateDetailsStep v-if="currentStep === 0" v-model:form="teamForm.form" />
+        <TeamCreateSocialStep v-else-if="currentStep === 1" v-model:form="teamForm.form" />
+        <TeamCreateMembersStep
+          v-else
+          v-model:form="teamForm.form"
           :users="teamForm.createCandidateUsers.value ?? []"
-          label="Initial members"
-          selected-label="Selected members"
-          empty-message="No other users are available to add."
           :is-loading="teamForm.isLoadingUsers.value"
           :is-error="isLoadingError"
         />
-        <small class="team-field-error text-error" role="alert">
-          {{ teamForm.form.errors.value.member_ids }}
-        </small>
       </ui-card>
 
       <div class="form-actions">
+        <ui-button v-if="currentStep > 0" type="button" variant="secondary" @click="currentStep--"
+          >Back</ui-button
+        >
         <ui-button :disabled="teamForm.isCreatingTeam.value" type="submit" size="lg">
           <LoaderCircle class="animate-spin" v-if="teamForm.isCreatingTeam.value" />
-          {{ teamForm.isCreatingTeam.value ? 'Creating...' : 'Create team' }}
+          {{
+            teamForm.isCreatingTeam.value
+              ? 'Creating...'
+              : currentStep === 2
+                ? 'Create team'
+                : 'Next'
+          }}
         </ui-button>
       </div>
     </form>
@@ -134,17 +55,36 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import PageBackLink from '@/components/shared/PageBackLink.vue'
 import UiButton from '@/components/ui/UiButton'
 import UiCard from '@/components/ui/UiCard'
-import UiInput from '@/components/ui/UiInput'
 import { LoaderCircle } from 'lucide-vue-next'
-import UiSwitch from '@/components/ui/UiSwitch'
-import UserPicker from '@/components/shared/UserPicker.vue'
 import { useTeamCreateForm } from '../composables/useTeamCreateForm'
+import TeamCreateDetailsStep from '../components/registration/TeamCreateDetailsStep.vue'
+import TeamCreateSocialStep from '../components/registration/TeamCreateSocialStep.vue'
+import TeamCreateMembersStep from '../components/registration/TeamCreateMembersStep.vue'
+import { validateCreateTeamStep } from '@/schemas/teams.schema'
 
 const teamForm = useTeamCreateForm()
+const currentStep = ref(0)
+const stepInfo = [
+  { title: 'Team details', description: 'Set up your team identity and choose who can find you.' },
+  { title: 'Social links', description: 'Add at least one way for your team to be contacted.' },
+  { title: 'Initial members', description: 'Invite members to join your team.' },
+]
+function handleStepSubmit() {
+  if (currentStep.value < 2) {
+    const errors = validateCreateTeamStep(currentStep.value, teamForm.form.fields.value)
+    teamForm.form.errors.value = errors
+    if (Object.keys(errors).length) return
+
+    currentStep.value += 1
+    return
+  }
+
+  teamForm.handleFormSubmit()
+}
 
 const isLoadingError = computed(
   () => teamForm.isLoadingError.value && teamForm.createCandidateUsers.value === undefined,
@@ -185,56 +125,41 @@ const isLoadingError = computed(
   width: 100%;
 }
 
-.form-label {
+.step-heading {
+  display: grid;
+  gap: 0.3rem;
+}
+.step-heading h2,
+.step-heading p {
   margin: 0;
 }
-
-.team-form-section {
-  display: grid;
-  gap: 1rem;
+.step-heading h2 {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
 }
-
-.identity-grid,
-.contact-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 1rem;
+.step-heading p,
+.step-count {
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
 }
-
-.contact-grid {
-  min-width: 0;
+.step-count {
+  font-weight: 700;
 }
-
-.toggle-field {
-  display: grid;
-  gap: 0.45rem;
-  align-content: start;
+.progress-track {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--border);
 }
-
-.visibility-control {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  border: 1px solid var(--border);
-  background: var(--subtle);
-  padding: 0.75rem 0.85rem;
-  border-radius: var(--radius-sm);
-  min-height: 44px;
+.progress-track span {
+  display: block;
+  height: 100%;
+  background: var(--primary);
+  transition: width 0.2s ease;
 }
-
-.visibility-label {
-  font-size: 0.86rem;
-  user-select: none;
-}
-
 .form-actions {
   display: flex;
   justify-content: flex-end;
-}
-
-.team-field-error {
-  display: block;
-  min-height: 1.25rem;
 }
 
 @media (max-width: 760px) {

@@ -1,5 +1,6 @@
 from datetime import datetime
 from typing import Optional
+from typing import Literal
 
 from ninja import Schema
 
@@ -202,6 +203,7 @@ class TeamCreateRequest(Schema):
     email: str
     is_public: bool = True
     organization: str = ''
+    age_category: Literal['younger', 'older']
     contact_telegram: str = ''
     contact_discord: str = ''
     member_ids: list[PositiveInt] = []
@@ -211,6 +213,7 @@ class TeamUpdateRequest(Schema):
     email: Optional[str] = None
     is_public: Optional[bool] = None
     organization: Optional[str] = None
+    age_category: Optional[Literal['younger', 'older']] = None
     contact_telegram: Optional[str] = None
     contact_discord: Optional[str] = None
     member_ids: Optional[list[PositiveInt]] = None
