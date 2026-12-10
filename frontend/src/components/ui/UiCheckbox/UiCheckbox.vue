@@ -4,7 +4,8 @@
     :model-value="modelValue"
     :value="value"
     :disabled="disabled"
-    class="ui-checkbox"
+    :class="['ui-checkbox', { 'ui-checkbox-invalid': isInvalid }]"
+    :aria-invalid="isInvalid || undefined"
     @update:model-value="handleModelUpdate"
   >
     <CheckboxIndicator class="ui-checkbox-indicator">
@@ -24,8 +25,9 @@ withDefaults(
     modelValue?: boolean
     value?: string
     disabled?: boolean
+    isInvalid?: boolean
   }>(),
-  { modelValue: undefined, disabled: false },
+  { modelValue: undefined, disabled: false, isInvalid: false },
 )
 
 const emit = defineEmits<{
@@ -57,6 +59,10 @@ function handleModelUpdate(value: boolean | 'indeterminate') {
 .ui-checkbox[data-state='checked'] {
   border-color: var(--primary);
   background: var(--primary);
+}
+
+.ui-checkbox-invalid {
+  border-color: var(--destructive);
 }
 
 .ui-checkbox:focus-visible {

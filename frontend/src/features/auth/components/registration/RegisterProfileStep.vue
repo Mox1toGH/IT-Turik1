@@ -34,7 +34,11 @@
       <small v-if="form.errors.value.phone" class="text-error">{{ form.errors.value.phone }}</small>
     </label>
 
-    <div class="choice-group" role="group" aria-labelledby="gender-label">
+    <div
+      class="form-item choice-group"
+      role="group"
+      aria-labelledby="gender-label"
+    >
       <div class="form-field-heading">
         <span id="gender-label" class="form-label">Gender</span>
         <small class="form-hint">
@@ -45,6 +49,7 @@
         v-model="form.fields.value.gender"
         name="gender"
         required
+        :is-invalid="!!form.errors.value.gender"
         aria-label="Gender"
         :options="genderOptions"
       />
@@ -53,15 +58,20 @@
       }}</small>
     </div>
 
-    <fieldset class="form-item choice-group benefits-group">
-      <legend class="form-label">
-        Does the child (team captain) have any benefits? (List other benefits under "Other".) *
-      </legend>
-      <small class="form-hint">Select all that apply. Choose "No benefits" on its own.</small>
+    <fieldset
+      class="form-item choice-group benefits-group"
+    >
+      <div class="form-field-heading">
+        <legend class="form-label">
+          Does the child (team captain) have any benefits? (List other benefits under "Other".) *
+        </legend>
+        <small class="form-hint">Select all that apply. Choose "No benefits" on its own.</small>
+      </div>
       <label v-for="option in benefitOptions" :key="option.value" class="benefit-option">
         <ui-checkbox
           :model-value="form.fields.value.benefits.includes(option.value)"
           :aria-label="option.label"
+          :is-invalid="!!form.errors.value.benefits"
           @update:model-value="setBenefit(option.value, $event)"
         />
         <span>{{ option.label }}</span>
@@ -144,18 +154,13 @@ function setBenefit(value: (typeof BenefitOptions)[number], checked: boolean) {
   gap: 0.65rem;
   min-width: 0;
   margin: 0;
-  padding: 0;
-  border: 0;
 }
 
-.benefits-group {
-  border: 0;
-  padding: 0;
-}
 .benefit-option {
   display: flex;
   align-items: flex-start;
   gap: 0.65rem;
   cursor: pointer;
 }
+
 </style>

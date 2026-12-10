@@ -124,8 +124,6 @@ const visibilityHint =
   gap: 0.65rem;
   min-width: 0;
   margin: 0;
-  padding: 0;
-  border: 0;
 }
 .toggle-field {
   display: grid;

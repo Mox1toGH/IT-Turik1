@@ -282,6 +282,16 @@ a {
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
+  box-sizing: border-box;
+  padding: 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--subtle);
+}
+
+.form-item:has(.text-error) {
+  border-color: var(--destructive);
+  box-shadow: 0 0 0 1px var(--destructive);
 }
 
 .form-field-heading {

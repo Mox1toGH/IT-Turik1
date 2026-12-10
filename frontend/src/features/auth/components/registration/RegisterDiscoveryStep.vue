@@ -1,5 +1,5 @@
 <template>
-  <div class="choice-group" role="group" aria-labelledby="discovery-source-label">
+  <div class="form-item choice-group" role="group" aria-labelledby="discovery-source-label">
     <div class="form-field-heading">
       <span id="discovery-source-label" class="form-label">Where did you hear about us?</span>
       <small class="form-hint">
@@ -43,8 +43,6 @@ const form = defineModel<UseFormReturn<RegisterFormValues>>('form', { required: 
   gap: 0.65rem;
   min-width: 0;
   margin: 0;
-  padding: 0;
-  border: 0;
 }
 
 .choice-list {
@@ -59,5 +57,4 @@ const form = defineModel<UseFormReturn<RegisterFormValues>>('form', { required: 
   gap: 0.65rem;
   color: var(--foreground);
 }
-
 </style>

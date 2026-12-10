@@ -45,7 +45,7 @@
       </template>
     </ui-modal>
 
-    <div class="choice-list" role="group" aria-label="Місце проживання">
+    <div class="form-item choice-list" role="group" aria-label="Місце проживання">
       <label class="choice-option">
         <ui-checkbox
           :model-value="form.fields.value.region === ResidenceOptions.displaced"
@@ -167,5 +167,4 @@ watch(isRegionModalOpen, (isOpen) => {
   gap: 0.65rem;
   color: var(--foreground);
 }
-
 </style>

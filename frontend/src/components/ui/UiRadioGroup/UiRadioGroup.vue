@@ -5,11 +5,15 @@
     :name="name"
     :required="required"
     :aria-label="ariaLabel"
+    :aria-invalid="isInvalid || undefined"
+    :class="{ 'ui-radio-list-invalid': isInvalid }"
   >
     <label v-for="option in options" :key="option.value" class="ui-radio-option">
       <RadioGroupItem
         :value="option.value"
         :aria-label="option.label"
+        :aria-invalid="isInvalid || undefined"
+        :class="{ 'ui-radio-control-invalid': isInvalid }"
         class="ui-radio-control"
       >
         <RadioGroupIndicator class="ui-radio-indicator" />
@@ -33,8 +37,9 @@ withDefaults(
     name?: string
     ariaLabel?: string
     required?: boolean
+    isInvalid?: boolean
   }>(),
-  { required: false },
+  { required: false, isInvalid: false },
 )
 
 const model = defineModel<string>({ default: '' })
@@ -72,6 +77,10 @@ const model = defineModel<string>({ default: '' })
 
 .ui-radio-control[data-state='checked'] {
   border-color: var(--primary);
+}
+
+.ui-radio-control-invalid {
+  border-color: var(--destructive);
 }
 
 .ui-radio-control:focus-visible {
