@@ -21,7 +21,6 @@ first.
 
 from __future__ import annotations
 
-import random
 from contextlib import contextmanager
 
 from django.conf import settings
@@ -31,7 +30,10 @@ from django.db.models.signals import post_save
 
 from accounts.models import RoleActivationCode, User
 from devtools.seeders import scenarios as sc
-from devtools.seeders.base import (
+from devtools.seeders.generators.registry import FIELD_MODULE_NAMES
+from devtools.seeders.password_hasher import SeedPasswordHasher
+from devtools.seeders.rng import Rng
+from devtools.seeders.settings import (
     DEFAULT_SEED,
     DEFAULT_SIZE,
     SEED_EMAIL_DOMAIN,
@@ -40,7 +42,6 @@ from devtools.seeders.base import (
     SEED_PASSWORD,
     SIZES,
     SIZE_PROFILES,
-    Rng,
 )
 from evaluation.models import JuryAssignment, LeaderboardEntry, SubmissionEvaluation
 from news.models import NewsArticle
@@ -99,6 +100,15 @@ class Command(BaseCommand):
             help=f'Deterministic random seed (default: {DEFAULT_SEED}).',
         )
         parser.add_argument(
+            '--without-generators',
+            default='',
+            help=(
+                'Comma-separated field-generator modules to disable. Generated values fall '
+                'back to model defaults unless a scenario overrides them. Available: '
+                + ', '.join(FIELD_MODULE_NAMES) + '.'
+            ),
+        )
+        parser.add_argument(
             '--only', default='',
             help=(
                 'Comma-separated subset of areas to seed. Only the standalone '
@@ -122,7 +132,7 @@ class Command(BaseCommand):
         scoped to this block and the configured hashers are restored on exit.
         """
         original = settings.PASSWORD_HASHERS
-        settings.PASSWORD_HASHERS = ['devtools.seeders.base.SeedPasswordHasher']
+        settings.PASSWORD_HASHERS = ['devtools.seeders.password_hasher.SeedPasswordHasher']
         try:
             yield
         finally:
@@ -249,15 +259,25 @@ class Command(BaseCommand):
         self._check_safety()
 
         size = options['size']
-        rng = Rng(options['seed'])
-        random.seed(options['seed'])
-
         only = [item.strip() for item in (options['only'] or '').split(',') if item.strip()]
         unknown = [item for item in only if item not in AREAS]
         if unknown:
             raise CommandError(
                 f'Unknown area(s): {", ".join(unknown)}. Valid areas: {", ".join(AREAS)}'
             )
+        disabled_generators = {
+            item.strip()
+            for item in (options['without_generators'] or '').split(',')
+            if item.strip()
+        }
+        unknown_generators = disabled_generators.difference(FIELD_MODULE_NAMES)
+        if unknown_generators:
+            raise CommandError(
+                f'Unknown field-generator module(s): {", ".join(sorted(unknown_generators))}. '
+                f'Available modules: {", ".join(FIELD_MODULE_NAMES)}'
+            )
+
+        rng = Rng(options['seed'], disabled_generators=disabled_generators)
         selected = set(only) if only else set(AREAS)
 
         # Outbound email must never leave the machine.
@@ -267,6 +287,10 @@ class Command(BaseCommand):
         self.stdout.write(self.style.MIGRATE_HEADING(f'Seeding dev data (size={size}, seed={rng.seed})'))
         profile = SIZE_PROFILES[size]
         self.stdout.write(f'Bulk volume: {profile.describe}')
+        if disabled_generators:
+            self.stdout.write(
+                f'Disabled field generators: {", ".join(sorted(disabled_generators))}'
+            )
 
         if options['reset']:
             self._reset_seeded_data()
