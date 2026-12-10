@@ -1692,12 +1692,11 @@ def list_tournament_submissions(request, id: int):
         raise_api_error(HTTPStatus.NOT_FOUND, 'Submissions are not available for archived tournaments.')
 
     queryset = _submissions().filter(round__tournament=tournament).order_by('-created_at', '-id')
-    if not has_permission(request.auth, Permission.MANAGE_PARTICIPANTS):
-        disqualified_teams = TournamentTeamRegistration.objects.filter(
-            tournament=tournament,
-            is_disqualified=True,
-        ).values('team_id')
-        queryset = queryset.exclude(team_id__in=disqualified_teams)
+    disqualified_teams = TournamentTeamRegistration.objects.filter(
+        tournament=tournament,
+        is_disqualified=True,
+    ).values('team_id')
+    queryset = queryset.exclude(team_id__in=disqualified_teams)
 
     queryset = _submission_access_queryset(request, queryset)
 
