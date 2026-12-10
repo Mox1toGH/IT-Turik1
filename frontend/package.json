@@ -15,7 +15,7 @@
     "format": "prettier --write --experimental-cli src/",
     "test": "vitest run",
     "test:watch": "vitest watch",
-    "generate-api": "orval",
+    "generate-api": "orval && prettier --write --experimental-cli src/api/",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"
   },

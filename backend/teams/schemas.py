@@ -39,7 +39,6 @@ class ListTeamsItemResponse(Schema):
     organization: str = ''
     contact_telegram: str = ''
     contact_discord: str = ''
-    banner: str | None = None
     members: list[TeamMemberResponse]
     is_member: bool
     can_request_to_join: bool
@@ -64,7 +63,6 @@ class CreateTeamResponse(Schema):
     organization: str = ''
     contact_telegram: str = ''
     contact_discord: str = ''
-    banner: str | None = None
     members: list[TeamMemberResponse]
     is_member: bool
     can_request_to_join: bool
@@ -79,7 +77,6 @@ class GetTeamResponse(Schema):
     organization: str = ''
     contact_telegram: str = ''
     contact_discord: str = ''
-    banner: str | None = None
     members: list[TeamMemberResponse]
     members_count: int = 0
     is_member: bool
@@ -96,22 +93,6 @@ class UpdateTeamResponse(Schema):
     organization: str = ''
     contact_telegram: str = ''
     contact_discord: str = ''
-    banner: str | None = None
-    members: list[TeamMemberResponse]
-    is_member: bool
-    can_request_to_join: bool
-    is_in_active_tournament: bool
-
-class DeleteTeamBannerResponse(Schema):
-    id: int
-    name: str
-    email: str
-    captain_id: int
-    is_public: bool
-    organization: str = ''
-    contact_telegram: str = ''
-    contact_discord: str = ''
-    banner: str | None = None
     members: list[TeamMemberResponse]
     is_member: bool
     can_request_to_join: bool
@@ -126,7 +107,6 @@ class InviteMemberResponse(Schema):
     organization: str = ''
     contact_telegram: str = ''
     contact_discord: str = ''
-    banner: str | None = None
     members: list[TeamMemberResponse]
     is_member: bool
     can_request_to_join: bool
@@ -141,7 +121,6 @@ class AcceptTeamInvitationResponse(Schema):
     organization: str = ''
     contact_telegram: str = ''
     contact_discord: str = ''
-    banner: str | None = None
     members: list[TeamMemberResponse]
     is_member: bool
     can_request_to_join: bool
@@ -156,7 +135,6 @@ class DeclineTeamInvitationResponse(Schema):
     organization: str = ''
     contact_telegram: str = ''
     contact_discord: str = ''
-    banner: str | None = None
     members: list[TeamMemberResponse]
     is_member: bool
     can_request_to_join: bool
@@ -171,7 +149,6 @@ class AcceptTeamJoinRequestResponse(Schema):
     organization: str = ''
     contact_telegram: str = ''
     contact_discord: str = ''
-    banner: str | None = None
     members: list[TeamMemberResponse]
     is_member: bool
     can_request_to_join: bool
@@ -186,7 +163,6 @@ class DeclineTeamJoinRequestResponse(Schema):
     organization: str = ''
     contact_telegram: str = ''
     contact_discord: str = ''
-    banner: str | None = None
     members: list[TeamMemberResponse]
     is_member: bool
     can_request_to_join: bool
@@ -217,9 +193,6 @@ class TeamUpdateRequest(Schema):
     contact_telegram: Optional[str] = None
     contact_discord: Optional[str] = None
     member_ids: Optional[list[PositiveInt]] = None
-
-class TeamBannerResponse(Schema):
-    banner: Optional[str] = None
 
 # --------------------------------------------------------------------------
 # Invitations / join requests

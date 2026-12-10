@@ -4,98 +4,112 @@
  * Backend API (Ninja)
  * OpenAPI spec version: 1.0.0
  */
-import {
-  useMutation
-} from '@tanstack/vue-query';
+import { useMutation } from '@tanstack/vue-query'
 import type {
   MutationFunction,
   QueryClient,
   UseMutationOptions,
-  UseMutationReturnType
-} from '@tanstack/vue-query';
+  UseMutationReturnType,
+} from '@tanstack/vue-query'
 
-import {
-  unref
-} from 'vue';
-import type {
-  MaybeRef
-} from 'vue';
+import { unref } from 'vue'
+import type { MaybeRef } from 'vue'
 
 import type {
   CorruptedArchivePasswordRequest,
-  CorruptedArchivePasswordResponse
-} from '../backendAPINinja.schemas';
+  CorruptedArchivePasswordResponse,
+} from '../backendAPINinja.schemas'
 
-import { customInstance } from '../../lib/apiClient/helpers';
-import type { ErrorType , BodyType } from '../../lib/apiClient/helpers';
+import { customInstance } from '../../lib/apiClient/helpers'
+import type { ErrorType, BodyType } from '../../lib/apiClient/helpers'
 
-
-type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
-
-
+type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1]
 
 /**
  * @summary Verify Corrupted Archive Password
  */
 export const verifyCorruptedArchivePassword = (
-    corruptedArchivePasswordRequest: MaybeRef<CorruptedArchivePasswordRequest>,
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+  corruptedArchivePasswordRequest: MaybeRef<CorruptedArchivePasswordRequest>,
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
 ) => {
-      corruptedArchivePasswordRequest = unref(corruptedArchivePasswordRequest);
-      
-      return customInstance<CorruptedArchivePasswordResponse>(
-      {url: `http://localhost:8000/api/archive/verify-corrupted-password`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: corruptedArchivePasswordRequest, signal
+  corruptedArchivePasswordRequest = unref(corruptedArchivePasswordRequest)
+
+  return customInstance<CorruptedArchivePasswordResponse>(
+    {
+      url: `http://localhost:8000/api/archive/verify-corrupted-password`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: corruptedArchivePasswordRequest,
+      signal,
     },
-      options);
-    }
-  
+    options,
+  )
+}
 
+export const getVerifyCorruptedArchivePasswordMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof verifyCorruptedArchivePassword>>,
+    TError,
+    { data: BodyType<CorruptedArchivePasswordRequest> },
+    TContext
+  >
+  request?: SecondParameter<typeof customInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof verifyCorruptedArchivePassword>>,
+  TError,
+  { data: BodyType<CorruptedArchivePasswordRequest> },
+  TContext
+> => {
+  const mutationKey = ['verifyCorruptedArchivePassword']
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
 
-export const getVerifyCorruptedArchivePasswordMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyCorruptedArchivePassword>>, TError,{data: BodyType<CorruptedArchivePasswordRequest>}, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof verifyCorruptedArchivePassword>>, TError,{data: BodyType<CorruptedArchivePasswordRequest>}, TContext> => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof verifyCorruptedArchivePassword>>,
+    { data: BodyType<CorruptedArchivePasswordRequest> }
+  > = (props) => {
+    const { data } = props ?? {}
 
-const mutationKey = ['verifyCorruptedArchivePassword'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+    return verifyCorruptedArchivePassword(data, requestOptions)
+  }
 
-      
+  return { mutationFn, ...mutationOptions }
+}
 
+export type VerifyCorruptedArchivePasswordMutationResult = NonNullable<
+  Awaited<ReturnType<typeof verifyCorruptedArchivePassword>>
+>
+export type VerifyCorruptedArchivePasswordMutationBody = BodyType<CorruptedArchivePasswordRequest>
+export type VerifyCorruptedArchivePasswordMutationError = ErrorType<unknown>
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof verifyCorruptedArchivePassword>>, {data: BodyType<CorruptedArchivePasswordRequest>}> = (props) => {
-          const {data} = props ?? {};
-
-          return  verifyCorruptedArchivePassword(data,requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type VerifyCorruptedArchivePasswordMutationResult = NonNullable<Awaited<ReturnType<typeof verifyCorruptedArchivePassword>>>
-    export type VerifyCorruptedArchivePasswordMutationBody = BodyType<CorruptedArchivePasswordRequest>
-    export type VerifyCorruptedArchivePasswordMutationError = ErrorType<unknown>
-
-    /**
+/**
  * @summary Verify Corrupted Archive Password
  */
-export const useVerifyCorruptedArchivePassword = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyCorruptedArchivePassword>>, TError,{data: BodyType<CorruptedArchivePasswordRequest>}, TContext>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient): UseMutationReturnType<
-        Awaited<ReturnType<typeof verifyCorruptedArchivePassword>>,
-        TError,
-        {data: BodyType<CorruptedArchivePasswordRequest>},
-        TContext
-      > => {
+export const useVerifyCorruptedArchivePassword = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof verifyCorruptedArchivePassword>>,
+      TError,
+      { data: BodyType<CorruptedArchivePasswordRequest> },
+      TContext
+    >
+    request?: SecondParameter<typeof customInstance>
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<
+  Awaited<ReturnType<typeof verifyCorruptedArchivePassword>>,
+  TError,
+  { data: BodyType<CorruptedArchivePasswordRequest> },
+  TContext
+> => {
+  const mutationOptions = getVerifyCorruptedArchivePasswordMutationOptions(options)
 
-      const mutationOptions = getVerifyCorruptedArchivePasswordMutationOptions(options);
-
-      return useMutation(mutationOptions, queryClient);
-    }
-    
+  return useMutation(mutationOptions, queryClient)
+}

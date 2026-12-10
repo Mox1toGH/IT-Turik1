@@ -4,10 +4,7 @@
  * Backend API (Ninja)
  * OpenAPI spec version: 1.0.0
  */
-import {
-  useMutation,
-  useQuery
-} from '@tanstack/vue-query';
+import { useMutation, useQuery } from '@tanstack/vue-query'
 import type {
   DataTag,
   MutationFunction,
@@ -17,16 +14,11 @@ import type {
   UseMutationOptions,
   UseMutationReturnType,
   UseQueryOptions,
-  UseQueryReturnType
-} from '@tanstack/vue-query';
+  UseQueryReturnType,
+} from '@tanstack/vue-query'
 
-import {
-  computed,
-  unref
-} from 'vue';
-import type {
-  MaybeRef
-} from 'vue';
+import { computed, unref } from 'vue'
+import type { MaybeRef } from 'vue'
 
 import type {
   ActivationResponse,
@@ -68,1914 +60,2354 @@ import type {
   UpdateUserProfileResponse,
   UserAvatarResponse,
   UserUpdateRequest,
-  UsernameAvailabilityResponse
-} from '../backendAPINinja.schemas';
+  UsernameAvailabilityResponse,
+} from '../backendAPINinja.schemas'
 
-import { customInstance } from '../../lib/apiClient/helpers';
-import type { ErrorType , BodyType } from '../../lib/apiClient/helpers';
+import { customInstance } from '../../lib/apiClient/helpers'
+import type { ErrorType, BodyType } from '../../lib/apiClient/helpers'
 
-
-type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
-
-
+type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1]
 
 /**
  * @summary Get Csrf Token
  */
 export const getCsrfToken = (
-    
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
 ) => {
-      
-      
-      return customInstance<void>(
-      {url: `http://localhost:8000/api/accounts/csrf`, method: 'GET', signal
-    },
-      options);
-    }
-  
-
-
+  return customInstance<void>(
+    { url: `http://localhost:8000/api/accounts/csrf`, method: 'GET', signal },
+    options,
+  )
+}
 
 export const getGetCsrfTokenQueryKey = () => {
-    return [
-    'http:','localhost:8000','api','accounts','csrf'
-    ] as const;
-    }
+  return ['http:', 'localhost:8000', 'api', 'accounts', 'csrf'] as const
+}
 
-    
-export const getGetCsrfTokenQueryOptions = <TData = Awaited<ReturnType<typeof getCsrfToken>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCsrfToken>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
-) => {
+export const getGetCsrfTokenQueryOptions = <
+  TData = Awaited<ReturnType<typeof getCsrfToken>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCsrfToken>>, TError, TData>>
+  request?: SecondParameter<typeof customInstance>
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+  const queryKey = getGetCsrfTokenQueryKey()
 
-  const queryKey =  getGetCsrfTokenQueryKey();
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getCsrfToken>>> = ({ signal }) =>
+    getCsrfToken(requestOptions, signal)
 
-  
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCsrfToken>>> = ({ signal }) => getCsrfToken(requestOptions, signal);
-
-      
-
-      
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCsrfToken>>, TError, TData> 
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getCsrfToken>>,
+    TError,
+    TData
+  >
 }
 
 export type GetCsrfTokenQueryResult = NonNullable<Awaited<ReturnType<typeof getCsrfToken>>>
 export type GetCsrfTokenQueryError = ErrorType<unknown>
 
-
 /**
  * @summary Get Csrf Token
  */
 
-export function useGetCsrfToken<TData = Awaited<ReturnType<typeof getCsrfToken>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCsrfToken>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient 
- ): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
+export function useGetCsrfToken<
+  TData = Awaited<ReturnType<typeof getCsrfToken>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getCsrfToken>>, TError, TData>>
+    request?: SecondParameter<typeof customInstance>
+  },
+  queryClient?: QueryClient,
+): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getGetCsrfTokenQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as UseQueryReturnType<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
 
-  query.queryKey = unref(queryOptions).queryKey as DataTag<QueryKey, TData, TError>;
+  query.queryKey = unref(queryOptions).queryKey as DataTag<QueryKey, TData, TError>
 
-  return query;
+  return query
 }
-
-
-
 
 /**
  * @summary Logout
  */
-export const logout = (
-    
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
-) => {
-      
-      
-      return customInstance<void>(
-      {url: `http://localhost:8000/api/accounts/logout`, method: 'POST', signal
-    },
-      options);
-    }
-  
+export const logout = (options?: SecondParameter<typeof customInstance>, signal?: AbortSignal) => {
+  return customInstance<void>(
+    { url: `http://localhost:8000/api/accounts/logout`, method: 'POST', signal },
+    options,
+  )
+}
 
+export const getLogoutMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<Awaited<ReturnType<typeof logout>>, TError, void, TContext>
+  request?: SecondParameter<typeof customInstance>
+}): UseMutationOptions<Awaited<ReturnType<typeof logout>>, TError, void, TContext> => {
+  const mutationKey = ['logout']
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
 
-export const getLogoutMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof logout>>, TError,void, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof logout>>, TError,void, TContext> => {
+  const mutationFn: MutationFunction<Awaited<ReturnType<typeof logout>>, void> = () => {
+    return logout(requestOptions)
+  }
 
-const mutationKey = ['logout'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+  return { mutationFn, ...mutationOptions }
+}
 
-      
+export type LogoutMutationResult = NonNullable<Awaited<ReturnType<typeof logout>>>
 
+export type LogoutMutationError = ErrorType<unknown>
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof logout>>, void> = () => {
-          
-
-          return  logout(requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type LogoutMutationResult = NonNullable<Awaited<ReturnType<typeof logout>>>
-    
-    export type LogoutMutationError = ErrorType<unknown>
-
-    /**
+/**
  * @summary Logout
  */
-export const useLogout = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof logout>>, TError,void, TContext>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient): UseMutationReturnType<
-        Awaited<ReturnType<typeof logout>>,
-        TError,
-        void,
-        TContext
-      > => {
+export const useLogout = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<Awaited<ReturnType<typeof logout>>, TError, void, TContext>
+    request?: SecondParameter<typeof customInstance>
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<Awaited<ReturnType<typeof logout>>, TError, void, TContext> => {
+  const mutationOptions = getLogoutMutationOptions(options)
 
-      const mutationOptions = getLogoutMutationOptions(options);
-
-      return useMutation(mutationOptions, queryClient);
-    }
-    /**
+  return useMutation(mutationOptions, queryClient)
+}
+/**
  * @summary Check Username Availability
  */
 export const checkUsernameAvailability = (
-    params: MaybeRef<CheckUsernameAvailabilityParams>,
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+  params: MaybeRef<CheckUsernameAvailabilityParams>,
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
 ) => {
-      params = unref(params);
-      
-      return customInstance<UsernameAvailabilityResponse>(
-      {url: `http://localhost:8000/api/accounts/username-availability`, method: 'GET',
-        params: unref(params), signal
+  params = unref(params)
+
+  return customInstance<UsernameAvailabilityResponse>(
+    {
+      url: `http://localhost:8000/api/accounts/username-availability`,
+      method: 'GET',
+      params: unref(params),
+      signal,
     },
-      options);
-    }
-  
-
-
-
-export const getCheckUsernameAvailabilityQueryKey = (params?: MaybeRef<CheckUsernameAvailabilityParams>,) => {
-    return [
-    'http:','localhost:8000','api','accounts','username-availability', ...(params ? [params]: [])
-    ] as const;
-    }
-
-    
-export const getCheckUsernameAvailabilityQueryOptions = <TData = Awaited<ReturnType<typeof checkUsernameAvailability>>, TError = ErrorType<ErrorResponse>>(params: MaybeRef<CheckUsernameAvailabilityParams>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof checkUsernameAvailability>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  getCheckUsernameAvailabilityQueryKey(params);
-
-  
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof checkUsernameAvailability>>> = ({ signal }) => checkUsernameAvailability(params, requestOptions, signal);
-
-      
-
-      
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof checkUsernameAvailability>>, TError, TData> 
+    options,
+  )
 }
 
-export type CheckUsernameAvailabilityQueryResult = NonNullable<Awaited<ReturnType<typeof checkUsernameAvailability>>>
-export type CheckUsernameAvailabilityQueryError = ErrorType<ErrorResponse>
+export const getCheckUsernameAvailabilityQueryKey = (
+  params?: MaybeRef<CheckUsernameAvailabilityParams>,
+) => {
+  return [
+    'http:',
+    'localhost:8000',
+    'api',
+    'accounts',
+    'username-availability',
+    ...(params ? [params] : []),
+  ] as const
+}
 
+export const getCheckUsernameAvailabilityQueryOptions = <
+  TData = Awaited<ReturnType<typeof checkUsernameAvailability>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  params: MaybeRef<CheckUsernameAvailabilityParams>,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof checkUsernameAvailability>>, TError, TData>
+    >
+    request?: SecondParameter<typeof customInstance>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = getCheckUsernameAvailabilityQueryKey(params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof checkUsernameAvailability>>> = ({
+    signal,
+  }) => checkUsernameAvailability(params, requestOptions, signal)
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof checkUsernameAvailability>>,
+    TError,
+    TData
+  >
+}
+
+export type CheckUsernameAvailabilityQueryResult = NonNullable<
+  Awaited<ReturnType<typeof checkUsernameAvailability>>
+>
+export type CheckUsernameAvailabilityQueryError = ErrorType<ErrorResponse>
 
 /**
  * @summary Check Username Availability
  */
 
-export function useCheckUsernameAvailability<TData = Awaited<ReturnType<typeof checkUsernameAvailability>>, TError = ErrorType<ErrorResponse>>(
- params: MaybeRef<CheckUsernameAvailabilityParams>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof checkUsernameAvailability>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient 
- ): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+export function useCheckUsernameAvailability<
+  TData = Awaited<ReturnType<typeof checkUsernameAvailability>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  params: MaybeRef<CheckUsernameAvailabilityParams>,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof checkUsernameAvailability>>, TError, TData>
+    >
+    request?: SecondParameter<typeof customInstance>
+  },
+  queryClient?: QueryClient,
+): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getCheckUsernameAvailabilityQueryOptions(params, options)
 
-  const queryOptions = getCheckUsernameAvailabilityQueryOptions(params,options)
+  const query = useQuery(queryOptions, queryClient) as UseQueryReturnType<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  query.queryKey = unref(queryOptions).queryKey as DataTag<QueryKey, TData, TError>
 
-  query.queryKey = unref(queryOptions).queryKey as DataTag<QueryKey, TData, TError>;
-
-  return query;
+  return query
 }
-
-
-
 
 /**
  * @summary Register User
  */
 export const registerUser = (
-    registerRequest: MaybeRef<RegisterRequest>,
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+  registerRequest: MaybeRef<RegisterRequest>,
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
 ) => {
-      registerRequest = unref(registerRequest);
-      
-      return customInstance<RegisterResponse>(
-      {url: `http://localhost:8000/api/accounts/register`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: registerRequest, signal
+  registerRequest = unref(registerRequest)
+
+  return customInstance<RegisterResponse>(
+    {
+      url: `http://localhost:8000/api/accounts/register`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: registerRequest,
+      signal,
     },
-      options);
-    }
-  
+    options,
+  )
+}
 
+export const getRegisterUserMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof registerUser>>,
+    TError,
+    { data: BodyType<RegisterRequest> },
+    TContext
+  >
+  request?: SecondParameter<typeof customInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof registerUser>>,
+  TError,
+  { data: BodyType<RegisterRequest> },
+  TContext
+> => {
+  const mutationKey = ['registerUser']
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
 
-export const getRegisterUserMutationOptions = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registerUser>>, TError,{data: BodyType<RegisterRequest>}, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof registerUser>>, TError,{data: BodyType<RegisterRequest>}, TContext> => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof registerUser>>,
+    { data: BodyType<RegisterRequest> }
+  > = (props) => {
+    const { data } = props ?? {}
 
-const mutationKey = ['registerUser'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+    return registerUser(data, requestOptions)
+  }
 
-      
+  return { mutationFn, ...mutationOptions }
+}
 
+export type RegisterUserMutationResult = NonNullable<Awaited<ReturnType<typeof registerUser>>>
+export type RegisterUserMutationBody = BodyType<RegisterRequest>
+export type RegisterUserMutationError = ErrorType<ErrorResponse>
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof registerUser>>, {data: BodyType<RegisterRequest>}> = (props) => {
-          const {data} = props ?? {};
-
-          return  registerUser(data,requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type RegisterUserMutationResult = NonNullable<Awaited<ReturnType<typeof registerUser>>>
-    export type RegisterUserMutationBody = BodyType<RegisterRequest>
-    export type RegisterUserMutationError = ErrorType<ErrorResponse>
-
-    /**
+/**
  * @summary Register User
  */
-export const useRegisterUser = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registerUser>>, TError,{data: BodyType<RegisterRequest>}, TContext>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient): UseMutationReturnType<
-        Awaited<ReturnType<typeof registerUser>>,
-        TError,
-        {data: BodyType<RegisterRequest>},
-        TContext
-      > => {
+export const useRegisterUser = <TError = ErrorType<ErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof registerUser>>,
+      TError,
+      { data: BodyType<RegisterRequest> },
+      TContext
+    >
+    request?: SecondParameter<typeof customInstance>
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<
+  Awaited<ReturnType<typeof registerUser>>,
+  TError,
+  { data: BodyType<RegisterRequest> },
+  TContext
+> => {
+  const mutationOptions = getRegisterUserMutationOptions(options)
 
-      const mutationOptions = getRegisterUserMutationOptions(options);
-
-      return useMutation(mutationOptions, queryClient);
-    }
-    /**
+  return useMutation(mutationOptions, queryClient)
+}
+/**
  * @summary Activate Account
  */
 export const activateAccount = (
-    uidb64: MaybeRef<string>,
-    token: MaybeRef<string>,
- options?: SecondParameter<typeof customInstance>,) => {
-      uidb64 = unref(uidb64);
-token = unref(token);
-      
-      return customInstance<ActivationResponse>(
-      {url: `http://localhost:8000/api/accounts/activate/${uidb64}/${token}`, method: 'PATCH'
-    },
-      options);
-    }
-  
+  uidb64: MaybeRef<string>,
+  token: MaybeRef<string>,
+  options?: SecondParameter<typeof customInstance>,
+) => {
+  uidb64 = unref(uidb64)
+  token = unref(token)
 
+  return customInstance<ActivationResponse>(
+    { url: `http://localhost:8000/api/accounts/activate/${uidb64}/${token}`, method: 'PATCH' },
+    options,
+  )
+}
 
-export const getActivateAccountMutationOptions = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activateAccount>>, TError,{uidb64: string;token: string}, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof activateAccount>>, TError,{uidb64: string;token: string}, TContext> => {
+export const getActivateAccountMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof activateAccount>>,
+    TError,
+    { uidb64: string; token: string },
+    TContext
+  >
+  request?: SecondParameter<typeof customInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof activateAccount>>,
+  TError,
+  { uidb64: string; token: string },
+  TContext
+> => {
+  const mutationKey = ['activateAccount']
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
 
-const mutationKey = ['activateAccount'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof activateAccount>>,
+    { uidb64: string; token: string }
+  > = (props) => {
+    const { uidb64, token } = props ?? {}
 
-      
+    return activateAccount(uidb64, token, requestOptions)
+  }
 
+  return { mutationFn, ...mutationOptions }
+}
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof activateAccount>>, {uidb64: string;token: string}> = (props) => {
-          const {uidb64,token} = props ?? {};
+export type ActivateAccountMutationResult = NonNullable<Awaited<ReturnType<typeof activateAccount>>>
 
-          return  activateAccount(uidb64,token,requestOptions)
-        }
+export type ActivateAccountMutationError = ErrorType<ErrorResponse>
 
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type ActivateAccountMutationResult = NonNullable<Awaited<ReturnType<typeof activateAccount>>>
-    
-    export type ActivateAccountMutationError = ErrorType<ErrorResponse>
-
-    /**
+/**
  * @summary Activate Account
  */
-export const useActivateAccount = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof activateAccount>>, TError,{uidb64: string;token: string}, TContext>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient): UseMutationReturnType<
-        Awaited<ReturnType<typeof activateAccount>>,
-        TError,
-        {uidb64: string;token: string},
-        TContext
-      > => {
+export const useActivateAccount = <TError = ErrorType<ErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof activateAccount>>,
+      TError,
+      { uidb64: string; token: string },
+      TContext
+    >
+    request?: SecondParameter<typeof customInstance>
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<
+  Awaited<ReturnType<typeof activateAccount>>,
+  TError,
+  { uidb64: string; token: string },
+  TContext
+> => {
+  const mutationOptions = getActivateAccountMutationOptions(options)
 
-      const mutationOptions = getActivateAccountMutationOptions(options);
-
-      return useMutation(mutationOptions, queryClient);
-    }
-    /**
+  return useMutation(mutationOptions, queryClient)
+}
+/**
  * @summary Login
  */
 export const login = (
-    loginRequest: MaybeRef<LoginRequest>,
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+  loginRequest: MaybeRef<LoginRequest>,
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
 ) => {
-      loginRequest = unref(loginRequest);
-      
-      return customInstance<LoginResponse>(
-      {url: `http://localhost:8000/api/accounts/login`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: loginRequest, signal
+  loginRequest = unref(loginRequest)
+
+  return customInstance<LoginResponse>(
+    {
+      url: `http://localhost:8000/api/accounts/login`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: loginRequest,
+      signal,
     },
-      options);
-    }
-  
+    options,
+  )
+}
 
+export const getLoginMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof login>>,
+    TError,
+    { data: BodyType<LoginRequest> },
+    TContext
+  >
+  request?: SecondParameter<typeof customInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof login>>,
+  TError,
+  { data: BodyType<LoginRequest> },
+  TContext
+> => {
+  const mutationKey = ['login']
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
 
-export const getLoginMutationOptions = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof login>>, TError,{data: BodyType<LoginRequest>}, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof login>>, TError,{data: BodyType<LoginRequest>}, TContext> => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof login>>,
+    { data: BodyType<LoginRequest> }
+  > = (props) => {
+    const { data } = props ?? {}
 
-const mutationKey = ['login'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+    return login(data, requestOptions)
+  }
 
-      
+  return { mutationFn, ...mutationOptions }
+}
 
+export type LoginMutationResult = NonNullable<Awaited<ReturnType<typeof login>>>
+export type LoginMutationBody = BodyType<LoginRequest>
+export type LoginMutationError = ErrorType<ErrorResponse>
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof login>>, {data: BodyType<LoginRequest>}> = (props) => {
-          const {data} = props ?? {};
-
-          return  login(data,requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type LoginMutationResult = NonNullable<Awaited<ReturnType<typeof login>>>
-    export type LoginMutationBody = BodyType<LoginRequest>
-    export type LoginMutationError = ErrorType<ErrorResponse>
-
-    /**
+/**
  * @summary Login
  */
-export const useLogin = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof login>>, TError,{data: BodyType<LoginRequest>}, TContext>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient): UseMutationReturnType<
-        Awaited<ReturnType<typeof login>>,
-        TError,
-        {data: BodyType<LoginRequest>},
-        TContext
-      > => {
+export const useLogin = <TError = ErrorType<ErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof login>>,
+      TError,
+      { data: BodyType<LoginRequest> },
+      TContext
+    >
+    request?: SecondParameter<typeof customInstance>
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<
+  Awaited<ReturnType<typeof login>>,
+  TError,
+  { data: BodyType<LoginRequest> },
+  TContext
+> => {
+  const mutationOptions = getLoginMutationOptions(options)
 
-      const mutationOptions = getLoginMutationOptions(options);
-
-      return useMutation(mutationOptions, queryClient);
-    }
-    /**
+  return useMutation(mutationOptions, queryClient)
+}
+/**
  * @summary Refresh Token
  */
 export const refreshToken = (
-    
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
 ) => {
-      
-      
-      return customInstance<TokenRefreshResponse>(
-      {url: `http://localhost:8000/api/accounts/token/refresh`, method: 'POST', signal
-    },
-      options);
-    }
-  
+  return customInstance<TokenRefreshResponse>(
+    { url: `http://localhost:8000/api/accounts/token/refresh`, method: 'POST', signal },
+    options,
+  )
+}
 
+export const getRefreshTokenMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<Awaited<ReturnType<typeof refreshToken>>, TError, void, TContext>
+  request?: SecondParameter<typeof customInstance>
+}): UseMutationOptions<Awaited<ReturnType<typeof refreshToken>>, TError, void, TContext> => {
+  const mutationKey = ['refreshToken']
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
 
-export const getRefreshTokenMutationOptions = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refreshToken>>, TError,void, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof refreshToken>>, TError,void, TContext> => {
+  const mutationFn: MutationFunction<Awaited<ReturnType<typeof refreshToken>>, void> = () => {
+    return refreshToken(requestOptions)
+  }
 
-const mutationKey = ['refreshToken'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+  return { mutationFn, ...mutationOptions }
+}
 
-      
+export type RefreshTokenMutationResult = NonNullable<Awaited<ReturnType<typeof refreshToken>>>
 
+export type RefreshTokenMutationError = ErrorType<ErrorResponse>
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof refreshToken>>, void> = () => {
-          
-
-          return  refreshToken(requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type RefreshTokenMutationResult = NonNullable<Awaited<ReturnType<typeof refreshToken>>>
-    
-    export type RefreshTokenMutationError = ErrorType<ErrorResponse>
-
-    /**
+/**
  * @summary Refresh Token
  */
-export const useRefreshToken = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refreshToken>>, TError,void, TContext>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient): UseMutationReturnType<
-        Awaited<ReturnType<typeof refreshToken>>,
-        TError,
-        void,
-        TContext
-      > => {
+export const useRefreshToken = <TError = ErrorType<ErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<Awaited<ReturnType<typeof refreshToken>>, TError, void, TContext>
+    request?: SecondParameter<typeof customInstance>
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<Awaited<ReturnType<typeof refreshToken>>, TError, void, TContext> => {
+  const mutationOptions = getRefreshTokenMutationOptions(options)
 
-      const mutationOptions = getRefreshTokenMutationOptions(options);
-
-      return useMutation(mutationOptions, queryClient);
-    }
-    /**
+  return useMutation(mutationOptions, queryClient)
+}
+/**
  * @summary Google Auth
  */
 export const googleAuth = (
-    googleAuthRequest: MaybeRef<GoogleAuthRequest>,
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+  googleAuthRequest: MaybeRef<GoogleAuthRequest>,
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
 ) => {
-      googleAuthRequest = unref(googleAuthRequest);
-      
-      return customInstance<GoogleAuthResponse>(
-      {url: `http://localhost:8000/api/accounts/google-login`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: googleAuthRequest, signal
+  googleAuthRequest = unref(googleAuthRequest)
+
+  return customInstance<GoogleAuthResponse>(
+    {
+      url: `http://localhost:8000/api/accounts/google-login`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: googleAuthRequest,
+      signal,
     },
-      options);
-    }
-  
+    options,
+  )
+}
 
+export const getGoogleAuthMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof googleAuth>>,
+    TError,
+    { data: BodyType<GoogleAuthRequest> },
+    TContext
+  >
+  request?: SecondParameter<typeof customInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof googleAuth>>,
+  TError,
+  { data: BodyType<GoogleAuthRequest> },
+  TContext
+> => {
+  const mutationKey = ['googleAuth']
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
 
-export const getGoogleAuthMutationOptions = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof googleAuth>>, TError,{data: BodyType<GoogleAuthRequest>}, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof googleAuth>>, TError,{data: BodyType<GoogleAuthRequest>}, TContext> => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof googleAuth>>,
+    { data: BodyType<GoogleAuthRequest> }
+  > = (props) => {
+    const { data } = props ?? {}
 
-const mutationKey = ['googleAuth'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+    return googleAuth(data, requestOptions)
+  }
 
-      
+  return { mutationFn, ...mutationOptions }
+}
 
+export type GoogleAuthMutationResult = NonNullable<Awaited<ReturnType<typeof googleAuth>>>
+export type GoogleAuthMutationBody = BodyType<GoogleAuthRequest>
+export type GoogleAuthMutationError = ErrorType<ErrorResponse>
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof googleAuth>>, {data: BodyType<GoogleAuthRequest>}> = (props) => {
-          const {data} = props ?? {};
-
-          return  googleAuth(data,requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GoogleAuthMutationResult = NonNullable<Awaited<ReturnType<typeof googleAuth>>>
-    export type GoogleAuthMutationBody = BodyType<GoogleAuthRequest>
-    export type GoogleAuthMutationError = ErrorType<ErrorResponse>
-
-    /**
+/**
  * @summary Google Auth
  */
-export const useGoogleAuth = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof googleAuth>>, TError,{data: BodyType<GoogleAuthRequest>}, TContext>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient): UseMutationReturnType<
-        Awaited<ReturnType<typeof googleAuth>>,
-        TError,
-        {data: BodyType<GoogleAuthRequest>},
-        TContext
-      > => {
+export const useGoogleAuth = <TError = ErrorType<ErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof googleAuth>>,
+      TError,
+      { data: BodyType<GoogleAuthRequest> },
+      TContext
+    >
+    request?: SecondParameter<typeof customInstance>
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<
+  Awaited<ReturnType<typeof googleAuth>>,
+  TError,
+  { data: BodyType<GoogleAuthRequest> },
+  TContext
+> => {
+  const mutationOptions = getGoogleAuthMutationOptions(options)
 
-      const mutationOptions = getGoogleAuthMutationOptions(options);
-
-      return useMutation(mutationOptions, queryClient);
-    }
-    /**
+  return useMutation(mutationOptions, queryClient)
+}
+/**
  * @summary Get User Profile
  */
 export const getUserProfile = (
-    
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
 ) => {
-      
-      
-      return customInstance<GetUserProfileResponse>(
-      {url: `http://localhost:8000/api/accounts/profile`, method: 'GET', signal
-    },
-      options);
-    }
-  
-
-
+  return customInstance<GetUserProfileResponse>(
+    { url: `http://localhost:8000/api/accounts/profile`, method: 'GET', signal },
+    options,
+  )
+}
 
 export const getGetUserProfileQueryKey = () => {
-    return [
-    'http:','localhost:8000','api','accounts','profile'
-    ] as const;
-    }
+  return ['http:', 'localhost:8000', 'api', 'accounts', 'profile'] as const
+}
 
-    
-export const getGetUserProfileQueryOptions = <TData = Awaited<ReturnType<typeof getUserProfile>>, TError = ErrorType<ErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserProfile>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
-) => {
+export const getGetUserProfileQueryOptions = <
+  TData = Awaited<ReturnType<typeof getUserProfile>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserProfile>>, TError, TData>>
+  request?: SecondParameter<typeof customInstance>
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+  const queryKey = getGetUserProfileQueryKey()
 
-  const queryKey =  getGetUserProfileQueryKey();
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getUserProfile>>> = ({ signal }) =>
+    getUserProfile(requestOptions, signal)
 
-  
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getUserProfile>>> = ({ signal }) => getUserProfile(requestOptions, signal);
-
-      
-
-      
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserProfile>>, TError, TData> 
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getUserProfile>>,
+    TError,
+    TData
+  >
 }
 
 export type GetUserProfileQueryResult = NonNullable<Awaited<ReturnType<typeof getUserProfile>>>
 export type GetUserProfileQueryError = ErrorType<ErrorResponse>
 
-
 /**
  * @summary Get User Profile
  */
 
-export function useGetUserProfile<TData = Awaited<ReturnType<typeof getUserProfile>>, TError = ErrorType<ErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserProfile>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient 
- ): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
+export function useGetUserProfile<
+  TData = Awaited<ReturnType<typeof getUserProfile>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserProfile>>, TError, TData>>
+    request?: SecondParameter<typeof customInstance>
+  },
+  queryClient?: QueryClient,
+): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getGetUserProfileQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as UseQueryReturnType<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
 
-  query.queryKey = unref(queryOptions).queryKey as DataTag<QueryKey, TData, TError>;
+  query.queryKey = unref(queryOptions).queryKey as DataTag<QueryKey, TData, TError>
 
-  return query;
+  return query
 }
-
-
-
 
 /**
  * @summary Update User Profile
  */
 export const updateUserProfile = (
-    userUpdateRequest: MaybeRef<UserUpdateRequest>,
- options?: SecondParameter<typeof customInstance>,) => {
-      userUpdateRequest = unref(userUpdateRequest);
-      
-      return customInstance<UpdateUserProfileResponse>(
-      {url: `http://localhost:8000/api/accounts/profile`, method: 'PATCH',
-      headers: {'Content-Type': 'application/json', },
-      data: userUpdateRequest
+  userUpdateRequest: MaybeRef<UserUpdateRequest>,
+  options?: SecondParameter<typeof customInstance>,
+) => {
+  userUpdateRequest = unref(userUpdateRequest)
+
+  return customInstance<UpdateUserProfileResponse>(
+    {
+      url: `http://localhost:8000/api/accounts/profile`,
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      data: userUpdateRequest,
     },
-      options);
-    }
-  
+    options,
+  )
+}
 
+export const getUpdateUserProfileMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateUserProfile>>,
+    TError,
+    { data: BodyType<UserUpdateRequest> },
+    TContext
+  >
+  request?: SecondParameter<typeof customInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateUserProfile>>,
+  TError,
+  { data: BodyType<UserUpdateRequest> },
+  TContext
+> => {
+  const mutationKey = ['updateUserProfile']
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
 
-export const getUpdateUserProfileMutationOptions = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateUserProfile>>, TError,{data: BodyType<UserUpdateRequest>}, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof updateUserProfile>>, TError,{data: BodyType<UserUpdateRequest>}, TContext> => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateUserProfile>>,
+    { data: BodyType<UserUpdateRequest> }
+  > = (props) => {
+    const { data } = props ?? {}
 
-const mutationKey = ['updateUserProfile'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+    return updateUserProfile(data, requestOptions)
+  }
 
-      
+  return { mutationFn, ...mutationOptions }
+}
 
+export type UpdateUserProfileMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateUserProfile>>
+>
+export type UpdateUserProfileMutationBody = BodyType<UserUpdateRequest>
+export type UpdateUserProfileMutationError = ErrorType<ErrorResponse>
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateUserProfile>>, {data: BodyType<UserUpdateRequest>}> = (props) => {
-          const {data} = props ?? {};
-
-          return  updateUserProfile(data,requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type UpdateUserProfileMutationResult = NonNullable<Awaited<ReturnType<typeof updateUserProfile>>>
-    export type UpdateUserProfileMutationBody = BodyType<UserUpdateRequest>
-    export type UpdateUserProfileMutationError = ErrorType<ErrorResponse>
-
-    /**
+/**
  * @summary Update User Profile
  */
-export const useUpdateUserProfile = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateUserProfile>>, TError,{data: BodyType<UserUpdateRequest>}, TContext>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient): UseMutationReturnType<
-        Awaited<ReturnType<typeof updateUserProfile>>,
-        TError,
-        {data: BodyType<UserUpdateRequest>},
-        TContext
-      > => {
+export const useUpdateUserProfile = <TError = ErrorType<ErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof updateUserProfile>>,
+      TError,
+      { data: BodyType<UserUpdateRequest> },
+      TContext
+    >
+    request?: SecondParameter<typeof customInstance>
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<
+  Awaited<ReturnType<typeof updateUserProfile>>,
+  TError,
+  { data: BodyType<UserUpdateRequest> },
+  TContext
+> => {
+  const mutationOptions = getUpdateUserProfileMutationOptions(options)
 
-      const mutationOptions = getUpdateUserProfileMutationOptions(options);
-
-      return useMutation(mutationOptions, queryClient);
-    }
-    /**
+  return useMutation(mutationOptions, queryClient)
+}
+/**
  * @summary Delete User Profile
  */
-export const deleteUserProfile = (
-    
- options?: SecondParameter<typeof customInstance>,) => {
-      
-      
-      return customInstance<void>(
-      {url: `http://localhost:8000/api/accounts/profile`, method: 'DELETE'
-    },
-      options);
-    }
-  
+export const deleteUserProfile = (options?: SecondParameter<typeof customInstance>) => {
+  return customInstance<void>(
+    { url: `http://localhost:8000/api/accounts/profile`, method: 'DELETE' },
+    options,
+  )
+}
 
+export const getDeleteUserProfileMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteUserProfile>>,
+    TError,
+    void,
+    TContext
+  >
+  request?: SecondParameter<typeof customInstance>
+}): UseMutationOptions<Awaited<ReturnType<typeof deleteUserProfile>>, TError, void, TContext> => {
+  const mutationKey = ['deleteUserProfile']
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
 
-export const getDeleteUserProfileMutationOptions = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteUserProfile>>, TError,void, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof deleteUserProfile>>, TError,void, TContext> => {
+  const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteUserProfile>>, void> = () => {
+    return deleteUserProfile(requestOptions)
+  }
 
-const mutationKey = ['deleteUserProfile'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+  return { mutationFn, ...mutationOptions }
+}
 
-      
+export type DeleteUserProfileMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteUserProfile>>
+>
 
+export type DeleteUserProfileMutationError = ErrorType<ErrorResponse>
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteUserProfile>>, void> = () => {
-          
-
-          return  deleteUserProfile(requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type DeleteUserProfileMutationResult = NonNullable<Awaited<ReturnType<typeof deleteUserProfile>>>
-    
-    export type DeleteUserProfileMutationError = ErrorType<ErrorResponse>
-
-    /**
+/**
  * @summary Delete User Profile
  */
-export const useDeleteUserProfile = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteUserProfile>>, TError,void, TContext>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient): UseMutationReturnType<
-        Awaited<ReturnType<typeof deleteUserProfile>>,
-        TError,
-        void,
-        TContext
-      > => {
+export const useDeleteUserProfile = <TError = ErrorType<ErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof deleteUserProfile>>,
+      TError,
+      void,
+      TContext
+    >
+    request?: SecondParameter<typeof customInstance>
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<Awaited<ReturnType<typeof deleteUserProfile>>, TError, void, TContext> => {
+  const mutationOptions = getDeleteUserProfileMutationOptions(options)
 
-      const mutationOptions = getDeleteUserProfileMutationOptions(options);
-
-      return useMutation(mutationOptions, queryClient);
-    }
-    /**
+  return useMutation(mutationOptions, queryClient)
+}
+/**
  * @summary Update User Avatar
  */
 export const updateUserAvatar = (
-    updateUserAvatarBody: MaybeRef<UpdateUserAvatarBody>,
- options?: SecondParameter<typeof customInstance>,) => {
-      updateUserAvatarBody = unref(updateUserAvatarBody);
-      const formData = new FormData();
-formData.append(`avatar`, updateUserAvatarBody.avatar)
+  updateUserAvatarBody: MaybeRef<UpdateUserAvatarBody>,
+  options?: SecondParameter<typeof customInstance>,
+) => {
+  updateUserAvatarBody = unref(updateUserAvatarBody)
+  const formData = new FormData()
+  formData.append(`avatar`, updateUserAvatarBody.avatar)
 
-      return customInstance<UserAvatarResponse>(
-      {url: `http://localhost:8000/api/accounts/profile/avatar`, method: 'PATCH',
-      headers: {'Content-Type': 'multipart/form-data', },
-       data: formData
+  return customInstance<UserAvatarResponse>(
+    {
+      url: `http://localhost:8000/api/accounts/profile/avatar`,
+      method: 'PATCH',
+      headers: { 'Content-Type': 'multipart/form-data' },
+      data: formData,
     },
-      options);
-    }
-  
+    options,
+  )
+}
 
+export const getUpdateUserAvatarMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateUserAvatar>>,
+    TError,
+    { data: BodyType<UpdateUserAvatarBody> },
+    TContext
+  >
+  request?: SecondParameter<typeof customInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateUserAvatar>>,
+  TError,
+  { data: BodyType<UpdateUserAvatarBody> },
+  TContext
+> => {
+  const mutationKey = ['updateUserAvatar']
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
 
-export const getUpdateUserAvatarMutationOptions = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateUserAvatar>>, TError,{data: BodyType<UpdateUserAvatarBody>}, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof updateUserAvatar>>, TError,{data: BodyType<UpdateUserAvatarBody>}, TContext> => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateUserAvatar>>,
+    { data: BodyType<UpdateUserAvatarBody> }
+  > = (props) => {
+    const { data } = props ?? {}
 
-const mutationKey = ['updateUserAvatar'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+    return updateUserAvatar(data, requestOptions)
+  }
 
-      
+  return { mutationFn, ...mutationOptions }
+}
 
+export type UpdateUserAvatarMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateUserAvatar>>
+>
+export type UpdateUserAvatarMutationBody = BodyType<UpdateUserAvatarBody>
+export type UpdateUserAvatarMutationError = ErrorType<ErrorResponse>
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateUserAvatar>>, {data: BodyType<UpdateUserAvatarBody>}> = (props) => {
-          const {data} = props ?? {};
-
-          return  updateUserAvatar(data,requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type UpdateUserAvatarMutationResult = NonNullable<Awaited<ReturnType<typeof updateUserAvatar>>>
-    export type UpdateUserAvatarMutationBody = BodyType<UpdateUserAvatarBody>
-    export type UpdateUserAvatarMutationError = ErrorType<ErrorResponse>
-
-    /**
+/**
  * @summary Update User Avatar
  */
-export const useUpdateUserAvatar = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateUserAvatar>>, TError,{data: BodyType<UpdateUserAvatarBody>}, TContext>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient): UseMutationReturnType<
-        Awaited<ReturnType<typeof updateUserAvatar>>,
-        TError,
-        {data: BodyType<UpdateUserAvatarBody>},
-        TContext
-      > => {
+export const useUpdateUserAvatar = <TError = ErrorType<ErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof updateUserAvatar>>,
+      TError,
+      { data: BodyType<UpdateUserAvatarBody> },
+      TContext
+    >
+    request?: SecondParameter<typeof customInstance>
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<
+  Awaited<ReturnType<typeof updateUserAvatar>>,
+  TError,
+  { data: BodyType<UpdateUserAvatarBody> },
+  TContext
+> => {
+  const mutationOptions = getUpdateUserAvatarMutationOptions(options)
 
-      const mutationOptions = getUpdateUserAvatarMutationOptions(options);
-
-      return useMutation(mutationOptions, queryClient);
-    }
-    /**
+  return useMutation(mutationOptions, queryClient)
+}
+/**
  * @summary Delete User Avatar
  */
-export const deleteUserAvatar = (
-    
- options?: SecondParameter<typeof customInstance>,) => {
-      
-      
-      return customInstance<void>(
-      {url: `http://localhost:8000/api/accounts/profile/avatar`, method: 'DELETE'
-    },
-      options);
-    }
-  
+export const deleteUserAvatar = (options?: SecondParameter<typeof customInstance>) => {
+  return customInstance<void>(
+    { url: `http://localhost:8000/api/accounts/profile/avatar`, method: 'DELETE' },
+    options,
+  )
+}
 
+export const getDeleteUserAvatarMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteUserAvatar>>,
+    TError,
+    void,
+    TContext
+  >
+  request?: SecondParameter<typeof customInstance>
+}): UseMutationOptions<Awaited<ReturnType<typeof deleteUserAvatar>>, TError, void, TContext> => {
+  const mutationKey = ['deleteUserAvatar']
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
 
-export const getDeleteUserAvatarMutationOptions = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteUserAvatar>>, TError,void, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof deleteUserAvatar>>, TError,void, TContext> => {
+  const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteUserAvatar>>, void> = () => {
+    return deleteUserAvatar(requestOptions)
+  }
 
-const mutationKey = ['deleteUserAvatar'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+  return { mutationFn, ...mutationOptions }
+}
 
-      
+export type DeleteUserAvatarMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteUserAvatar>>
+>
 
+export type DeleteUserAvatarMutationError = ErrorType<ErrorResponse>
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteUserAvatar>>, void> = () => {
-          
-
-          return  deleteUserAvatar(requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type DeleteUserAvatarMutationResult = NonNullable<Awaited<ReturnType<typeof deleteUserAvatar>>>
-    
-    export type DeleteUserAvatarMutationError = ErrorType<ErrorResponse>
-
-    /**
+/**
  * @summary Delete User Avatar
  */
-export const useDeleteUserAvatar = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteUserAvatar>>, TError,void, TContext>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient): UseMutationReturnType<
-        Awaited<ReturnType<typeof deleteUserAvatar>>,
-        TError,
-        void,
-        TContext
-      > => {
+export const useDeleteUserAvatar = <TError = ErrorType<ErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof deleteUserAvatar>>,
+      TError,
+      void,
+      TContext
+    >
+    request?: SecondParameter<typeof customInstance>
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<Awaited<ReturnType<typeof deleteUserAvatar>>, TError, void, TContext> => {
+  const mutationOptions = getDeleteUserAvatarMutationOptions(options)
 
-      const mutationOptions = getDeleteUserAvatarMutationOptions(options);
-
-      return useMutation(mutationOptions, queryClient);
-    }
-    /**
+  return useMutation(mutationOptions, queryClient)
+}
+/**
  * @summary Get Google Calendar Status
  */
 export const getGoogleCalendarStatus = (
-    
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
 ) => {
-      
-      
-      return customInstance<GoogleCalendarStatusResponse>(
-      {url: `http://localhost:8000/api/accounts/google-calendar/status`, method: 'GET', signal
-    },
-      options);
-    }
-  
-
-
-
-export const getGetGoogleCalendarStatusQueryKey = () => {
-    return [
-    'http:','localhost:8000','api','accounts','google-calendar','status'
-    ] as const;
-    }
-
-    
-export const getGetGoogleCalendarStatusQueryOptions = <TData = Awaited<ReturnType<typeof getGoogleCalendarStatus>>, TError = ErrorType<ErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGoogleCalendarStatus>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  getGetGoogleCalendarStatusQueryKey();
-
-  
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getGoogleCalendarStatus>>> = ({ signal }) => getGoogleCalendarStatus(requestOptions, signal);
-
-      
-
-      
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGoogleCalendarStatus>>, TError, TData> 
+  return customInstance<GoogleCalendarStatusResponse>(
+    { url: `http://localhost:8000/api/accounts/google-calendar/status`, method: 'GET', signal },
+    options,
+  )
 }
 
-export type GetGoogleCalendarStatusQueryResult = NonNullable<Awaited<ReturnType<typeof getGoogleCalendarStatus>>>
-export type GetGoogleCalendarStatusQueryError = ErrorType<ErrorResponse>
+export const getGetGoogleCalendarStatusQueryKey = () => {
+  return ['http:', 'localhost:8000', 'api', 'accounts', 'google-calendar', 'status'] as const
+}
 
+export const getGetGoogleCalendarStatusQueryOptions = <
+  TData = Awaited<ReturnType<typeof getGoogleCalendarStatus>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<Awaited<ReturnType<typeof getGoogleCalendarStatus>>, TError, TData>
+  >
+  request?: SecondParameter<typeof customInstance>
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = getGetGoogleCalendarStatusQueryKey()
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getGoogleCalendarStatus>>> = ({
+    signal,
+  }) => getGoogleCalendarStatus(requestOptions, signal)
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getGoogleCalendarStatus>>,
+    TError,
+    TData
+  >
+}
+
+export type GetGoogleCalendarStatusQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getGoogleCalendarStatus>>
+>
+export type GetGoogleCalendarStatusQueryError = ErrorType<ErrorResponse>
 
 /**
  * @summary Get Google Calendar Status
  */
 
-export function useGetGoogleCalendarStatus<TData = Awaited<ReturnType<typeof getGoogleCalendarStatus>>, TError = ErrorType<ErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGoogleCalendarStatus>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient 
- ): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
+export function useGetGoogleCalendarStatus<
+  TData = Awaited<ReturnType<typeof getGoogleCalendarStatus>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getGoogleCalendarStatus>>, TError, TData>
+    >
+    request?: SecondParameter<typeof customInstance>
+  },
+  queryClient?: QueryClient,
+): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getGetGoogleCalendarStatusQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as UseQueryReturnType<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
 
-  query.queryKey = unref(queryOptions).queryKey as DataTag<QueryKey, TData, TError>;
+  query.queryKey = unref(queryOptions).queryKey as DataTag<QueryKey, TData, TError>
 
-  return query;
+  return query
 }
-
-
-
 
 /**
  * @summary Connect Google Calendar
  */
 export const connectGoogleCalendar = (
-    
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
 ) => {
-      
-      
-      return customInstance<GoogleCalendarConnectResponse>(
-      {url: `http://localhost:8000/api/accounts/google-calendar/connect`, method: 'POST', signal
-    },
-      options);
-    }
-  
+  return customInstance<GoogleCalendarConnectResponse>(
+    { url: `http://localhost:8000/api/accounts/google-calendar/connect`, method: 'POST', signal },
+    options,
+  )
+}
 
+export const getConnectGoogleCalendarMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof connectGoogleCalendar>>,
+    TError,
+    void,
+    TContext
+  >
+  request?: SecondParameter<typeof customInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof connectGoogleCalendar>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationKey = ['connectGoogleCalendar']
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
 
-export const getConnectGoogleCalendarMutationOptions = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof connectGoogleCalendar>>, TError,void, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof connectGoogleCalendar>>, TError,void, TContext> => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof connectGoogleCalendar>>,
+    void
+  > = () => {
+    return connectGoogleCalendar(requestOptions)
+  }
 
-const mutationKey = ['connectGoogleCalendar'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+  return { mutationFn, ...mutationOptions }
+}
 
-      
+export type ConnectGoogleCalendarMutationResult = NonNullable<
+  Awaited<ReturnType<typeof connectGoogleCalendar>>
+>
 
+export type ConnectGoogleCalendarMutationError = ErrorType<ErrorResponse>
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof connectGoogleCalendar>>, void> = () => {
-          
-
-          return  connectGoogleCalendar(requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type ConnectGoogleCalendarMutationResult = NonNullable<Awaited<ReturnType<typeof connectGoogleCalendar>>>
-    
-    export type ConnectGoogleCalendarMutationError = ErrorType<ErrorResponse>
-
-    /**
+/**
  * @summary Connect Google Calendar
  */
-export const useConnectGoogleCalendar = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof connectGoogleCalendar>>, TError,void, TContext>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient): UseMutationReturnType<
-        Awaited<ReturnType<typeof connectGoogleCalendar>>,
-        TError,
-        void,
-        TContext
-      > => {
+export const useConnectGoogleCalendar = <TError = ErrorType<ErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof connectGoogleCalendar>>,
+      TError,
+      void,
+      TContext
+    >
+    request?: SecondParameter<typeof customInstance>
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<
+  Awaited<ReturnType<typeof connectGoogleCalendar>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationOptions = getConnectGoogleCalendarMutationOptions(options)
 
-      const mutationOptions = getConnectGoogleCalendarMutationOptions(options);
-
-      return useMutation(mutationOptions, queryClient);
-    }
-    /**
+  return useMutation(mutationOptions, queryClient)
+}
+/**
  * @summary Callback Google Calendar
  */
 export const callbackGoogleCalendar = (
-    googleCalendarCallbackRequest: MaybeRef<GoogleCalendarCallbackRequest>,
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+  googleCalendarCallbackRequest: MaybeRef<GoogleCalendarCallbackRequest>,
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
 ) => {
-      googleCalendarCallbackRequest = unref(googleCalendarCallbackRequest);
-      
-      return customInstance<GoogleCalendarStatusResponse>(
-      {url: `http://localhost:8000/api/accounts/google-calendar/callback`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: googleCalendarCallbackRequest, signal
+  googleCalendarCallbackRequest = unref(googleCalendarCallbackRequest)
+
+  return customInstance<GoogleCalendarStatusResponse>(
+    {
+      url: `http://localhost:8000/api/accounts/google-calendar/callback`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: googleCalendarCallbackRequest,
+      signal,
     },
-      options);
-    }
-  
+    options,
+  )
+}
 
+export const getCallbackGoogleCalendarMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof callbackGoogleCalendar>>,
+    TError,
+    { data: BodyType<GoogleCalendarCallbackRequest> },
+    TContext
+  >
+  request?: SecondParameter<typeof customInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof callbackGoogleCalendar>>,
+  TError,
+  { data: BodyType<GoogleCalendarCallbackRequest> },
+  TContext
+> => {
+  const mutationKey = ['callbackGoogleCalendar']
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
 
-export const getCallbackGoogleCalendarMutationOptions = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof callbackGoogleCalendar>>, TError,{data: BodyType<GoogleCalendarCallbackRequest>}, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof callbackGoogleCalendar>>, TError,{data: BodyType<GoogleCalendarCallbackRequest>}, TContext> => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof callbackGoogleCalendar>>,
+    { data: BodyType<GoogleCalendarCallbackRequest> }
+  > = (props) => {
+    const { data } = props ?? {}
 
-const mutationKey = ['callbackGoogleCalendar'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+    return callbackGoogleCalendar(data, requestOptions)
+  }
 
-      
+  return { mutationFn, ...mutationOptions }
+}
 
+export type CallbackGoogleCalendarMutationResult = NonNullable<
+  Awaited<ReturnType<typeof callbackGoogleCalendar>>
+>
+export type CallbackGoogleCalendarMutationBody = BodyType<GoogleCalendarCallbackRequest>
+export type CallbackGoogleCalendarMutationError = ErrorType<ErrorResponse>
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof callbackGoogleCalendar>>, {data: BodyType<GoogleCalendarCallbackRequest>}> = (props) => {
-          const {data} = props ?? {};
-
-          return  callbackGoogleCalendar(data,requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type CallbackGoogleCalendarMutationResult = NonNullable<Awaited<ReturnType<typeof callbackGoogleCalendar>>>
-    export type CallbackGoogleCalendarMutationBody = BodyType<GoogleCalendarCallbackRequest>
-    export type CallbackGoogleCalendarMutationError = ErrorType<ErrorResponse>
-
-    /**
+/**
  * @summary Callback Google Calendar
  */
-export const useCallbackGoogleCalendar = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof callbackGoogleCalendar>>, TError,{data: BodyType<GoogleCalendarCallbackRequest>}, TContext>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient): UseMutationReturnType<
-        Awaited<ReturnType<typeof callbackGoogleCalendar>>,
-        TError,
-        {data: BodyType<GoogleCalendarCallbackRequest>},
-        TContext
-      > => {
+export const useCallbackGoogleCalendar = <TError = ErrorType<ErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof callbackGoogleCalendar>>,
+      TError,
+      { data: BodyType<GoogleCalendarCallbackRequest> },
+      TContext
+    >
+    request?: SecondParameter<typeof customInstance>
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<
+  Awaited<ReturnType<typeof callbackGoogleCalendar>>,
+  TError,
+  { data: BodyType<GoogleCalendarCallbackRequest> },
+  TContext
+> => {
+  const mutationOptions = getCallbackGoogleCalendarMutationOptions(options)
 
-      const mutationOptions = getCallbackGoogleCalendarMutationOptions(options);
-
-      return useMutation(mutationOptions, queryClient);
-    }
-    /**
+  return useMutation(mutationOptions, queryClient)
+}
+/**
  * @summary Disconnect Google Calendar
  */
 export const disconnectGoogleCalendar = (
-    
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
 ) => {
-      
-      
-      return customInstance<GoogleCalendarStatusResponse>(
-      {url: `http://localhost:8000/api/accounts/google-calendar/disconnect`, method: 'POST', signal
+  return customInstance<GoogleCalendarStatusResponse>(
+    {
+      url: `http://localhost:8000/api/accounts/google-calendar/disconnect`,
+      method: 'POST',
+      signal,
     },
-      options);
-    }
-  
+    options,
+  )
+}
 
+export const getDisconnectGoogleCalendarMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof disconnectGoogleCalendar>>,
+    TError,
+    void,
+    TContext
+  >
+  request?: SecondParameter<typeof customInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof disconnectGoogleCalendar>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationKey = ['disconnectGoogleCalendar']
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
 
-export const getDisconnectGoogleCalendarMutationOptions = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof disconnectGoogleCalendar>>, TError,void, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof disconnectGoogleCalendar>>, TError,void, TContext> => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof disconnectGoogleCalendar>>,
+    void
+  > = () => {
+    return disconnectGoogleCalendar(requestOptions)
+  }
 
-const mutationKey = ['disconnectGoogleCalendar'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+  return { mutationFn, ...mutationOptions }
+}
 
-      
+export type DisconnectGoogleCalendarMutationResult = NonNullable<
+  Awaited<ReturnType<typeof disconnectGoogleCalendar>>
+>
 
+export type DisconnectGoogleCalendarMutationError = ErrorType<ErrorResponse>
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof disconnectGoogleCalendar>>, void> = () => {
-          
-
-          return  disconnectGoogleCalendar(requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type DisconnectGoogleCalendarMutationResult = NonNullable<Awaited<ReturnType<typeof disconnectGoogleCalendar>>>
-    
-    export type DisconnectGoogleCalendarMutationError = ErrorType<ErrorResponse>
-
-    /**
+/**
  * @summary Disconnect Google Calendar
  */
-export const useDisconnectGoogleCalendar = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof disconnectGoogleCalendar>>, TError,void, TContext>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient): UseMutationReturnType<
-        Awaited<ReturnType<typeof disconnectGoogleCalendar>>,
-        TError,
-        void,
-        TContext
-      > => {
+export const useDisconnectGoogleCalendar = <TError = ErrorType<ErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof disconnectGoogleCalendar>>,
+      TError,
+      void,
+      TContext
+    >
+    request?: SecondParameter<typeof customInstance>
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<
+  Awaited<ReturnType<typeof disconnectGoogleCalendar>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationOptions = getDisconnectGoogleCalendarMutationOptions(options)
 
-      const mutationOptions = getDisconnectGoogleCalendarMutationOptions(options);
-
-      return useMutation(mutationOptions, queryClient);
-    }
-    /**
+  return useMutation(mutationOptions, queryClient)
+}
+/**
  * @summary List Users
  */
 export const listUsers = (
-    params?: MaybeRef<ListUsersParams>,
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+  params?: MaybeRef<ListUsersParams>,
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
 ) => {
-      params = unref(params);
-      
-      return customInstance<PagedTeamUserListResponseOrPublicUserResponse>(
-      {url: `http://localhost:8000/api/accounts/users`, method: 'GET',
-        params: unref(params), signal
+  params = unref(params)
+
+  return customInstance<PagedTeamUserListResponseOrPublicUserResponse>(
+    {
+      url: `http://localhost:8000/api/accounts/users`,
+      method: 'GET',
+      params: unref(params),
+      signal,
     },
-      options);
-    }
-  
+    options,
+  )
+}
 
+export const getListUsersQueryKey = (params?: MaybeRef<ListUsersParams>) => {
+  return [
+    'http:',
+    'localhost:8000',
+    'api',
+    'accounts',
+    'users',
+    ...(params ? [params] : []),
+  ] as const
+}
 
-
-export const getListUsersQueryKey = (params?: MaybeRef<ListUsersParams>,) => {
-    return [
-    'http:','localhost:8000','api','accounts','users', ...(params ? [params]: [])
-    ] as const;
-    }
-
-    
-export const getListUsersQueryOptions = <TData = Awaited<ReturnType<typeof listUsers>>, TError = ErrorType<ErrorResponse>>(params?: MaybeRef<ListUsersParams>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUsers>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export const getListUsersQueryOptions = <
+  TData = Awaited<ReturnType<typeof listUsers>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  params?: MaybeRef<ListUsersParams>,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listUsers>>, TError, TData>>
+    request?: SecondParameter<typeof customInstance>
+  },
 ) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+  const queryKey = getListUsersQueryKey(params)
 
-  const queryKey =  getListUsersQueryKey(params);
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listUsers>>> = ({ signal }) =>
+    listUsers(params, requestOptions, signal)
 
-  
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listUsers>>> = ({ signal }) => listUsers(params, requestOptions, signal);
-
-      
-
-      
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listUsers>>, TError, TData> 
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listUsers>>,
+    TError,
+    TData
+  >
 }
 
 export type ListUsersQueryResult = NonNullable<Awaited<ReturnType<typeof listUsers>>>
 export type ListUsersQueryError = ErrorType<ErrorResponse>
 
-
 /**
  * @summary List Users
  */
 
-export function useListUsers<TData = Awaited<ReturnType<typeof listUsers>>, TError = ErrorType<ErrorResponse>>(
- params?: MaybeRef<ListUsersParams>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUsers>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient 
- ): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+export function useListUsers<
+  TData = Awaited<ReturnType<typeof listUsers>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  params?: MaybeRef<ListUsersParams>,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listUsers>>, TError, TData>>
+    request?: SecondParameter<typeof customInstance>
+  },
+  queryClient?: QueryClient,
+): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListUsersQueryOptions(params, options)
 
-  const queryOptions = getListUsersQueryOptions(params,options)
+  const query = useQuery(queryOptions, queryClient) as UseQueryReturnType<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  query.queryKey = unref(queryOptions).queryKey as DataTag<QueryKey, TData, TError>
 
-  query.queryKey = unref(queryOptions).queryKey as DataTag<QueryKey, TData, TError>;
-
-  return query;
+  return query
 }
-
-
-
 
 /**
  * @summary List Admin Users
  */
 export const listAdminUsers = (
-    params?: MaybeRef<ListAdminUsersParams>,
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+  params?: MaybeRef<ListAdminUsersParams>,
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
 ) => {
-      params = unref(params);
-      
-      return customInstance<PagedAdminUserResponse>(
-      {url: `http://localhost:8000/api/accounts/admin/users`, method: 'GET',
-        params: unref(params), signal
+  params = unref(params)
+
+  return customInstance<PagedAdminUserResponse>(
+    {
+      url: `http://localhost:8000/api/accounts/admin/users`,
+      method: 'GET',
+      params: unref(params),
+      signal,
     },
-      options);
-    }
-  
+    options,
+  )
+}
 
+export const getListAdminUsersQueryKey = (params?: MaybeRef<ListAdminUsersParams>) => {
+  return [
+    'http:',
+    'localhost:8000',
+    'api',
+    'accounts',
+    'admin',
+    'users',
+    ...(params ? [params] : []),
+  ] as const
+}
 
-
-export const getListAdminUsersQueryKey = (params?: MaybeRef<ListAdminUsersParams>,) => {
-    return [
-    'http:','localhost:8000','api','accounts','admin','users', ...(params ? [params]: [])
-    ] as const;
-    }
-
-    
-export const getListAdminUsersQueryOptions = <TData = Awaited<ReturnType<typeof listAdminUsers>>, TError = ErrorType<ErrorResponse>>(params?: MaybeRef<ListAdminUsersParams>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminUsers>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export const getListAdminUsersQueryOptions = <
+  TData = Awaited<ReturnType<typeof listAdminUsers>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  params?: MaybeRef<ListAdminUsersParams>,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminUsers>>, TError, TData>>
+    request?: SecondParameter<typeof customInstance>
+  },
 ) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+  const queryKey = getListAdminUsersQueryKey(params)
 
-  const queryKey =  getListAdminUsersQueryKey(params);
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listAdminUsers>>> = ({ signal }) =>
+    listAdminUsers(params, requestOptions, signal)
 
-  
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAdminUsers>>> = ({ signal }) => listAdminUsers(params, requestOptions, signal);
-
-      
-
-      
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAdminUsers>>, TError, TData> 
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listAdminUsers>>,
+    TError,
+    TData
+  >
 }
 
 export type ListAdminUsersQueryResult = NonNullable<Awaited<ReturnType<typeof listAdminUsers>>>
 export type ListAdminUsersQueryError = ErrorType<ErrorResponse>
 
-
 /**
  * @summary List Admin Users
  */
 
-export function useListAdminUsers<TData = Awaited<ReturnType<typeof listAdminUsers>>, TError = ErrorType<ErrorResponse>>(
- params?: MaybeRef<ListAdminUsersParams>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminUsers>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient 
- ): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+export function useListAdminUsers<
+  TData = Awaited<ReturnType<typeof listAdminUsers>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  params?: MaybeRef<ListAdminUsersParams>,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminUsers>>, TError, TData>>
+    request?: SecondParameter<typeof customInstance>
+  },
+  queryClient?: QueryClient,
+): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListAdminUsersQueryOptions(params, options)
 
-  const queryOptions = getListAdminUsersQueryOptions(params,options)
+  const query = useQuery(queryOptions, queryClient) as UseQueryReturnType<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  query.queryKey = unref(queryOptions).queryKey as DataTag<QueryKey, TData, TError>
 
-  query.queryKey = unref(queryOptions).queryKey as DataTag<QueryKey, TData, TError>;
-
-  return query;
+  return query
 }
-
-
-
 
 /**
  * @summary Update Admin User
  */
 export const updateAdminUser = (
-    pk: MaybeRef<number>,
-    adminUserUpdateRequest: MaybeRef<AdminUserUpdateRequest>,
- options?: SecondParameter<typeof customInstance>,) => {
-      pk = unref(pk);
-adminUserUpdateRequest = unref(adminUserUpdateRequest);
-      
-      return customInstance<AdminUserResponse>(
-      {url: `http://localhost:8000/api/accounts/admin/users/${pk}`, method: 'PATCH',
-      headers: {'Content-Type': 'application/json', },
-      data: adminUserUpdateRequest
+  pk: MaybeRef<number>,
+  adminUserUpdateRequest: MaybeRef<AdminUserUpdateRequest>,
+  options?: SecondParameter<typeof customInstance>,
+) => {
+  pk = unref(pk)
+  adminUserUpdateRequest = unref(adminUserUpdateRequest)
+
+  return customInstance<AdminUserResponse>(
+    {
+      url: `http://localhost:8000/api/accounts/admin/users/${pk}`,
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      data: adminUserUpdateRequest,
     },
-      options);
-    }
-  
+    options,
+  )
+}
 
+export const getUpdateAdminUserMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateAdminUser>>,
+    TError,
+    { pk: number; data: BodyType<AdminUserUpdateRequest> },
+    TContext
+  >
+  request?: SecondParameter<typeof customInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateAdminUser>>,
+  TError,
+  { pk: number; data: BodyType<AdminUserUpdateRequest> },
+  TContext
+> => {
+  const mutationKey = ['updateAdminUser']
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
 
-export const getUpdateAdminUserMutationOptions = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminUser>>, TError,{pk: number;data: BodyType<AdminUserUpdateRequest>}, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof updateAdminUser>>, TError,{pk: number;data: BodyType<AdminUserUpdateRequest>}, TContext> => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateAdminUser>>,
+    { pk: number; data: BodyType<AdminUserUpdateRequest> }
+  > = (props) => {
+    const { pk, data } = props ?? {}
 
-const mutationKey = ['updateAdminUser'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+    return updateAdminUser(pk, data, requestOptions)
+  }
 
-      
+  return { mutationFn, ...mutationOptions }
+}
 
+export type UpdateAdminUserMutationResult = NonNullable<Awaited<ReturnType<typeof updateAdminUser>>>
+export type UpdateAdminUserMutationBody = BodyType<AdminUserUpdateRequest>
+export type UpdateAdminUserMutationError = ErrorType<ErrorResponse>
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateAdminUser>>, {pk: number;data: BodyType<AdminUserUpdateRequest>}> = (props) => {
-          const {pk,data} = props ?? {};
-
-          return  updateAdminUser(pk,data,requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type UpdateAdminUserMutationResult = NonNullable<Awaited<ReturnType<typeof updateAdminUser>>>
-    export type UpdateAdminUserMutationBody = BodyType<AdminUserUpdateRequest>
-    export type UpdateAdminUserMutationError = ErrorType<ErrorResponse>
-
-    /**
+/**
  * @summary Update Admin User
  */
-export const useUpdateAdminUser = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminUser>>, TError,{pk: number;data: BodyType<AdminUserUpdateRequest>}, TContext>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient): UseMutationReturnType<
-        Awaited<ReturnType<typeof updateAdminUser>>,
-        TError,
-        {pk: number;data: BodyType<AdminUserUpdateRequest>},
-        TContext
-      > => {
+export const useUpdateAdminUser = <TError = ErrorType<ErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof updateAdminUser>>,
+      TError,
+      { pk: number; data: BodyType<AdminUserUpdateRequest> },
+      TContext
+    >
+    request?: SecondParameter<typeof customInstance>
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<
+  Awaited<ReturnType<typeof updateAdminUser>>,
+  TError,
+  { pk: number; data: BodyType<AdminUserUpdateRequest> },
+  TContext
+> => {
+  const mutationOptions = getUpdateAdminUserMutationOptions(options)
 
-      const mutationOptions = getUpdateAdminUserMutationOptions(options);
-
-      return useMutation(mutationOptions, queryClient);
-    }
-    /**
+  return useMutation(mutationOptions, queryClient)
+}
+/**
  * @summary Get User
  */
 export const getUser = (
-    pk: MaybeRef<number>,
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+  pk: MaybeRef<number>,
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
 ) => {
-      pk = unref(pk);
-      
-      return customInstance<GetUser200>(
-      {url: `http://localhost:8000/api/accounts/users/${pk}`, method: 'GET', signal
-    },
-      options);
-    }
-  
+  pk = unref(pk)
 
+  return customInstance<GetUser200>(
+    { url: `http://localhost:8000/api/accounts/users/${pk}`, method: 'GET', signal },
+    options,
+  )
+}
 
+export const getGetUserQueryKey = (pk?: MaybeRef<number>) => {
+  return ['http:', 'localhost:8000', 'api', 'accounts', 'users', pk] as const
+}
 
-export const getGetUserQueryKey = (pk?: MaybeRef<number>,) => {
-    return [
-    'http:','localhost:8000','api','accounts','users',pk
-    ] as const;
-    }
-
-    
-export const getGetUserQueryOptions = <TData = Awaited<ReturnType<typeof getUser>>, TError = ErrorType<ErrorResponse>>(pk: MaybeRef<number>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUser>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export const getGetUserQueryOptions = <
+  TData = Awaited<ReturnType<typeof getUser>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  pk: MaybeRef<number>,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getUser>>, TError, TData>>
+    request?: SecondParameter<typeof customInstance>
+  },
 ) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+  const queryKey = getGetUserQueryKey(pk)
 
-  const queryKey =  getGetUserQueryKey(pk);
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getUser>>> = ({ signal }) =>
+    getUser(pk, requestOptions, signal)
 
-  
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getUser>>> = ({ signal }) => getUser(pk, requestOptions, signal);
-
-      
-
-      
-
-   return  { queryKey, queryFn, enabled: computed(() => !!(unref(pk))), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUser>>, TError, TData> 
+  return {
+    queryKey,
+    queryFn,
+    enabled: computed(() => !!unref(pk)),
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getUser>>, TError, TData>
 }
 
 export type GetUserQueryResult = NonNullable<Awaited<ReturnType<typeof getUser>>>
 export type GetUserQueryError = ErrorType<ErrorResponse>
 
-
 /**
  * @summary Get User
  */
 
-export function useGetUser<TData = Awaited<ReturnType<typeof getUser>>, TError = ErrorType<ErrorResponse>>(
- pk: MaybeRef<number>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUser>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient 
- ): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+export function useGetUser<
+  TData = Awaited<ReturnType<typeof getUser>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  pk: MaybeRef<number>,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getUser>>, TError, TData>>
+    request?: SecondParameter<typeof customInstance>
+  },
+  queryClient?: QueryClient,
+): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetUserQueryOptions(pk, options)
 
-  const queryOptions = getGetUserQueryOptions(pk,options)
+  const query = useQuery(queryOptions, queryClient) as UseQueryReturnType<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  query.queryKey = unref(queryOptions).queryKey as DataTag<QueryKey, TData, TError>
 
-  query.queryKey = unref(queryOptions).queryKey as DataTag<QueryKey, TData, TError>;
-
-  return query;
+  return query
 }
-
-
-
 
 /**
  * @summary List User Tournament History
  */
 export const listUserTournamentHistory = (
-    pk: MaybeRef<number>,
-    params?: MaybeRef<ListUserTournamentHistoryParams>,
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+  pk: MaybeRef<number>,
+  params?: MaybeRef<ListUserTournamentHistoryParams>,
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
 ) => {
-      pk = unref(pk);
-params = unref(params);
-      
-      return customInstance<PagedUserTournamentHistoryItemResponse>(
-      {url: `http://localhost:8000/api/accounts/users/${pk}/tournaments-history`, method: 'GET',
-        params: unref(params), signal
+  pk = unref(pk)
+  params = unref(params)
+
+  return customInstance<PagedUserTournamentHistoryItemResponse>(
+    {
+      url: `http://localhost:8000/api/accounts/users/${pk}/tournaments-history`,
+      method: 'GET',
+      params: unref(params),
+      signal,
     },
-      options);
-    }
-  
-
-
-
-export const getListUserTournamentHistoryQueryKey = (pk?: MaybeRef<number>,
-    params?: MaybeRef<ListUserTournamentHistoryParams>,) => {
-    return [
-    'http:','localhost:8000','api','accounts','users',pk,'tournaments-history', ...(params ? [params]: [])
-    ] as const;
-    }
-
-    
-export const getListUserTournamentHistoryQueryOptions = <TData = Awaited<ReturnType<typeof listUserTournamentHistory>>, TError = ErrorType<ErrorResponse>>(pk: MaybeRef<number>,
-    params?: MaybeRef<ListUserTournamentHistoryParams>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUserTournamentHistory>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  getListUserTournamentHistoryQueryKey(pk,params);
-
-  
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listUserTournamentHistory>>> = ({ signal }) => listUserTournamentHistory(pk,params, requestOptions, signal);
-
-      
-
-      
-
-   return  { queryKey, queryFn, enabled: computed(() => !!(unref(pk))), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listUserTournamentHistory>>, TError, TData> 
+    options,
+  )
 }
 
-export type ListUserTournamentHistoryQueryResult = NonNullable<Awaited<ReturnType<typeof listUserTournamentHistory>>>
-export type ListUserTournamentHistoryQueryError = ErrorType<ErrorResponse>
+export const getListUserTournamentHistoryQueryKey = (
+  pk?: MaybeRef<number>,
+  params?: MaybeRef<ListUserTournamentHistoryParams>,
+) => {
+  return [
+    'http:',
+    'localhost:8000',
+    'api',
+    'accounts',
+    'users',
+    pk,
+    'tournaments-history',
+    ...(params ? [params] : []),
+  ] as const
+}
 
+export const getListUserTournamentHistoryQueryOptions = <
+  TData = Awaited<ReturnType<typeof listUserTournamentHistory>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  pk: MaybeRef<number>,
+  params?: MaybeRef<ListUserTournamentHistoryParams>,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listUserTournamentHistory>>, TError, TData>
+    >
+    request?: SecondParameter<typeof customInstance>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = getListUserTournamentHistoryQueryKey(pk, params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listUserTournamentHistory>>> = ({
+    signal,
+  }) => listUserTournamentHistory(pk, params, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: computed(() => !!unref(pk)),
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof listUserTournamentHistory>>, TError, TData>
+}
+
+export type ListUserTournamentHistoryQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listUserTournamentHistory>>
+>
+export type ListUserTournamentHistoryQueryError = ErrorType<ErrorResponse>
 
 /**
  * @summary List User Tournament History
  */
 
-export function useListUserTournamentHistory<TData = Awaited<ReturnType<typeof listUserTournamentHistory>>, TError = ErrorType<ErrorResponse>>(
- pk: MaybeRef<number>,
-    params?: MaybeRef<ListUserTournamentHistoryParams>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUserTournamentHistory>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient 
- ): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+export function useListUserTournamentHistory<
+  TData = Awaited<ReturnType<typeof listUserTournamentHistory>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  pk: MaybeRef<number>,
+  params?: MaybeRef<ListUserTournamentHistoryParams>,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listUserTournamentHistory>>, TError, TData>
+    >
+    request?: SecondParameter<typeof customInstance>
+  },
+  queryClient?: QueryClient,
+): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListUserTournamentHistoryQueryOptions(pk, params, options)
 
-  const queryOptions = getListUserTournamentHistoryQueryOptions(pk,params,options)
+  const query = useQuery(queryOptions, queryClient) as UseQueryReturnType<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  query.queryKey = unref(queryOptions).queryKey as DataTag<QueryKey, TData, TError>
 
-  query.queryKey = unref(queryOptions).queryKey as DataTag<QueryKey, TData, TError>;
-
-  return query;
+  return query
 }
-
-
-
 
 /**
  * @summary Request Password Reset
  */
 export const requestPasswordReset = (
-    passwordResetRequest: MaybeRef<PasswordResetRequest>,
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+  passwordResetRequest: MaybeRef<PasswordResetRequest>,
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
 ) => {
-      passwordResetRequest = unref(passwordResetRequest);
-      
-      return customInstance<PasswordResetRequestedResponse>(
-      {url: `http://localhost:8000/api/accounts/password-reset`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: passwordResetRequest, signal
+  passwordResetRequest = unref(passwordResetRequest)
+
+  return customInstance<PasswordResetRequestedResponse>(
+    {
+      url: `http://localhost:8000/api/accounts/password-reset`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: passwordResetRequest,
+      signal,
     },
-      options);
-    }
-  
+    options,
+  )
+}
 
+export const getRequestPasswordResetMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof requestPasswordReset>>,
+    TError,
+    { data: BodyType<PasswordResetRequest> },
+    TContext
+  >
+  request?: SecondParameter<typeof customInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof requestPasswordReset>>,
+  TError,
+  { data: BodyType<PasswordResetRequest> },
+  TContext
+> => {
+  const mutationKey = ['requestPasswordReset']
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
 
-export const getRequestPasswordResetMutationOptions = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestPasswordReset>>, TError,{data: BodyType<PasswordResetRequest>}, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof requestPasswordReset>>, TError,{data: BodyType<PasswordResetRequest>}, TContext> => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof requestPasswordReset>>,
+    { data: BodyType<PasswordResetRequest> }
+  > = (props) => {
+    const { data } = props ?? {}
 
-const mutationKey = ['requestPasswordReset'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+    return requestPasswordReset(data, requestOptions)
+  }
 
-      
+  return { mutationFn, ...mutationOptions }
+}
 
+export type RequestPasswordResetMutationResult = NonNullable<
+  Awaited<ReturnType<typeof requestPasswordReset>>
+>
+export type RequestPasswordResetMutationBody = BodyType<PasswordResetRequest>
+export type RequestPasswordResetMutationError = ErrorType<ErrorResponse>
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof requestPasswordReset>>, {data: BodyType<PasswordResetRequest>}> = (props) => {
-          const {data} = props ?? {};
-
-          return  requestPasswordReset(data,requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type RequestPasswordResetMutationResult = NonNullable<Awaited<ReturnType<typeof requestPasswordReset>>>
-    export type RequestPasswordResetMutationBody = BodyType<PasswordResetRequest>
-    export type RequestPasswordResetMutationError = ErrorType<ErrorResponse>
-
-    /**
+/**
  * @summary Request Password Reset
  */
-export const useRequestPasswordReset = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestPasswordReset>>, TError,{data: BodyType<PasswordResetRequest>}, TContext>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient): UseMutationReturnType<
-        Awaited<ReturnType<typeof requestPasswordReset>>,
-        TError,
-        {data: BodyType<PasswordResetRequest>},
-        TContext
-      > => {
+export const useRequestPasswordReset = <TError = ErrorType<ErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof requestPasswordReset>>,
+      TError,
+      { data: BodyType<PasswordResetRequest> },
+      TContext
+    >
+    request?: SecondParameter<typeof customInstance>
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<
+  Awaited<ReturnType<typeof requestPasswordReset>>,
+  TError,
+  { data: BodyType<PasswordResetRequest> },
+  TContext
+> => {
+  const mutationOptions = getRequestPasswordResetMutationOptions(options)
 
-      const mutationOptions = getRequestPasswordResetMutationOptions(options);
-
-      return useMutation(mutationOptions, queryClient);
-    }
-    /**
+  return useMutation(mutationOptions, queryClient)
+}
+/**
  * @summary Validate Password Reset Link
  */
 export const validatePasswordResetLink = (
-    uidb64: MaybeRef<string>,
-    token: MaybeRef<string>,
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+  uidb64: MaybeRef<string>,
+  token: MaybeRef<string>,
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
 ) => {
-      uidb64 = unref(uidb64);
-token = unref(token);
-      
-      return customInstance<PasswordResetLinkValidationResponse>(
-      {url: `http://localhost:8000/api/accounts/password-reset/${uidb64}/${token}`, method: 'GET', signal
+  uidb64 = unref(uidb64)
+  token = unref(token)
+
+  return customInstance<PasswordResetLinkValidationResponse>(
+    {
+      url: `http://localhost:8000/api/accounts/password-reset/${uidb64}/${token}`,
+      method: 'GET',
+      signal,
     },
-      options);
-    }
-  
-
-
-
-export const getValidatePasswordResetLinkQueryKey = (uidb64?: MaybeRef<string>,
-    token?: MaybeRef<string>,) => {
-    return [
-    'http:','localhost:8000','api','accounts','password-reset',uidb64,token
-    ] as const;
-    }
-
-    
-export const getValidatePasswordResetLinkQueryOptions = <TData = Awaited<ReturnType<typeof validatePasswordResetLink>>, TError = ErrorType<ErrorResponse>>(uidb64: MaybeRef<string>,
-    token: MaybeRef<string>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof validatePasswordResetLink>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  getValidatePasswordResetLinkQueryKey(uidb64,token);
-
-  
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof validatePasswordResetLink>>> = ({ signal }) => validatePasswordResetLink(uidb64,token, requestOptions, signal);
-
-      
-
-      
-
-   return  { queryKey, queryFn, enabled: computed(() => !!(unref(uidb64) && unref(token))), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof validatePasswordResetLink>>, TError, TData> 
+    options,
+  )
 }
 
-export type ValidatePasswordResetLinkQueryResult = NonNullable<Awaited<ReturnType<typeof validatePasswordResetLink>>>
-export type ValidatePasswordResetLinkQueryError = ErrorType<ErrorResponse>
+export const getValidatePasswordResetLinkQueryKey = (
+  uidb64?: MaybeRef<string>,
+  token?: MaybeRef<string>,
+) => {
+  return ['http:', 'localhost:8000', 'api', 'accounts', 'password-reset', uidb64, token] as const
+}
 
+export const getValidatePasswordResetLinkQueryOptions = <
+  TData = Awaited<ReturnType<typeof validatePasswordResetLink>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  uidb64: MaybeRef<string>,
+  token: MaybeRef<string>,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof validatePasswordResetLink>>, TError, TData>
+    >
+    request?: SecondParameter<typeof customInstance>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = getValidatePasswordResetLinkQueryKey(uidb64, token)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof validatePasswordResetLink>>> = ({
+    signal,
+  }) => validatePasswordResetLink(uidb64, token, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: computed(() => !!(unref(uidb64) && unref(token))),
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof validatePasswordResetLink>>, TError, TData>
+}
+
+export type ValidatePasswordResetLinkQueryResult = NonNullable<
+  Awaited<ReturnType<typeof validatePasswordResetLink>>
+>
+export type ValidatePasswordResetLinkQueryError = ErrorType<ErrorResponse>
 
 /**
  * @summary Validate Password Reset Link
  */
 
-export function useValidatePasswordResetLink<TData = Awaited<ReturnType<typeof validatePasswordResetLink>>, TError = ErrorType<ErrorResponse>>(
- uidb64: MaybeRef<string>,
-    token: MaybeRef<string>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof validatePasswordResetLink>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient 
- ): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+export function useValidatePasswordResetLink<
+  TData = Awaited<ReturnType<typeof validatePasswordResetLink>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  uidb64: MaybeRef<string>,
+  token: MaybeRef<string>,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof validatePasswordResetLink>>, TError, TData>
+    >
+    request?: SecondParameter<typeof customInstance>
+  },
+  queryClient?: QueryClient,
+): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getValidatePasswordResetLinkQueryOptions(uidb64, token, options)
 
-  const queryOptions = getValidatePasswordResetLinkQueryOptions(uidb64,token,options)
+  const query = useQuery(queryOptions, queryClient) as UseQueryReturnType<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  query.queryKey = unref(queryOptions).queryKey as DataTag<QueryKey, TData, TError>
 
-  query.queryKey = unref(queryOptions).queryKey as DataTag<QueryKey, TData, TError>;
-
-  return query;
+  return query
 }
-
-
-
 
 /**
  * @summary Confirm Password Reset
  */
 export const confirmPasswordReset = (
-    uidb64: MaybeRef<string>,
-    token: MaybeRef<string>,
-    passwordResetConfirmRequest: MaybeRef<PasswordResetConfirmRequest>,
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+  uidb64: MaybeRef<string>,
+  token: MaybeRef<string>,
+  passwordResetConfirmRequest: MaybeRef<PasswordResetConfirmRequest>,
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
 ) => {
-      uidb64 = unref(uidb64);
-token = unref(token);
-passwordResetConfirmRequest = unref(passwordResetConfirmRequest);
-      
-      return customInstance<PasswordResetCompletedResponse>(
-      {url: `http://localhost:8000/api/accounts/password-reset/${uidb64}/${token}`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: passwordResetConfirmRequest, signal
+  uidb64 = unref(uidb64)
+  token = unref(token)
+  passwordResetConfirmRequest = unref(passwordResetConfirmRequest)
+
+  return customInstance<PasswordResetCompletedResponse>(
+    {
+      url: `http://localhost:8000/api/accounts/password-reset/${uidb64}/${token}`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: passwordResetConfirmRequest,
+      signal,
     },
-      options);
-    }
-  
+    options,
+  )
+}
 
+export const getConfirmPasswordResetMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof confirmPasswordReset>>,
+    TError,
+    { uidb64: string; token: string; data: BodyType<PasswordResetConfirmRequest> },
+    TContext
+  >
+  request?: SecondParameter<typeof customInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof confirmPasswordReset>>,
+  TError,
+  { uidb64: string; token: string; data: BodyType<PasswordResetConfirmRequest> },
+  TContext
+> => {
+  const mutationKey = ['confirmPasswordReset']
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
 
-export const getConfirmPasswordResetMutationOptions = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmPasswordReset>>, TError,{uidb64: string;token: string;data: BodyType<PasswordResetConfirmRequest>}, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof confirmPasswordReset>>, TError,{uidb64: string;token: string;data: BodyType<PasswordResetConfirmRequest>}, TContext> => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof confirmPasswordReset>>,
+    { uidb64: string; token: string; data: BodyType<PasswordResetConfirmRequest> }
+  > = (props) => {
+    const { uidb64, token, data } = props ?? {}
 
-const mutationKey = ['confirmPasswordReset'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+    return confirmPasswordReset(uidb64, token, data, requestOptions)
+  }
 
-      
+  return { mutationFn, ...mutationOptions }
+}
 
+export type ConfirmPasswordResetMutationResult = NonNullable<
+  Awaited<ReturnType<typeof confirmPasswordReset>>
+>
+export type ConfirmPasswordResetMutationBody = BodyType<PasswordResetConfirmRequest>
+export type ConfirmPasswordResetMutationError = ErrorType<ErrorResponse>
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof confirmPasswordReset>>, {uidb64: string;token: string;data: BodyType<PasswordResetConfirmRequest>}> = (props) => {
-          const {uidb64,token,data} = props ?? {};
-
-          return  confirmPasswordReset(uidb64,token,data,requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type ConfirmPasswordResetMutationResult = NonNullable<Awaited<ReturnType<typeof confirmPasswordReset>>>
-    export type ConfirmPasswordResetMutationBody = BodyType<PasswordResetConfirmRequest>
-    export type ConfirmPasswordResetMutationError = ErrorType<ErrorResponse>
-
-    /**
+/**
  * @summary Confirm Password Reset
  */
-export const useConfirmPasswordReset = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmPasswordReset>>, TError,{uidb64: string;token: string;data: BodyType<PasswordResetConfirmRequest>}, TContext>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient): UseMutationReturnType<
-        Awaited<ReturnType<typeof confirmPasswordReset>>,
-        TError,
-        {uidb64: string;token: string;data: BodyType<PasswordResetConfirmRequest>},
-        TContext
-      > => {
+export const useConfirmPasswordReset = <TError = ErrorType<ErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof confirmPasswordReset>>,
+      TError,
+      { uidb64: string; token: string; data: BodyType<PasswordResetConfirmRequest> },
+      TContext
+    >
+    request?: SecondParameter<typeof customInstance>
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<
+  Awaited<ReturnType<typeof confirmPasswordReset>>,
+  TError,
+  { uidb64: string; token: string; data: BodyType<PasswordResetConfirmRequest> },
+  TContext
+> => {
+  const mutationOptions = getConfirmPasswordResetMutationOptions(options)
 
-      const mutationOptions = getConfirmPasswordResetMutationOptions(options);
-
-      return useMutation(mutationOptions, queryClient);
-    }
-    /**
+  return useMutation(mutationOptions, queryClient)
+}
+/**
  * @summary Change Password
  */
 export const changePassword = (
-    changePasswordRequest: MaybeRef<ChangePasswordRequest>,
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+  changePasswordRequest: MaybeRef<ChangePasswordRequest>,
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
 ) => {
-      changePasswordRequest = unref(changePasswordRequest);
-      
-      return customInstance<PasswordChangedResponse>(
-      {url: `http://localhost:8000/api/accounts/change-password`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: changePasswordRequest, signal
+  changePasswordRequest = unref(changePasswordRequest)
+
+  return customInstance<PasswordChangedResponse>(
+    {
+      url: `http://localhost:8000/api/accounts/change-password`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: changePasswordRequest,
+      signal,
     },
-      options);
-    }
-  
+    options,
+  )
+}
 
+export const getChangePasswordMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof changePassword>>,
+    TError,
+    { data: BodyType<ChangePasswordRequest> },
+    TContext
+  >
+  request?: SecondParameter<typeof customInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof changePassword>>,
+  TError,
+  { data: BodyType<ChangePasswordRequest> },
+  TContext
+> => {
+  const mutationKey = ['changePassword']
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
 
-export const getChangePasswordMutationOptions = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof changePassword>>, TError,{data: BodyType<ChangePasswordRequest>}, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof changePassword>>, TError,{data: BodyType<ChangePasswordRequest>}, TContext> => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof changePassword>>,
+    { data: BodyType<ChangePasswordRequest> }
+  > = (props) => {
+    const { data } = props ?? {}
 
-const mutationKey = ['changePassword'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+    return changePassword(data, requestOptions)
+  }
 
-      
+  return { mutationFn, ...mutationOptions }
+}
 
+export type ChangePasswordMutationResult = NonNullable<Awaited<ReturnType<typeof changePassword>>>
+export type ChangePasswordMutationBody = BodyType<ChangePasswordRequest>
+export type ChangePasswordMutationError = ErrorType<ErrorResponse>
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof changePassword>>, {data: BodyType<ChangePasswordRequest>}> = (props) => {
-          const {data} = props ?? {};
-
-          return  changePassword(data,requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type ChangePasswordMutationResult = NonNullable<Awaited<ReturnType<typeof changePassword>>>
-    export type ChangePasswordMutationBody = BodyType<ChangePasswordRequest>
-    export type ChangePasswordMutationError = ErrorType<ErrorResponse>
-
-    /**
+/**
  * @summary Change Password
  */
-export const useChangePassword = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof changePassword>>, TError,{data: BodyType<ChangePasswordRequest>}, TContext>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient): UseMutationReturnType<
-        Awaited<ReturnType<typeof changePassword>>,
-        TError,
-        {data: BodyType<ChangePasswordRequest>},
-        TContext
-      > => {
+export const useChangePassword = <TError = ErrorType<ErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof changePassword>>,
+      TError,
+      { data: BodyType<ChangePasswordRequest> },
+      TContext
+    >
+    request?: SecondParameter<typeof customInstance>
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<
+  Awaited<ReturnType<typeof changePassword>>,
+  TError,
+  { data: BodyType<ChangePasswordRequest> },
+  TContext
+> => {
+  const mutationOptions = getChangePasswordMutationOptions(options)
 
-      const mutationOptions = getChangePasswordMutationOptions(options);
-
-      return useMutation(mutationOptions, queryClient);
-    }
-    /**
+  return useMutation(mutationOptions, queryClient)
+}
+/**
  * @summary List Role Activation Codes
  */
 export const listRoleActivationCodes = (
-    params?: MaybeRef<ListRoleActivationCodesParams>,
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+  params?: MaybeRef<ListRoleActivationCodesParams>,
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
 ) => {
-      params = unref(params);
-      
-      return customInstance<RoleActivationCodeListResponse>(
-      {url: `http://localhost:8000/api/accounts/role-codes`, method: 'GET',
-        params: unref(params), signal
+  params = unref(params)
+
+  return customInstance<RoleActivationCodeListResponse>(
+    {
+      url: `http://localhost:8000/api/accounts/role-codes`,
+      method: 'GET',
+      params: unref(params),
+      signal,
     },
-      options);
-    }
-  
-
-
-
-export const getListRoleActivationCodesQueryKey = (params?: MaybeRef<ListRoleActivationCodesParams>,) => {
-    return [
-    'http:','localhost:8000','api','accounts','role-codes', ...(params ? [params]: [])
-    ] as const;
-    }
-
-    
-export const getListRoleActivationCodesQueryOptions = <TData = Awaited<ReturnType<typeof listRoleActivationCodes>>, TError = ErrorType<ErrorResponse>>(params?: MaybeRef<ListRoleActivationCodesParams>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listRoleActivationCodes>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  getListRoleActivationCodesQueryKey(params);
-
-  
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listRoleActivationCodes>>> = ({ signal }) => listRoleActivationCodes(params, requestOptions, signal);
-
-      
-
-      
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listRoleActivationCodes>>, TError, TData> 
+    options,
+  )
 }
 
-export type ListRoleActivationCodesQueryResult = NonNullable<Awaited<ReturnType<typeof listRoleActivationCodes>>>
-export type ListRoleActivationCodesQueryError = ErrorType<ErrorResponse>
+export const getListRoleActivationCodesQueryKey = (
+  params?: MaybeRef<ListRoleActivationCodesParams>,
+) => {
+  return [
+    'http:',
+    'localhost:8000',
+    'api',
+    'accounts',
+    'role-codes',
+    ...(params ? [params] : []),
+  ] as const
+}
 
+export const getListRoleActivationCodesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listRoleActivationCodes>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  params?: MaybeRef<ListRoleActivationCodesParams>,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listRoleActivationCodes>>, TError, TData>
+    >
+    request?: SecondParameter<typeof customInstance>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = getListRoleActivationCodesQueryKey(params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listRoleActivationCodes>>> = ({
+    signal,
+  }) => listRoleActivationCodes(params, requestOptions, signal)
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listRoleActivationCodes>>,
+    TError,
+    TData
+  >
+}
+
+export type ListRoleActivationCodesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listRoleActivationCodes>>
+>
+export type ListRoleActivationCodesQueryError = ErrorType<ErrorResponse>
 
 /**
  * @summary List Role Activation Codes
  */
 
-export function useListRoleActivationCodes<TData = Awaited<ReturnType<typeof listRoleActivationCodes>>, TError = ErrorType<ErrorResponse>>(
- params?: MaybeRef<ListRoleActivationCodesParams>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listRoleActivationCodes>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient 
- ): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+export function useListRoleActivationCodes<
+  TData = Awaited<ReturnType<typeof listRoleActivationCodes>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  params?: MaybeRef<ListRoleActivationCodesParams>,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listRoleActivationCodes>>, TError, TData>
+    >
+    request?: SecondParameter<typeof customInstance>
+  },
+  queryClient?: QueryClient,
+): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListRoleActivationCodesQueryOptions(params, options)
 
-  const queryOptions = getListRoleActivationCodesQueryOptions(params,options)
+  const query = useQuery(queryOptions, queryClient) as UseQueryReturnType<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  query.queryKey = unref(queryOptions).queryKey as DataTag<QueryKey, TData, TError>
 
-  query.queryKey = unref(queryOptions).queryKey as DataTag<QueryKey, TData, TError>;
-
-  return query;
+  return query
 }
-
-
-
 
 /**
  * @summary Generate Role Activation Codes
  */
 export const generateRoleActivationCodes = (
-    roleActivationCodeGenerateRequest: MaybeRef<RoleActivationCodeGenerateRequest>,
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+  roleActivationCodeGenerateRequest: MaybeRef<RoleActivationCodeGenerateRequest>,
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
 ) => {
-      roleActivationCodeGenerateRequest = unref(roleActivationCodeGenerateRequest);
-      
-      return customInstance<RoleActivationCodeGenerateResponse>(
-      {url: `http://localhost:8000/api/accounts/role-codes`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: roleActivationCodeGenerateRequest, signal
+  roleActivationCodeGenerateRequest = unref(roleActivationCodeGenerateRequest)
+
+  return customInstance<RoleActivationCodeGenerateResponse>(
+    {
+      url: `http://localhost:8000/api/accounts/role-codes`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: roleActivationCodeGenerateRequest,
+      signal,
     },
-      options);
-    }
-  
+    options,
+  )
+}
 
+export const getGenerateRoleActivationCodesMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof generateRoleActivationCodes>>,
+    TError,
+    { data: BodyType<RoleActivationCodeGenerateRequest> },
+    TContext
+  >
+  request?: SecondParameter<typeof customInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof generateRoleActivationCodes>>,
+  TError,
+  { data: BodyType<RoleActivationCodeGenerateRequest> },
+  TContext
+> => {
+  const mutationKey = ['generateRoleActivationCodes']
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
 
-export const getGenerateRoleActivationCodesMutationOptions = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateRoleActivationCodes>>, TError,{data: BodyType<RoleActivationCodeGenerateRequest>}, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof generateRoleActivationCodes>>, TError,{data: BodyType<RoleActivationCodeGenerateRequest>}, TContext> => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof generateRoleActivationCodes>>,
+    { data: BodyType<RoleActivationCodeGenerateRequest> }
+  > = (props) => {
+    const { data } = props ?? {}
 
-const mutationKey = ['generateRoleActivationCodes'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+    return generateRoleActivationCodes(data, requestOptions)
+  }
 
-      
+  return { mutationFn, ...mutationOptions }
+}
 
+export type GenerateRoleActivationCodesMutationResult = NonNullable<
+  Awaited<ReturnType<typeof generateRoleActivationCodes>>
+>
+export type GenerateRoleActivationCodesMutationBody = BodyType<RoleActivationCodeGenerateRequest>
+export type GenerateRoleActivationCodesMutationError = ErrorType<ErrorResponse>
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof generateRoleActivationCodes>>, {data: BodyType<RoleActivationCodeGenerateRequest>}> = (props) => {
-          const {data} = props ?? {};
-
-          return  generateRoleActivationCodes(data,requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type GenerateRoleActivationCodesMutationResult = NonNullable<Awaited<ReturnType<typeof generateRoleActivationCodes>>>
-    export type GenerateRoleActivationCodesMutationBody = BodyType<RoleActivationCodeGenerateRequest>
-    export type GenerateRoleActivationCodesMutationError = ErrorType<ErrorResponse>
-
-    /**
+/**
  * @summary Generate Role Activation Codes
  */
-export const useGenerateRoleActivationCodes = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateRoleActivationCodes>>, TError,{data: BodyType<RoleActivationCodeGenerateRequest>}, TContext>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient): UseMutationReturnType<
-        Awaited<ReturnType<typeof generateRoleActivationCodes>>,
-        TError,
-        {data: BodyType<RoleActivationCodeGenerateRequest>},
-        TContext
-      > => {
+export const useGenerateRoleActivationCodes = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof generateRoleActivationCodes>>,
+      TError,
+      { data: BodyType<RoleActivationCodeGenerateRequest> },
+      TContext
+    >
+    request?: SecondParameter<typeof customInstance>
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<
+  Awaited<ReturnType<typeof generateRoleActivationCodes>>,
+  TError,
+  { data: BodyType<RoleActivationCodeGenerateRequest> },
+  TContext
+> => {
+  const mutationOptions = getGenerateRoleActivationCodesMutationOptions(options)
 
-      const mutationOptions = getGenerateRoleActivationCodesMutationOptions(options);
-
-      return useMutation(mutationOptions, queryClient);
-    }
-    /**
+  return useMutation(mutationOptions, queryClient)
+}
+/**
  * @summary Revoke Role Activation Code
  */
 export const revokeRoleActivationCode = (
-    codeId: MaybeRef<number>,
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+  codeId: MaybeRef<number>,
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
 ) => {
-      codeId = unref(codeId);
-      
-      return customInstance<RoleActivationCodeResponse>(
-      {url: `http://localhost:8000/api/accounts/role-codes/${codeId}/revoke`, method: 'POST', signal
+  codeId = unref(codeId)
+
+  return customInstance<RoleActivationCodeResponse>(
+    {
+      url: `http://localhost:8000/api/accounts/role-codes/${codeId}/revoke`,
+      method: 'POST',
+      signal,
     },
-      options);
-    }
-  
+    options,
+  )
+}
 
+export const getRevokeRoleActivationCodeMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof revokeRoleActivationCode>>,
+    TError,
+    { codeId: number },
+    TContext
+  >
+  request?: SecondParameter<typeof customInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof revokeRoleActivationCode>>,
+  TError,
+  { codeId: number },
+  TContext
+> => {
+  const mutationKey = ['revokeRoleActivationCode']
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
 
-export const getRevokeRoleActivationCodeMutationOptions = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeRoleActivationCode>>, TError,{codeId: number}, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof revokeRoleActivationCode>>, TError,{codeId: number}, TContext> => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof revokeRoleActivationCode>>,
+    { codeId: number }
+  > = (props) => {
+    const { codeId } = props ?? {}
 
-const mutationKey = ['revokeRoleActivationCode'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+    return revokeRoleActivationCode(codeId, requestOptions)
+  }
 
-      
+  return { mutationFn, ...mutationOptions }
+}
 
+export type RevokeRoleActivationCodeMutationResult = NonNullable<
+  Awaited<ReturnType<typeof revokeRoleActivationCode>>
+>
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof revokeRoleActivationCode>>, {codeId: number}> = (props) => {
-          const {codeId} = props ?? {};
+export type RevokeRoleActivationCodeMutationError = ErrorType<ErrorResponse>
 
-          return  revokeRoleActivationCode(codeId,requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type RevokeRoleActivationCodeMutationResult = NonNullable<Awaited<ReturnType<typeof revokeRoleActivationCode>>>
-    
-    export type RevokeRoleActivationCodeMutationError = ErrorType<ErrorResponse>
-
-    /**
+/**
  * @summary Revoke Role Activation Code
  */
-export const useRevokeRoleActivationCode = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeRoleActivationCode>>, TError,{codeId: number}, TContext>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient): UseMutationReturnType<
-        Awaited<ReturnType<typeof revokeRoleActivationCode>>,
-        TError,
-        {codeId: number},
-        TContext
-      > => {
+export const useRevokeRoleActivationCode = <TError = ErrorType<ErrorResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof revokeRoleActivationCode>>,
+      TError,
+      { codeId: number },
+      TContext
+    >
+    request?: SecondParameter<typeof customInstance>
+  },
+  queryClient?: QueryClient,
+): UseMutationReturnType<
+  Awaited<ReturnType<typeof revokeRoleActivationCode>>,
+  TError,
+  { codeId: number },
+  TContext
+> => {
+  const mutationOptions = getRevokeRoleActivationCodeMutationOptions(options)
 
-      const mutationOptions = getRevokeRoleActivationCodeMutationOptions(options);
-
-      return useMutation(mutationOptions, queryClient);
-    }
-    
+  return useMutation(mutationOptions, queryClient)
+}

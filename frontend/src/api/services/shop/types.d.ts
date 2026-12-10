@@ -47,7 +47,6 @@ export interface ShopProduct {
   updated_at: string
 }
 
-
 export interface ShopUserRef {
   id: number
   username: string

@@ -60,9 +60,6 @@ describe('invalidationKeys', () => {
     const keys = invalidationKeys('removeMemberFromTeam', { pk: 4, userId: 9 }, null)
 
     expect(invalidates(keys[0], getGetTeamQueryKey(4))).toBe(true)
-    expect(invalidates(invalidationKeys('teamBannerUpdate', { pk: 4 }, null)[1], getGetTeamQueryKey(4))).toBe(
-      true,
-    )
     expect(invalidates(invalidationKeys('deleteTeam', { pk: 4 }, null)[0], getListTeamsQueryKey())).toBe(
       true,
     )

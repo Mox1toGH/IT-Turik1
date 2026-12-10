@@ -14,7 +14,6 @@ class Team(models.Model):
     age_category = models.CharField(max_length=16, choices=(('younger', 'Younger (10-13)'), ('older', 'Older (14-17)')), default='younger')
     contact_telegram = models.CharField(max_length=100, blank=True)
     contact_discord = models.CharField(max_length=100, blank=True)
-    banner = models.ImageField(upload_to='team_banners/', blank=True, null=True)
     members = models.ManyToManyField(settings.AUTH_USER_MODEL, through='TeamMember', related_name='teams')
 
     class Meta:

@@ -97,14 +97,6 @@ const MUTATION_INVALIDATION_MAP: Record<string, InvalidationEntry[]> = {
     v(() => getListTeamsQueryKey()),
     v(({ vars }) => getGetTeamQueryKey(vars.pk as number)),
   ],
-  teamBannerUpdate: [
-    v(() => getListTeamsQueryKey()),
-    v(({ vars }) => getGetTeamQueryKey(vars.pk as number)),
-  ],
-  deleteTeamBanner: [
-    v(() => getListTeamsQueryKey()),
-    v(({ vars }) => getGetTeamQueryKey(vars.pk as number)),
-  ],
   deleteTeam: [v(() => getListTeamsQueryKey())],
   leaveTeam: [
     v(() => getListTeamsQueryKey()),
