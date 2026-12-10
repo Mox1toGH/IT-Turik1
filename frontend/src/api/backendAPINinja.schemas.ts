@@ -1697,6 +1697,75 @@ export interface TournamentTeamResponse {
   disqualification_reason?: TournamentTeamResponseDisqualificationReason
 }
 
+export type TournamentExportParticipantResponseAvatar = string | null
+
+export interface TournamentExportParticipantResponse {
+  id: number
+  username: string
+  full_name: string
+  email: string
+  role: UserRole
+  phone: string
+  city: string
+  school_name: string
+  gender: string
+  school_grade: string
+  benefits: string[]
+  benefits_other: string
+  contact_discord: string
+  contact_telegram: string
+  discovery_source: string[]
+  date_joined: string
+  avatar?: TournamentExportParticipantResponseAvatar
+  is_captain: boolean
+}
+
+export interface TournamentExportResponse {
+  tournament: TournamentExportSummaryResponse
+  teams: TournamentExportTeamResponse[]
+}
+
+export type TournamentExportSummaryResponseFinishedAt = string | null
+
+export type TournamentExportSummaryResponseMaxTeams = number | null
+
+export type TournamentExportSummaryResponseMinTeamMembers = number | null
+
+export interface TournamentExportSummaryResponse {
+  id: number
+  name: string
+  description: string
+  status: TournamentStatus
+  start_date: string
+  end_date: string
+  finished_at?: TournamentExportSummaryResponseFinishedAt
+  max_teams?: TournamentExportSummaryResponseMaxTeams
+  min_team_members?: TournamentExportSummaryResponseMinTeamMembers
+  created_at: string
+}
+
+export type TournamentExportTeamResponseBanner = string | null
+
+export type TournamentExportTeamResponseDisqualificationReason = string | null
+
+export interface TournamentExportTeamResponse {
+  team_id: number
+  registration_id: number
+  name: string
+  email: string
+  organization: string
+  age_category: string
+  is_public: boolean
+  contact_telegram: string
+  contact_discord: string
+  banner?: TournamentExportTeamResponseBanner
+  is_active: boolean
+  is_disqualified: boolean
+  disqualification_reason?: TournamentExportTeamResponseDisqualificationReason
+  registered_at: string
+  participants: TournamentExportParticipantResponse[]
+}
+
 export interface ActiveTournamentResponse {
   id: number
   name: string

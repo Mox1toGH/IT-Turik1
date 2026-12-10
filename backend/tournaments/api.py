@@ -38,7 +38,8 @@ from .schemas import (
     SubmissionResponse, SubmissionUpdateRequest, TeamRegistrationRequest,
     TeamRegistrationResponse, TournamentArchiveDetailResponse,
     TournamentArchiveListResponse, TournamentCreateRequest, TournamentListResponse,
-    TournamentResponse, TournamentTeamResponse, TournamentUpdateRequest,
+    TournamentExportResponse, TournamentResponse, TournamentTeamResponse,
+    TournamentUpdateRequest,
     
 )
 from .services import (
@@ -1283,6 +1284,83 @@ def list_tournament_teams(request, id: int, status: str = 'active'):
 
     registrations = list(queryset)
     return [_tournament_team_response_data(item, request) for item in registrations]
+
+
+@router.get(
+    '/{id}/export-data',
+    operation_id='exportTournamentData',
+    url_name='tournament_export_data',
+    response={200: TournamentExportResponse, 401: ErrorResponse, 403: ErrorResponse, 404: ErrorResponse},
+)
+def export_tournament_data(request, id: int):
+    require_permission(request, Permission.MANAGE_PARTICIPANTS)
+
+    tournament = get_object_or_404(Tournament, pk=id)
+    registrations = (
+        TournamentTeamRegistration.objects.filter(tournament_id=id)
+        .select_related('team', 'team__captain')
+        .prefetch_related('team__members')
+        .order_by('id')
+    )
+
+    teams = []
+    for registration in registrations:
+        team = registration.team
+        participants = []
+        for user in _team_participants(team):
+            participants.append({
+                'id': user.id,
+                'username': user.username,
+                'full_name': user.full_name,
+                'email': user.email,
+                'role': user.role,
+                'phone': user.phone,
+                'city': user.city,
+                'school_name': user.school_name,
+                'gender': user.gender,
+                'school_grade': user.school_grade,
+                'benefits': user.benefits,
+                'benefits_other': user.benefits_other,
+                'contact_discord': user.contact_discord,
+                'contact_telegram': user.contact_telegram,
+                'discovery_source': user.discovery_source,
+                'date_joined': user.date_joined,
+                'avatar': absolute_media_url(user.avatar, {'request': request}),
+                'is_captain': user.id == team.captain_id,
+            })
+
+        teams.append({
+            'team_id': team.id,
+            'registration_id': registration.id,
+            'name': team.name,
+            'email': team.email,
+            'organization': team.organization,
+            'age_category': team.age_category,
+            'is_public': team.is_public,
+            'contact_telegram': team.contact_telegram,
+            'contact_discord': team.contact_discord,
+            'is_active': registration.is_active,
+            'is_disqualified': registration.is_disqualified,
+            'disqualification_reason': registration.disqualification_reason,
+            'registered_at': registration.created_at,
+            'participants': participants,
+        })
+
+    return {
+        'tournament': {
+            'id': tournament.id,
+            'name': tournament.name,
+            'description': tournament.description,
+            'status': tournament.status,
+            'start_date': tournament.start_date,
+            'end_date': tournament.end_date,
+            'finished_at': tournament.finished_at,
+            'max_teams': tournament.max_teams,
+            'min_team_members': tournament.min_team_members,
+            'created_at': tournament.created_at,
+        },
+        'teams': teams,
+    }
 
 
 @router.get('/active', operation_id='getTeamActiveTournament', url_name='team_active_tournament', response={200: ActiveTournamentResponse, 401: ErrorResponse, 404: ErrorResponse})

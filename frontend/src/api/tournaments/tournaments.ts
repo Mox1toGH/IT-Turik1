@@ -63,6 +63,7 @@ import type {
   TeamRegistrationResponse,
   TournamentArchiveDetailResponse,
   TournamentCreateRequest,
+  TournamentExportResponse,
   TournamentListResponse,
   TournamentResponse,
   TournamentUpdateRequest,
@@ -2004,6 +2005,86 @@ export function useListTournamentTeams<
   queryClient?: QueryClient,
 ): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getListTournamentTeamsQueryOptions(id, params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryReturnType<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  query.queryKey = unref(queryOptions).queryKey as DataTag<QueryKey, TData, TError>
+
+  return query
+}
+
+/**
+ * @summary Export Tournament Data
+ */
+export const exportTournamentData = (
+  id: MaybeRef<number>,
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal,
+) => {
+  id = unref(id)
+
+  return customInstance<TournamentExportResponse>(
+    { url: `http://localhost:8000/api/tournaments/${id}/export-data`, method: 'GET', signal },
+    options,
+  )
+}
+
+export const getExportTournamentDataQueryKey = (id?: MaybeRef<number>) => {
+  return ['http:', 'localhost:8000', 'api', 'tournaments', id, 'export-data'] as const
+}
+
+export const getExportTournamentDataQueryOptions = <
+  TData = Awaited<ReturnType<typeof exportTournamentData>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  id: MaybeRef<number>,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof exportTournamentData>>, TError, TData>
+    >
+    request?: SecondParameter<typeof customInstance>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = getExportTournamentDataQueryKey(id)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof exportTournamentData>>> = ({ signal }) =>
+    exportTournamentData(id, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: computed(() => !!unref(id)),
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof exportTournamentData>>, TError, TData>
+}
+
+export type ExportTournamentDataQueryResult = NonNullable<
+  Awaited<ReturnType<typeof exportTournamentData>>
+>
+export type ExportTournamentDataQueryError = ErrorType<ErrorResponse>
+
+/**
+ * @summary Export Tournament Data
+ */
+
+export function useExportTournamentData<
+  TData = Awaited<ReturnType<typeof exportTournamentData>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  id: MaybeRef<number>,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof exportTournamentData>>, TError, TData>
+    >
+    request?: SecondParameter<typeof customInstance>
+  },
+  queryClient?: QueryClient,
+): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getExportTournamentDataQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryReturnType<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>
