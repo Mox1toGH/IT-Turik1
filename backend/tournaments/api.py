@@ -1685,20 +1685,21 @@ def update_submission(request, id: int, payload: SubmissionUpdateRequest):
 def list_tournament_submissions(request, id: int):
     logger.debug('Listing tournament submissions', extra={'tournament_id': id})
     tournament = get_object_or_404(Tournament, pk=id)
-    if tournament.status == Tournament.STATUS_FINISHED:
+    if (
+        tournament.status == Tournament.STATUS_FINISHED
+        and not has_permission(request.auth, Permission.MANAGE_PARTICIPANTS)
+    ):
         raise_api_error(HTTPStatus.NOT_FOUND, 'Submissions are not available for archived tournaments.')
 
-    disqualified_teams = TournamentTeamRegistration.objects.filter(
-        tournament=tournament,
-        is_disqualified=True,
-    ).values('team_id')
+    queryset = _submissions().filter(round__tournament=tournament).order_by('-created_at', '-id')
+    if not has_permission(request.auth, Permission.MANAGE_PARTICIPANTS):
+        disqualified_teams = TournamentTeamRegistration.objects.filter(
+            tournament=tournament,
+            is_disqualified=True,
+        ).values('team_id')
+        queryset = queryset.exclude(team_id__in=disqualified_teams)
 
-    queryset = _submission_access_queryset(request, (
-        _submissions()
-        .filter(round__tournament=tournament)
-        .exclude(team_id__in=disqualified_teams)
-        .order_by('-created_at', '-id')
-    ))
+    queryset = _submission_access_queryset(request, queryset)
 
     submissions = list(queryset)
     return [_submission_response_data(item, request) for item in submissions]

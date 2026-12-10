@@ -1744,8 +1744,6 @@ export interface TournamentExportSummaryResponse {
   created_at: string
 }
 
-export type TournamentExportTeamResponseBanner = string | null
-
 export type TournamentExportTeamResponseDisqualificationReason = string | null
 
 export interface TournamentExportTeamResponse {
@@ -1758,7 +1756,6 @@ export interface TournamentExportTeamResponse {
   is_public: boolean
   contact_telegram: string
   contact_discord: string
-  banner?: TournamentExportTeamResponseBanner
   is_active: boolean
   is_disqualified: boolean
   disqualification_reason?: TournamentExportTeamResponseDisqualificationReason
