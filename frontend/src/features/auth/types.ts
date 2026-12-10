@@ -12,6 +12,7 @@ export interface RegisterFormValues {
   region: string
   school_name: string
   gender: 'female' | 'male' | ''
+  school_grade: string
   benefits: string[]
   benefits_other: string
   contact_discord: string

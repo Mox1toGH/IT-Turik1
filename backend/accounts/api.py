@@ -112,6 +112,7 @@ BENEFIT_OPTIONS = {
     'foster_family',
     'other',
 }
+SCHOOL_GRADES = {'5', '6', '7', '8', '9', '10', '11'}
 REGION_OPTIONS = {
     'АР Крим', 'Київська', 'Тернопільська', 'Вінницька', 'Кіровоградська', 'Харківська',
     'Волинська', 'Луганська', 'Херсонська', 'Дніпропетровська', 'Львівська', 'Хмельницька',
@@ -346,6 +347,8 @@ def register_user(request, payload: RegisterRequest):
         validation_errors['contact_telegram'] = 'Provide at least one Discord or Telegram contact.'
     if payload.gender not in GENDER_OPTIONS:
         validation_errors['gender'] = 'Select female or male.'
+    if payload.school_grade not in SCHOOL_GRADES:
+        validation_errors['school_grade'] = 'Select a valid school grade.'
     benefits = payload.benefits
     if not benefits or any(benefit not in BENEFIT_OPTIONS for benefit in benefits):
         validation_errors['benefits'] = 'Select at least one valid benefits option.'
@@ -390,6 +393,7 @@ def register_user(request, payload: RegisterRequest):
         city=region,
         school_name=school_name,
         gender=payload.gender,
+        school_grade=payload.school_grade,
         benefits=payload.benefits,
         benefits_other=payload.benefits_other.strip(),
         contact_discord=contact_discord,

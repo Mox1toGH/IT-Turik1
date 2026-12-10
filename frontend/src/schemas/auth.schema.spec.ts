@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import * as v from 'valibot'
 import {
   DiscoverySourceOptions,
+  GradeOptions,
   RegionOptions,
   ResidenceOptions,
   RegisterSchema,
@@ -52,7 +53,12 @@ describe('registration schemas', () => {
   })
 
   it('validates captain benefits and requires a description for other benefits', () => {
-    const base = { full_name: 'Sample User', phone: '+380501234567', gender: 'female' }
+    const base = {
+      full_name: 'Sample User',
+      phone: '+380501234567',
+      gender: 'female',
+      school_grade: GradeOptions[0],
+    }
 
     expect(
       v.safeParse(RegisterStep2Schema, { ...base, benefits: [], benefits_other: '' }).success,
@@ -122,6 +128,7 @@ describe('registration schemas', () => {
         region: RegionOptions[0],
         school_name: 'Sample School',
         gender: 'female',
+        school_grade: GradeOptions[0],
         benefits: ['none'],
         benefits_other: '',
         contact_discord: '',

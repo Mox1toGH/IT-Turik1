@@ -74,7 +74,6 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import * as v from 'valibot'
 import GoogleAuthButton from '@/components/shared/GoogleAuthButton.vue'
 import UiButton from '@/components/ui/UiButton'
 import UiCard from '@/components/ui/UiCard'
@@ -95,6 +94,7 @@ import {
   RegisterStep4Schema,
   RegisterStep5Schema,
   RegisterStep6Schema,
+  parseAuthSchema,
 } from '@/schemas/auth.schema'
 import {
   checkUsernameAvailability as requestUsernameAvailability,
@@ -115,6 +115,7 @@ const form = useForm<RegisterFormValues>(RegisterSchema, {
   region: '',
   school_name: '',
   gender: '',
+  school_grade: '',
   benefits: [],
   benefits_other: '',
   contact_discord: '',
@@ -146,7 +147,7 @@ const stepSchemas = [
 ]
 const stepFields: Array<Array<keyof RegisterFormValues>> = [
   ['username', 'email', 'password'],
-  ['full_name', 'phone', 'gender', 'benefits', 'benefits_other'],
+  ['full_name', 'phone', 'gender', 'school_grade', 'benefits', 'benefits_other'],
   ['region', 'school_name'],
   ['contact_discord', 'contact_telegram'],
   ['role', 'activation_code'],
@@ -272,11 +273,11 @@ function validateStep() {
   for (const field of fieldNames) delete nextErrors[field]
   form.errors.value = nextErrors
 
-  const result = v.safeParse(stepSchemas[currentStep.value]!, form.fields.value)
+  const result = parseAuthSchema(stepSchemas[currentStep.value]!, form.fields.value)
   if (result.success) return true
 
   for (const issue of result.issues) {
-    const field = v.getDotPath(issue)
+    const field = issue.field
     if (field && fieldNames.some((fieldName) => fieldName === field)) {
       form.setError(field, issue.message)
     }
@@ -296,7 +297,7 @@ async function handleStepSubmit() {
     return
   }
 
-  const result = v.safeParse(RegisterSchema, form.fields.value)
+  const result = parseAuthSchema(RegisterSchema, form.fields.value)
   if (!result.success) {
     form.validate()
     return

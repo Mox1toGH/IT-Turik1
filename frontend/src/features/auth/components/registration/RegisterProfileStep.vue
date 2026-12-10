@@ -34,11 +34,7 @@
       <small v-if="form.errors.value.phone" class="text-error">{{ form.errors.value.phone }}</small>
     </label>
 
-    <div
-      class="form-item choice-group"
-      role="group"
-      aria-labelledby="gender-label"
-    >
+    <div class="form-item choice-group" role="group" aria-labelledby="gender-label">
       <div class="form-field-heading">
         <span id="gender-label" class="form-label">Gender</span>
         <small class="form-hint">
@@ -58,12 +54,28 @@
       }}</small>
     </div>
 
-    <fieldset
-      class="form-item choice-group benefits-group"
-    >
+    <div class="form-item choice-group" role="group" aria-labelledby="school-grade-label">
+      <div class="form-field-heading">
+        <span id="school-grade-label" class="form-label">Your grade *</span>
+        <small class="form-hint">Select your current school grade.</small>
+      </div>
+      <ui-radio-group
+        v-model="form.fields.value.school_grade"
+        name="school_grade"
+        required
+        aria-label="Your grade"
+        :options="gradeOptions"
+        :is-invalid="!!form.errors.value.school_grade"
+      />
+      <small v-if="form.errors.value.school_grade" class="text-error">{{
+        form.errors.value.school_grade
+      }}</small>
+    </div>
+
+    <fieldset class="form-item choice-group benefits-group">
       <div class="form-field-heading">
         <legend class="form-label">
-          Does the child (team captain) have any benefits? (List other benefits under "Other".) *
+          Do you or your family have any of these benefits? (List others under "Other".) *
         </legend>
         <small class="form-hint">Select all that apply. Choose "No benefits" on its own.</small>
       </div>
@@ -103,13 +115,14 @@ import UiRadioGroup from '@/components/ui/UiRadioGroup'
 import UiCheckbox from '@/components/ui/UiCheckbox'
 import type { UseFormReturn } from '@/composables/useForm'
 import type { RegisterFormValues } from '../../types'
-import { BenefitOptions } from '@/schemas/auth.schema'
+import { BenefitOptions, GradeOptions } from '@/schemas/auth.schema'
 
 const form = defineModel<UseFormReturn<RegisterFormValues>>('form', { required: true })
 const genderOptions = [
   { value: 'female', label: 'Female' },
   { value: 'male', label: 'Male' },
 ]
+const gradeOptions = GradeOptions.map((grade) => ({ value: grade, label: grade }))
 const benefitLabels: Record<(typeof BenefitOptions)[number], string> = {
   none: 'No benefits',
   large_family: 'Large family',
@@ -162,5 +175,4 @@ function setBenefit(value: (typeof BenefitOptions)[number], checked: boolean) {
   gap: 0.65rem;
   cursor: pointer;
 }
-
 </style>

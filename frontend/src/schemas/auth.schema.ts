@@ -70,6 +70,7 @@ const SchoolNameSchema = v.pipe(
 const RoleSchema = v.picklist<UserRole[]>(['admin', 'jury', 'organizer', 'team'])
 const OptionalActivationCodeSchema = v.optional(v.string())
 const GenderSchema = v.picklist(['female', 'male'], 'Select female or male.')
+export const GradeOptions = ['5', '6', '7', '8', '9', '10', '11'] as const
 export const BenefitOptions = [
   'none',
   'large_family',
@@ -112,6 +113,7 @@ export const RegisterStep2Schema = v.pipe(
     full_name: FullNameSchema,
     phone: PhoneSchema,
     gender: GenderSchema,
+    school_grade: v.picklist(GradeOptions, 'Select your school grade.'),
     benefits: v.pipe(
       BenefitsSchema,
       v.check(
@@ -178,3 +180,19 @@ export const RegisterSchema = v.intersect([
   RegisterStep5Schema,
   RegisterStep6Schema,
 ])
+
+export function parseAuthSchema<TSchema extends v.GenericSchema<unknown, unknown>>(
+  schema: TSchema,
+  input: unknown,
+) {
+  const result = v.safeParse(schema, input)
+  if (result.success) return { success: true as const, output: result.output }
+
+  return {
+    success: false as const,
+    issues: result.issues.map((issue) => ({
+      field: v.getDotPath(issue),
+      message: issue.message,
+    })),
+  }
+}
