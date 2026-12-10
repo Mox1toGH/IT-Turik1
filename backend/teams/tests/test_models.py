@@ -142,10 +142,6 @@ class TeamModelTests(TestCase):
         req.save()
         self.assertEqual(req.reviewed_by, self.user)
 
-    def test_team_banner_field_exists(self):
-        team = Team.objects.create(name='T', email='t@e.com', captain=self.user)
-        self.assertTrue(hasattr(team, 'banner'))
-
     def test_team_invitation_responded_at(self):
         team = Team.objects.create(name='T', email='t@e.com', captain=self.user)
         inv = TeamInvitation.objects.create(team=team, user=self.user2, invited_by=self.user)

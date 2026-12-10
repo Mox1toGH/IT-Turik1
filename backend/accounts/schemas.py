@@ -1,12 +1,10 @@
 from datetime import date, datetime
 from typing import Optional
 
-from django.core.exceptions import ValidationError as DjangoValidationError
-from django.core.validators import validate_email
 from ninja import Schema
 
 from backend.schemas import StaffRole, UserRole
-from pydantic import Field, field_validator
+from pydantic import Field
 
 # --------------------------------------------------------------------------
 # Common
@@ -37,25 +35,25 @@ class AvatarSchema(Schema):
 # --------------------------------------------------------------------------
 
 class RegisterRequest(Schema):
-    username: str = Field(..., min_length=1, max_length=150)
+    username: str
     email: str
     password: str
     role: UserRole = UserRole.TEAM
     full_name: str = ''
     phone: str = ''
-    city: str = ''
+    region: str
+    school_name: str
+    gender: str
+    school_grade: str
+    benefits: list[str] = []
+    benefits_other: str = ''
+    contact_discord: str
+    contact_telegram: str
+    discovery_source: list[str]
     activation_code: Optional[str] = None
 
-    @field_validator('email')
-    @classmethod
-    def _valid_email(cls, value: str) -> str:
-        value = value.strip()
-        
-        try:
-            validate_email(value)
-        except DjangoValidationError:
-            raise ValueError('Enter a valid email address.')
-        return value
+class UsernameAvailabilityResponse(Schema):
+    available: bool
 
 class RegisterResponse(Schema):
     username: str

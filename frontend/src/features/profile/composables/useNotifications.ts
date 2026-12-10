@@ -9,10 +9,7 @@ import {
   useMarkNotificationRead,
 } from '@/api/notifications/notifications'
 import { mapNotification } from '@/shared/api/notificationMapper'
-import {
-  getNotificationRedirectUrl,
-  parseNotificationMessage,
-} from '@/shared/lib/notifications'
+import { getNotificationRedirectUrl } from '@/shared/lib/notifications'
 import type { Notification } from '@/shared/types/notification'
 import { useNotification } from '@/composables/useNotification'
 import type { QueryLike } from '@/composables/useQueryState'

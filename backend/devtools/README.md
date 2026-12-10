@@ -16,6 +16,7 @@ python manage.py seed_dev --size large
 python manage.py seed_dev --reset            # delete seeded rows, then rebuild
 python manage.py seed_dev --seed 42          # deterministic random seed
 python manage.py seed_dev --only news,calendar
+python manage.py seed_dev --without-generators user_contacts,team_socials
 ```
 
 ### Safety
@@ -42,7 +43,7 @@ password `Test1234$`. The command prints a table of logins at the end.
 | `onboarding@seed.local` | team | `needs_onboarding=True` |
 
 Password hashes for seeded accounts use a cheap PBKDF2 variant
-(`devtools.seeders.base.SeedPasswordHasher`). Django's default hasher costs
+(`devtools.seeders.password_hasher.SeedPasswordHasher`). Django's default hasher costs
 roughly 0.6 s per password, which would add minutes to a seed run, and these
 accounts all share a password that the command prints in plain text. The
 configured hashers are restored immediately after seeding. **Never use this
@@ -154,3 +155,20 @@ Only the standalone areas (`news`, `notifications`, `calendar`) can be limited.
 The remaining areas (`users`, `teams`, `tournaments`, `rounds`, `submissions`,
 `evaluations`) are built as one coherent chain and are always created, because
 individual scenarios are meaningless without the records they depend on.
+
+### Field generators
+
+Optional model fields are built by independent modules in
+`devtools.seeders.generators/<model>/`. Each module owns a small field group, such as
+user profile, user contacts, team profile, or team socials. The model factories
+compose these values with explicit scenario overrides, so scenario-defining
+fields such as team visibility remain intentional and stable.
+
+Use `--without-generators` with one or more module names to leave generated
+fields at their Django model defaults. Explicit values set by a scenario still
+take precedence. For example, disabling `user_contacts` clears the generated
+user phone and social handles. The available modules are
+`user_profile`, `user_contacts`, `user_benefits`, `team_profile`, and
+`team_socials`. To change how a field is generated, edit its module; to stop
+generating it, disable the module or remove it from the registry in
+`devtools.seeders.generators.registry`.

@@ -87,11 +87,7 @@ const form = useForm(LoginSchema, { username: '', password: '' })
 const route = useRoute()
 const router = useRouter()
 
-const {
-  mutate: login,
-  isPending,
-  error,
-} = useLogin()
+const { mutate: login, isPending, error } = useLogin()
 
 function saveAndRedirect(data: LoginResult) {
   store.setSession(data)

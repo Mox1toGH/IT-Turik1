@@ -15,7 +15,7 @@
       class="number-input"
       type="text"
       inputmode="numeric"
-      :value="modelValue"
+      :value="displayValue"
       :disabled="disabled"
       :required="required"
       :aria-invalid="isInvalid || undefined"
@@ -41,7 +41,7 @@ import { computed } from 'vue'
 defineOptions({ inheritAttrs: false })
 
 interface Props {
-  modelValue?: string | number
+  modelValue: number
   isInvalid?: boolean
   clamp?: boolean
   min?: string | number
@@ -52,7 +52,6 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  modelValue: '',
   isInvalid: false,
   clamp: true,
   step: 1,
@@ -61,10 +60,11 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 const emit = defineEmits<{
-  (event: 'update:modelValue', value: string | number): void
+  (event: 'update:modelValue', value: number): void
 }>()
 
 const numericValue = computed(() => Number(props.modelValue) || 0)
+const displayValue = computed(() => (Number.isFinite(props.modelValue) ? props.modelValue : ''))
 const isAtMin = computed(
   () => props.disabled || (props.min !== undefined && numericValue.value <= Number(props.min)),
 )
@@ -96,13 +96,13 @@ function handleInput(event: Event) {
   const raw = target.value
 
   if (raw === '' || raw === '-') {
-    emit('update:modelValue', raw)
+    emit('update:modelValue', Number.NaN)
     return
   }
 
   const parsed = Number(raw)
   if (Number.isNaN(parsed)) {
-    const fallback = props.min ?? ''
+    const fallback = Number(props.min ?? 0)
     target.value = String(fallback)
     emit('update:modelValue', fallback)
     return

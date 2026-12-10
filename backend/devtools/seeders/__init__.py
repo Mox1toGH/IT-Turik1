@@ -1,27 +1,26 @@
-"""Scenario builders for the ``seed_dev`` management command."""
+"""Composable development seeder settings, generators, and scenarios."""
 
-from . import tiptap
-from .base import (
+from . import scenarios, tiptap
+from .naming import is_seeded_email, is_seeded_name, scenario_name
+from .rng import Rng
+from .settings import (
     DEFAULT_SEED,
     DEFAULT_SIZE,
     SEED_EMAIL_DOMAIN,
+    SEED_MARK,
     SEED_NAME_PREFIX,
     SEED_PASSWORD,
     SIZES,
     SIZE_PROFILES,
-    Rng,
     SizeProfile,
-    is_seeded_email,
-    is_seeded_name,
-    scenario_name,
 )
-from . import scenarios
 
 __all__ = [
     'DEFAULT_SEED',
     'DEFAULT_SIZE',
     'Rng',
     'SEED_EMAIL_DOMAIN',
+    'SEED_MARK',
     'SEED_NAME_PREFIX',
     'SEED_PASSWORD',
     'SIZES',

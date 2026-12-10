@@ -9,7 +9,7 @@ from django.test import TestCase, TransactionTestCase, override_settings
 
 from accounts.models import User
 from devtools.management.commands.seed_dev import Command
-from devtools.seeders.base import SEED_EMAIL_DOMAIN, SEED_PASSWORD, SIZE_PROFILES
+from devtools.seeders.settings import SEED_EMAIL_DOMAIN, SEED_PASSWORD, SIZE_PROFILES
 from evaluation.models import JuryAssignment, LeaderboardEntry
 from news.models import NewsArticle
 from teams.models import Team, TeamInvitation, TeamJoinRequest, TeamMember

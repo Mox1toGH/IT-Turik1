@@ -2,7 +2,7 @@
 
 Each function below creates one recognisable application state and names every
 record after it, so a developer can find the scenario by reading names alone.
-The same set runs at every size; only bulk volume differs (see ``base.SIZE_PROFILES``).
+The same set runs at every size; only bulk volume differs (see ``settings.SIZE_PROFILES``).
 
 Business rules are respected rather than bypassed:
 
@@ -40,12 +40,8 @@ from tournaments.models import (
 from tournaments.services import start_round
 
 from . import tiptap
-from .base import (
-    Rng,
+from .generators import (
     add_member,
-    bulk_email,
-    bulk_name,
-    days,
     get_or_create_icon,
     make_invitation,
     make_join_request,
@@ -56,24 +52,11 @@ from .base import (
     make_team,
     make_tournament,
     make_user,
-    now,
-    scenario_name,
-    seed_email,
 )
-
-FIRST_NAMES = [
-    'Anna', 'Bohdan', 'Cyril', 'Daria', 'Eduard', 'Flora', 'Hryhoriy', 'Iryna',
-    'Kostiantyn', 'Liubov', 'Maksym', 'Nataliia', 'Oleksandr', 'Polina', 'Roman',
-    'Sofia', 'Taras', 'Valeriia', 'Yaroslav', 'Zoriana',
-]
-LAST_NAMES = [
-    'Bondar', 'Chernenko', 'Datsenko', 'Fedorova', 'Hrytsenko', 'Ivanova',
-    'Kravets', 'Lytvyn', 'Moroz', 'Nechiporuk', 'Oliynyk', 'Pavlenko',
-    'Rusnak', 'Savchenko', 'Tkachuk', 'Us', 'Vasylenko', 'Wirth', 'Yaremchuk', 'Zelinka',
-]
-CITIES = ['Kyiv', 'Lviv', 'Odesa', 'Kharkiv', 'Dnipro', 'Vinnytsia', 'Ivano-Frankivsk']
-
-PY_STACK = ['Python 3.12', 'Django 5.2', 'PostgreSQL 16']
+from .naming import bulk_email, bulk_name, scenario_name, seed_email
+from .rng import Rng
+from .settings import CITIES, FIRST_NAMES, LAST_NAMES, PY_STACK, SEED_MARK
+from .time_helpers import days, now
 
 
 def _person(rng: Rng) -> str:
@@ -111,16 +94,19 @@ def _github_slug(name: str) -> str:
 def seed_users(rng: Rng) -> dict:
     """Platform roles plus a pool of ordinary participants."""
     admin = make_user(
+        rng=rng,
         username='seed_admin', email=seed_email('admin'),
         full_name='Seed Admin', role='admin', city='Kyiv',
         is_staff=True, is_superuser=True,
     )
     organizer = make_user(
+        rng=rng,
         username='seed_organizer', email=seed_email('organizer'),
         full_name='Seed Organizer', role='organizer', city='Lviv',
     )
     jury = [
         make_user(
+            rng=rng,
             username=f'seed_jury_{index:02d}', email=seed_email(f'jury.{index:02d}'),
             full_name=f'{FIRST_NAMES[index - 1]} {LAST_NAMES[index]}',
             role='jury', city=rng.pick(CITIES),
@@ -128,10 +114,12 @@ def seed_users(rng: Rng) -> dict:
         for index in range(1, 5)
     ]
     captain = make_user(
+        rng=rng,
         username='seed_captain', email=seed_email('captain'),
         full_name='Seed Team Captain', role='team', city='Odesa',
     )
     onboarder = make_user(
+        rng=rng,
         username='seed_onboarding', email=seed_email('onboarding'),
         full_name='Seed Half Registered', role='team', city='Kharkiv',
         needs_onboarding=True,
@@ -152,6 +140,7 @@ def seed_bulk_users(rng: Rng, count: int) -> list:
     for offset in range(count):
         index = 100 + offset
         created.append(make_user(
+            rng=rng,
             username=f'seed_bulk_user_{index:03d}',
             email=bulk_email('bulkuser', index),
             full_name=_person(rng), role='team', city=rng.pick(CITIES),
@@ -169,6 +158,7 @@ def seed_bulk_teams(rng: Rng, count: int) -> list:
     for offset in range(count):
         index = 200 + offset
         captain = make_user(
+            rng=rng,
             username=f'seed_bulkcap_{index:03d}', email=bulk_email('bulkcap', index),
             full_name=_person(rng), role='team', city=rng.pick(CITIES),
         )
@@ -177,6 +167,7 @@ def seed_bulk_teams(rng: Rng, count: int) -> list:
         extra_members = 1 + (index % 4)
         roster = [captain] + [
             make_user(
+                rng=rng,
                 username=f'seed_bulkmem_{index:03d}_{slot}',
                 email=bulk_email('bulkmem', index * 10 + slot),
                 full_name=_person(rng), role='team', city=rng.pick(CITIES),
@@ -184,6 +175,7 @@ def seed_bulk_teams(rng: Rng, count: int) -> list:
             for slot in range(extra_members)
         ]
         team = make_team(
+            rng=rng,
             name=bulk_name('Team', offset + 1),
             email=bulk_email('bulkteam', index),
             captain=captain,
@@ -231,6 +223,7 @@ def seed_teams(rng: Rng) -> 'OrderedDict[str, dict]':
     def person(suffix: str, name: str | None = None):
         counter['n'] += 1
         return make_user(
+            rng=rng,
             username=f'seed_{suffix}_{counter["n"]:02d}',
             email=seed_email(f'{suffix}.{counter["n"]:02d}'),
             full_name=name or _person(rng), role='team', city=rng.pick(CITIES),
@@ -239,6 +232,7 @@ def seed_teams(rng: Rng) -> 'OrderedDict[str, dict]':
     def team_for(scenario: str, *, is_public: bool = True):
         captain = person('cap', 'Seed Captain')
         team = make_team(
+            rng=rng,
             name=scenario_name('Team', scenario),
             email=seed_email('team.' + scenario.lower().replace(' ', '.').replace('(', '').replace(')', '')),
             captain=captain,
@@ -352,6 +346,7 @@ def seed_competition_teams(rng: Rng) -> 'OrderedDict[str, dict]':
     def competitor(key: str):
         counter['n'] += 1
         return make_user(
+            rng=rng,
             username=f'seed_comp_{key.replace(".", "_")}_{counter["n"]:02d}',
             email=seed_email('comp.' + key + f'.{counter["n"]:02d}'),
             full_name=_person(rng), role='team', city=rng.pick(CITIES),
@@ -360,6 +355,7 @@ def seed_competition_teams(rng: Rng) -> 'OrderedDict[str, dict]':
     def entry(key: str, label: str, size: int):
         captain = competitor(key)
         team = make_team(
+            rng=rng,
             name=scenario_name('Team', label),
             email=seed_email('reg.' + key.replace('.', '-')),
             captain=captain,
