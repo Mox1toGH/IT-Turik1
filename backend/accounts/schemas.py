@@ -44,6 +44,8 @@ class RegisterRequest(Schema):
     region: str
     school_name: str
     gender: str
+    benefits: list[str] = []
+    benefits_other: str = ''
     contact_discord: str
     contact_telegram: str
     discovery_source: list[str]

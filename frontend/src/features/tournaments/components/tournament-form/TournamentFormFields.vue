@@ -6,7 +6,8 @@
           <span class="form-label">Tournament name</span>
           <ui-input
             id="tournamentName"
-            v-model="form.fields.value.name"
+            :model-value="form.fields.value.name"
+            @update:model-value="form.setFieldValue('name', $event)"
             placeholder="Enter tournament name"
             required
             :isInvalid="!!form.errors.value.name"
@@ -20,7 +21,8 @@
           <span class="form-label">Description</span>
           <ui-text-area
             id="tournamentDescription"
-            v-model="form.fields.value.description"
+            :model-value="form.fields.value.description"
+            @update:model-value="form.setFieldValue('description', $event)"
             class="description-input"
             required
             :isInvalid="!!form.errors.value.description"
@@ -39,7 +41,8 @@
           <span class="form-label">Max teams</span>
           <ui-number-input
             id="maxTeams"
-            v-model.number="form.fields.value.max_teams"
+            :model-value="form.fields.value.max_teams"
+            @update:model-value="form.setFieldValue('max_teams', $event)"
             min="2"
             :disabled="form.fields.value.max_teams_no_limit"
             :isInvalid="!!form.errors.value.max_teams"
@@ -48,9 +51,14 @@
           <div class="limit-toggle">
             <span>No limit</span>
             <ui-switch
-              v-model="form.fields.value.max_teams_no_limit"
+              :model-value="form.fields.value.max_teams_no_limit"
+              @update:model-value="
+                (value) => {
+                  form.setFieldValue('max_teams_no_limit', value)
+                  validateLimits()
+                }
+              "
               aria-label="No limit on teams"
-              @update:model-value="validateLimits"
             />
           </div>
           <small v-if="form.errors.value.max_teams" class="text-error">{{
@@ -61,7 +69,8 @@
           <span class="form-label">Min team members</span>
           <ui-number-input
             id="minTeamMembers"
-            v-model.number="form.fields.value.min_team_members"
+            :model-value="form.fields.value.min_team_members"
+            @update:model-value="form.setFieldValue('min_team_members', $event)"
             min="2"
             :disabled="form.fields.value.min_team_members_no_limit"
             :isInvalid="!!form.errors.value.min_team_members"
@@ -70,9 +79,14 @@
           <div class="limit-toggle">
             <span>No minimum</span>
             <ui-switch
-              v-model="form.fields.value.min_team_members_no_limit"
+              :model-value="form.fields.value.min_team_members_no_limit"
+              @update:model-value="
+                (value) => {
+                  form.setFieldValue('min_team_members_no_limit', value)
+                  validateLimits()
+                }
+              "
               aria-label="No minimum team members"
-              @update:model-value="validateLimits"
             />
           </div>
           <small v-if="form.errors.value.min_team_members" class="text-error">{{
@@ -88,7 +102,8 @@
           <label class="form-item date-part"
             ><span class="form-label">Start date</span
             ><ui-date-picker
-              v-model="form.fields.value.startDate"
+              :model-value="form.fields.value.startDate"
+              @update:model-value="form.setFieldValue('startDate', $event)"
               :isInvalid="!!form.errors.value.startDate"
               required
               @blur="form.validateField('startDate')"
@@ -99,7 +114,8 @@
           <label class="form-item time-part"
             ><span class="form-label">Time</span
             ><ui-time-picker
-              v-model="form.fields.value.startTime"
+              :model-value="form.fields.value.startTime"
+              @update:model-value="form.setFieldValue('startTime', $event)"
               @blur="form.validateField('startTime')"
             /><small v-if="form.errors.value.startTime" class="text-error">{{
               form.errors.value.startTime
@@ -110,7 +126,8 @@
           <label class="form-item date-part"
             ><span class="form-label">End date</span
             ><ui-date-picker
-              v-model="form.fields.value.endDate"
+              :model-value="form.fields.value.endDate"
+              @update:model-value="form.setFieldValue('endDate', $event)"
               :isInvalid="!!form.errors.value.endDate"
               required
               @blur="form.validateField('endDate')"
@@ -121,7 +138,8 @@
           <label class="form-item time-part"
             ><span class="form-label">Time</span
             ><ui-time-picker
-              v-model="form.fields.value.endTime"
+              :model-value="form.fields.value.endTime"
+              @update:model-value="form.setFieldValue('endTime', $event)"
               @blur="form.validateField('endTime')"
             /><small v-if="form.errors.value.endTime" class="text-error">{{
               form.errors.value.endTime

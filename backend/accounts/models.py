@@ -29,6 +29,8 @@ class User(AbstractUser):
     city = models.CharField(max_length=100, blank=True)
     school_name = models.CharField(max_length=255, blank=True)
     gender = models.CharField(max_length=10, choices=GENDER_CHOICES, blank=True)
+    benefits = models.JSONField(default=list, blank=True)
+    benefits_other = models.CharField(max_length=500, blank=True)
     contact_discord = models.CharField(max_length=100, blank=True)
     contact_telegram = models.CharField(max_length=100, blank=True)
     discovery_source = models.JSONField(default=list, blank=True)

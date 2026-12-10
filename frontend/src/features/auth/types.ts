@@ -12,6 +12,8 @@ export interface RegisterFormValues {
   region: string
   school_name: string
   gender: 'female' | 'male' | ''
+  benefits: string[]
+  benefits_other: string
   contact_discord: string
   contact_telegram: string
   discovery_source: (typeof DiscoverySourceOptions)[number][]

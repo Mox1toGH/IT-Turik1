@@ -163,6 +163,8 @@ class RoleRegistrationTests(APITestCase):
             'region': 'Київська',
             'school_name': 'Example Secondary School',
             'gender': 'female',
+            'benefits': ['none'],
+            'benefits_other': '',
             'contact_discord': '',
             'contact_telegram': 'test_user',
             'discovery_source': ['Від друзів або однокласників', 'Від батьків'],

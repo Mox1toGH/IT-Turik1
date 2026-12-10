@@ -12,7 +12,8 @@
         </div>
 
         <ui-number-input
-          v-model="scoresMap[criterion.id]"
+          :model-value="scoresMap[criterion.id] ?? 0"
+          @update:model-value="scoresMap[criterion.id] = $event"
           :min="0"
           :max="criterion.max_score"
           :clamp="false"
@@ -62,10 +63,7 @@ import { computed, reactive, ref } from 'vue'
 import UiButton from '@/components/ui/UiButton'
 import UiNumberInput from '@/components/ui/UiNumberInput'
 import UiTextArea from '@/components/ui/UiTextArea'
-import {
-  useCreateJuryEvaluation,
-  useUpdateJuryEvaluation,
-} from '@/api/evaluation/evaluation'
+import { useCreateJuryEvaluation, useUpdateJuryEvaluation } from '@/api/evaluation/evaluation'
 import type { EvaluationScore, JuryAssignment, JuryEvaluation } from '@/features/evaluation/types'
 
 interface Props {

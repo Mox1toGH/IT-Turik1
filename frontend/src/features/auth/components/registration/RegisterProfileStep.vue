@@ -52,6 +52,37 @@
         form.errors.value.gender
       }}</small>
     </div>
+
+    <fieldset class="form-item choice-group benefits-group">
+      <legend class="form-label">
+        Does the child (team captain) have any benefits? (List other benefits under "Other".) *
+      </legend>
+      <small class="form-hint">Select all that apply. Choose "No benefits" on its own.</small>
+      <label v-for="option in benefitOptions" :key="option.value" class="benefit-option">
+        <ui-checkbox
+          :model-value="form.fields.value.benefits.includes(option.value)"
+          :aria-label="option.label"
+          @update:model-value="setBenefit(option.value, $event)"
+        />
+        <span>{{ option.label }}</span>
+      </label>
+      <label v-if="form.fields.value.benefits.includes('other')" class="form-item">
+        <span class="form-label">Other benefits</span>
+        <ui-input
+          v-model="form.fields.value.benefits_other"
+          maxlength="500"
+          placeholder="Describe other benefits"
+          :is-invalid="!!form.errors.value.benefits_other"
+          @blur="form.validateField('benefits_other')"
+        />
+      </label>
+      <small v-if="form.errors.value.benefits" class="text-error">{{
+        form.errors.value.benefits
+      }}</small>
+      <small v-if="form.errors.value.benefits_other" class="text-error">{{
+        form.errors.value.benefits_other
+      }}</small>
+    </fieldset>
   </div>
 </template>
 
@@ -59,14 +90,41 @@
 import PhoneField from '@/components/shared/PhoneField.vue'
 import UiInput from '@/components/ui/UiInput'
 import UiRadioGroup from '@/components/ui/UiRadioGroup'
+import UiCheckbox from '@/components/ui/UiCheckbox'
 import type { UseFormReturn } from '@/composables/useForm'
 import type { RegisterFormValues } from '../../types'
+import { BenefitOptions } from '@/schemas/auth.schema'
 
 const form = defineModel<UseFormReturn<RegisterFormValues>>('form', { required: true })
 const genderOptions = [
   { value: 'female', label: 'Female' },
   { value: 'male', label: 'Male' },
 ]
+const benefitLabels: Record<(typeof BenefitOptions)[number], string> = {
+  none: 'No benefits',
+  large_family: 'Large family',
+  low_income_family: 'Low-income family',
+  single_parent: 'Single mother / single father',
+  child_with_disability: 'Family raising a child with a disability',
+  fallen_service_member_family: 'Family of a fallen (deceased) service member',
+  military_combatant_family: 'Military family (combat veteran)',
+  foster_family: "Foster family / family-type children's home",
+  other: 'Other',
+}
+const benefitOptions = BenefitOptions.map((value) => ({ value, label: benefitLabels[value] }))
+
+function setBenefit(value: (typeof BenefitOptions)[number], checked: boolean) {
+  const selected = form.value.fields.value.benefits
+  if (value === 'none' && checked) {
+    form.value.fields.value.benefits = ['none']
+    form.value.fields.value.benefits_other = ''
+    return
+  }
+  const remaining = selected.filter((item) => item !== 'none' && item !== value)
+  if (checked) remaining.push(value)
+  form.value.fields.value.benefits = remaining
+  if (value === 'other' && !checked) form.value.fields.value.benefits_other = ''
+}
 </script>
 
 <style scoped>
@@ -90,4 +148,14 @@ const genderOptions = [
   border: 0;
 }
 
+.benefits-group {
+  border: 0;
+  padding: 0;
+}
+.benefit-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  cursor: pointer;
+}
 </style>

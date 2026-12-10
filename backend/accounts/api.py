@@ -101,6 +101,17 @@ from .schemas import (
 router = Router(tags=['accounts'])
 
 GENDER_OPTIONS = {'female', 'male'}
+BENEFIT_OPTIONS = {
+    'none',
+    'large_family',
+    'low_income_family',
+    'single_parent',
+    'child_with_disability',
+    'fallen_service_member_family',
+    'military_combatant_family',
+    'foster_family',
+    'other',
+}
 REGION_OPTIONS = {
     'АР Крим', 'Київська', 'Тернопільська', 'Вінницька', 'Кіровоградська', 'Харківська',
     'Волинська', 'Луганська', 'Херсонська', 'Дніпропетровська', 'Львівська', 'Хмельницька',
@@ -335,6 +346,15 @@ def register_user(request, payload: RegisterRequest):
         validation_errors['contact_telegram'] = 'Provide at least one Discord or Telegram contact.'
     if payload.gender not in GENDER_OPTIONS:
         validation_errors['gender'] = 'Select female or male.'
+    benefits = payload.benefits
+    if not benefits or any(benefit not in BENEFIT_OPTIONS for benefit in benefits):
+        validation_errors['benefits'] = 'Select at least one valid benefits option.'
+    elif 'none' in benefits and len(benefits) > 1:
+        validation_errors['benefits'] = 'No benefits cannot be combined with other options.'
+    elif 'other' in benefits and not payload.benefits_other.strip():
+        validation_errors['benefits_other'] = 'Describe the other benefit.'
+    if len(payload.benefits_other) > 500:
+        validation_errors['benefits_other'] = 'Other benefits must be at most 500 characters.'
     if not payload.discovery_source:
         validation_errors['discovery_source'] = 'Select at least one way you heard about us.'
     elif any(source not in DISCOVERY_SOURCE_OPTIONS for source in payload.discovery_source):
@@ -370,6 +390,8 @@ def register_user(request, payload: RegisterRequest):
         city=region,
         school_name=school_name,
         gender=payload.gender,
+        benefits=payload.benefits,
+        benefits_other=payload.benefits_other.strip(),
         contact_discord=contact_discord,
         contact_telegram=contact_telegram,
         discovery_source=payload.discovery_source,

@@ -134,6 +134,8 @@ const form = useForm<RegisterFormValues>(RegisterSchema, {
   region: '',
   school_name: '',
   gender: '',
+  benefits: [],
+  benefits_other: '',
   contact_discord: '',
   contact_telegram: '',
   discovery_source: [],
@@ -163,7 +165,7 @@ const stepSchemas = [
 ]
 const stepFields: Array<Array<keyof RegisterFormValues>> = [
   ['username', 'email', 'password'],
-  ['full_name', 'phone', 'gender'],
+  ['full_name', 'phone', 'gender', 'benefits', 'benefits_other'],
   ['region', 'school_name'],
   ['contact_discord', 'contact_telegram'],
   ['role', 'activation_code'],
@@ -319,8 +321,17 @@ async function handleStepSubmit() {
     return
   }
 
+  const { benefits_other, ...registrationFields } = result.output
   register(
-    { data: { ...result.output, activation_code: result.output.activation_code || null } },
+    {
+      data: {
+        ...registrationFields,
+        ...(result.output.benefits.includes('other')
+          ? { benefits_other: benefits_other.trim() }
+          : {}),
+        activation_code: result.output.activation_code || null,
+      },
+    },
     {
       onError: (error) => {
         for (const [field, message] of Object.entries(error.details || {})) {

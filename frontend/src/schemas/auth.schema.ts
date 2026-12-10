@@ -25,11 +25,31 @@ const UsernameSchema = v.pipe(
 const FullNameSchema = v.pipe(v.string(), v.minLength(1, 'Full name cannot be empty'))
 const EmailSchema = v.pipe(v.string(), v.email('Invalid email'))
 export const RegionOptions = [
-  'АР Крим', 'Київська', 'Тернопільська', 'Вінницька', 'Кіровоградська', 'Харківська',
-  'Волинська', 'Луганська', 'Херсонська', 'Дніпропетровська', 'Львівська', 'Хмельницька',
-  'Донецька', 'Миколаївська', 'Черкаська', 'Житомирська', 'Одеська', 'Чернівецька',
-  'Закарпатська', 'Полтавська', 'Чернігівська', 'Запорізька', 'Рівненська',
-  'Івано-Франківська', 'Сумська',
+  'АР Крим',
+  'Київська',
+  'Тернопільська',
+  'Вінницька',
+  'Кіровоградська',
+  'Харківська',
+  'Волинська',
+  'Луганська',
+  'Херсонська',
+  'Дніпропетровська',
+  'Львівська',
+  'Хмельницька',
+  'Донецька',
+  'Миколаївська',
+  'Черкаська',
+  'Житомирська',
+  'Одеська',
+  'Чернівецька',
+  'Закарпатська',
+  'Полтавська',
+  'Чернігівська',
+  'Запорізька',
+  'Рівненська',
+  'Івано-Франківська',
+  'Сумська',
 ] as const
 export const ResidenceOptions = {
   displaced: 'Тимчасово перебуваю не за основним місцем проживання (ВПО)',
@@ -50,6 +70,21 @@ const SchoolNameSchema = v.pipe(
 const RoleSchema = v.picklist<UserRole[]>(['admin', 'jury', 'organizer', 'team'])
 const OptionalActivationCodeSchema = v.optional(v.string())
 const GenderSchema = v.picklist(['female', 'male'], 'Select female or male.')
+export const BenefitOptions = [
+  'none',
+  'large_family',
+  'low_income_family',
+  'single_parent',
+  'child_with_disability',
+  'fallen_service_member_family',
+  'military_combatant_family',
+  'foster_family',
+  'other',
+] as const
+const BenefitsSchema = v.pipe(
+  v.array(v.picklist(BenefitOptions)),
+  v.minLength(1, 'Select at least one option.'),
+)
 
 export const DiscoverySourceOptions = [
   'Від друзів або однокласників',
@@ -72,11 +107,31 @@ export const RegisterStep1Schema = v.object({
   password: PasswordSchema,
 })
 
-export const RegisterStep2Schema = v.object({
-  full_name: FullNameSchema,
-  phone: PhoneSchema,
-  gender: GenderSchema,
-})
+export const RegisterStep2Schema = v.pipe(
+  v.object({
+    full_name: FullNameSchema,
+    phone: PhoneSchema,
+    gender: GenderSchema,
+    benefits: v.pipe(
+      BenefitsSchema,
+      v.check(
+        (benefits) => !benefits.includes('none') || benefits.length === 1,
+        'No benefits cannot be combined with other options.',
+      ),
+    ),
+    benefits_other: v.pipe(
+      v.string(),
+      v.maxLength(500, 'Other benefits must be at most 500 characters.'),
+    ),
+  }),
+  v.forward(
+    v.check(
+      (input) => !input.benefits.includes('other') || Boolean(input.benefits_other.trim()),
+      'Describe the other benefit.',
+    ),
+    ['benefits_other'],
+  ),
+)
 
 export const RegisterStep3Schema = v.object({
   region: RegionSchema,

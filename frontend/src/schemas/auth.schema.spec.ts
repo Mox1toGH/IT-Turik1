@@ -33,7 +33,10 @@ describe('registration schemas', () => {
 
   it('requires one predefined region and a full school name without abbreviations', () => {
     expect(v.safeParse(RegisterStep3Schema, { region: '', school_name: '   ' }).success).toBe(false)
-    expect(v.safeParse(RegisterStep3Schema, { region: [RegionOptions[0]], school_name: 'School' }).success).toBe(false)
+    expect(
+      v.safeParse(RegisterStep3Schema, { region: [RegionOptions[0]], school_name: 'School' })
+        .success,
+    ).toBe(false)
     expect(
       v.safeParse(RegisterStep3Schema, {
         region: ResidenceOptions.displaced,
@@ -46,6 +49,35 @@ describe('registration schemas', () => {
     })
     expect(result.success).toBe(true)
     if (result.success) expect(result.output.school_name).toBe('Official School Name')
+  })
+
+  it('validates captain benefits and requires a description for other benefits', () => {
+    const base = { full_name: 'Sample User', phone: '+380501234567', gender: 'female' }
+
+    expect(
+      v.safeParse(RegisterStep2Schema, { ...base, benefits: [], benefits_other: '' }).success,
+    ).toBe(false)
+    expect(
+      v.safeParse(RegisterStep2Schema, { ...base, benefits: ['none'], benefits_other: '' }).success,
+    ).toBe(true)
+    expect(
+      v.safeParse(RegisterStep2Schema, {
+        ...base,
+        benefits: ['none', 'large_family'],
+        benefits_other: '',
+      }).success,
+    ).toBe(false)
+    expect(
+      v.safeParse(RegisterStep2Schema, { ...base, benefits: ['other'], benefits_other: '  ' })
+        .success,
+    ).toBe(false)
+    expect(
+      v.safeParse(RegisterStep2Schema, {
+        ...base,
+        benefits: ['other'],
+        benefits_other: 'Housing support',
+      }).success,
+    ).toBe(true)
   })
 
   it('requires at least one social contact', () => {
@@ -90,6 +122,8 @@ describe('registration schemas', () => {
         region: RegionOptions[0],
         school_name: 'Sample School',
         gender: 'female',
+        benefits: ['none'],
+        benefits_other: '',
         contact_discord: '',
         contact_telegram: 'sample_user',
         discovery_source: [DiscoverySourceOptions[0], DiscoverySourceOptions[1]],

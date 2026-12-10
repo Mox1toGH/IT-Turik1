@@ -428,6 +428,8 @@ export interface RegisterRequest {
   region: string;
   school_name: string;
   gender: string;
+  benefits?: string[];
+  benefits_other?: string;
   contact_discord: string;
   contact_telegram: string;
   discovery_source: string[];
