@@ -11,6 +11,7 @@ export interface UseFormReturn<T extends object> {
   isDirty: ComputedRef<boolean>
   validate: () => boolean
   validateField: (field: string) => void
+  setFieldValue: <K extends keyof T>(field: K, value: T[K]) => void
   setError: (key: string, message: string) => void
   hydrate: (values: T) => void
   reset: () => void
@@ -75,6 +76,10 @@ export function useForm<T extends object>(
     if (isField(key)) errors.value = { ...errors.value, [key]: message }
   }
 
+  const setFieldValue = <K extends keyof T>(field: K, value: T[K]) => {
+    fields.value[field] = value
+  }
+
   function hydrate(values: T) {
     initial = structuredClone(toRaw(values))
     fields.value = structuredClone(initial)
@@ -94,6 +99,7 @@ export function useForm<T extends object>(
     isDirty,
     validate,
     validateField,
+    setFieldValue,
     setError,
     hydrate,
     reset,

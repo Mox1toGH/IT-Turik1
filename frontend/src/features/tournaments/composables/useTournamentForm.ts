@@ -5,9 +5,9 @@ import { combineDateAndTime } from '@/lib/date'
 export interface TournamentFormFields {
   name: string
   description: string
-  startDate: Date
+  startDate: Date | null
   startTime: string
-  endDate: Date
+  endDate: Date | null
   endTime: string
   max_teams: number
   max_teams_no_limit: boolean
@@ -52,6 +52,9 @@ export function createTournamentFormDefaults(): TournamentFormFields {
 }
 
 export function toTournamentPayload(values: TournamentFormFields): TournamentFormPayload {
+  if (!values.startDate || !values.endDate) {
+    throw new Error('Start and end dates are required.')
+  }
   return {
     name: values.name,
     description: values.description,
@@ -66,6 +69,10 @@ export function toTournamentUpdatePayload(
   values: TournamentFormFields,
   original: TournamentFormFields,
 ): Partial<TournamentFormPayload> {
+  if (!values.startDate || !values.endDate) {
+    throw new Error('Start and end dates are required.')
+  }
+
   const payload: Partial<TournamentFormPayload> = {}
 
   if (values.name !== original.name) payload.name = values.name
@@ -81,14 +88,14 @@ export function toTournamentUpdatePayload(
   if (minTeamMembers !== originalMinTeamMembers) payload.min_team_members = minTeamMembers
 
   if (
-    values.startDate.getTime() !== original.startDate.getTime() ||
+    values.startDate.getTime() !== original.startDate?.getTime() ||
     values.startTime !== original.startTime
   ) {
     payload.start_date = combineDateAndTime(values.startDate, values.startTime).toISOString()
   }
 
   if (
-    values.endDate.getTime() !== original.endDate.getTime() ||
+    values.endDate.getTime() !== original.endDate?.getTime() ||
     values.endTime !== original.endTime
   ) {
     payload.end_date = combineDateAndTime(values.endDate, values.endTime).toISOString()

@@ -87,7 +87,7 @@ onMounted(async () => {
 .divider-line {
   width: 100%;
   justify-content: space-between;
-  margin: 1.1rem 0 0.7rem;
+  margin-bottom: 1rem;
   position: relative;
   display: flex;
   align-items: center;
@@ -98,7 +98,7 @@ onMounted(async () => {
 .divider-line::after {
   content: '';
   flex: 1;
-  border-top: 1px solid color-mix(in srgb, var(--border) 40%, transparent);
+  border-top: 1px solid var(--border);
 }
 
 .divider-line::before {

@@ -278,6 +278,58 @@ class TournamentTeamResponse(Schema):
     is_disqualified: bool
     disqualification_reason: str | None = None
 
+class TournamentExportParticipantResponse(Schema):
+    id: int
+    username: str
+    full_name: str
+    email: str
+    role: UserRole
+    phone: str
+    city: str
+    school_name: str
+    gender: str
+    school_grade: str
+    benefits: list[str]
+    benefits_other: str
+    contact_discord: str
+    contact_telegram: str
+    discovery_source: list[str]
+    date_joined: datetime
+    avatar: str | None = None
+    is_captain: bool
+
+class TournamentExportTeamResponse(Schema):
+    team_id: int
+    registration_id: int
+    name: str
+    email: str
+    organization: str
+    age_category: str
+    is_public: bool
+    contact_telegram: str
+    contact_discord: str
+    is_active: bool
+    is_disqualified: bool
+    disqualification_reason: str | None = None
+    registered_at: datetime
+    participants: list[TournamentExportParticipantResponse]
+
+class TournamentExportSummaryResponse(Schema):
+    id: int
+    name: str
+    description: str
+    status: TournamentStatus
+    start_date: datetime
+    end_date: datetime
+    finished_at: datetime | None = None
+    max_teams: int | None = None
+    min_team_members: int | None = None
+    created_at: datetime
+
+class TournamentExportResponse(Schema):
+    tournament: TournamentExportSummaryResponse
+    teams: list[TournamentExportTeamResponse]
+
 class JuryResponse(Schema):
     id: int
     username: str

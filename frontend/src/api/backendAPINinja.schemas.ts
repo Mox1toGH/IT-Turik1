@@ -4,97 +4,96 @@
  * Backend API (Ninja)
  * OpenAPI spec version: 1.0.0
  */
-export type InputPageSize = number | null;
+export type InputPageSize = number | null
 
 export interface Input {
   /** @minimum 1 */
-  page?: number;
-  page_size?: InputPageSize;
+  page?: number
+  page_size?: InputPageSize
 }
 
 /**
  * Filter by submission ID
  */
-export type JuryAssignmentFiltersSubmissionId = number | null;
+export type JuryAssignmentFiltersSubmissionId = number | null
 
 /**
  * Filter by single round ID
  */
-export type JuryAssignmentFiltersRoundId = number | null;
+export type JuryAssignmentFiltersRoundId = number | null
 
 /**
  * Comma-separated round IDs
  */
-export type JuryAssignmentFiltersRoundIds = string | null;
+export type JuryAssignmentFiltersRoundIds = string | null
 
 /**
  * Comma-separated tournament IDs
  */
-export type JuryAssignmentFiltersTournamentIds = string | null;
+export type JuryAssignmentFiltersTournamentIds = string | null
 
 /**
  * all | evaluated | not_evaluated
  */
-export type JuryAssignmentFiltersEvaluationStatus = typeof JuryAssignmentFiltersEvaluationStatus[keyof typeof JuryAssignmentFiltersEvaluationStatus];
-
+export type JuryAssignmentFiltersEvaluationStatus =
+  (typeof JuryAssignmentFiltersEvaluationStatus)[keyof typeof JuryAssignmentFiltersEvaluationStatus]
 
 // eslint-disable-next-line @typescript-eslint/no-redeclare
 export const JuryAssignmentFiltersEvaluationStatus = {
   all: 'all',
   evaluated: 'evaluated',
   not_evaluated: 'not_evaluated',
-} as const;
+} as const
 
 /**
  * Query params for GET /jury-assignments (page / page_size come from the paginator).
  */
 export interface JuryAssignmentFilters {
   /** Filter by submission ID */
-  submission_id?: JuryAssignmentFiltersSubmissionId;
+  submission_id?: JuryAssignmentFiltersSubmissionId
   /** Filter by single round ID */
-  round_id?: JuryAssignmentFiltersRoundId;
+  round_id?: JuryAssignmentFiltersRoundId
   /** Comma-separated round IDs */
-  round_ids?: JuryAssignmentFiltersRoundIds;
+  round_ids?: JuryAssignmentFiltersRoundIds
   /** Comma-separated tournament IDs */
-  tournament_ids?: JuryAssignmentFiltersTournamentIds;
+  tournament_ids?: JuryAssignmentFiltersTournamentIds
   /** all | evaluated | not_evaluated */
-  evaluation_status?: JuryAssignmentFiltersEvaluationStatus;
+  evaluation_status?: JuryAssignmentFiltersEvaluationStatus
 }
 
 export interface CriterionResponse {
-  id: string;
-  name: string;
-  description: string;
-  max_score: number;
+  id: string
+  name: string
+  description: string
+  max_score: number
 }
 
-export type JuryAssignmentResponseEvaluation = EvaluationSchemasSubmissionEvaluationResponse | null;
+export type JuryAssignmentResponseEvaluation = EvaluationSchemasSubmissionEvaluationResponse | null
 
 export interface JuryAssignmentResponse {
-  id: number;
-  submission: number;
-  submission_details: SubmissionResponse;
-  round_details: EvaluationSchemasRoundShortResponse;
-  evaluation?: JuryAssignmentResponseEvaluation;
-  is_evaluated: boolean;
-  created_at: string;
+  id: number
+  submission: number
+  submission_details: SubmissionResponse
+  round_details: EvaluationSchemasRoundShortResponse
+  evaluation?: JuryAssignmentResponseEvaluation
+  is_evaluated: boolean
+  created_at: string
 }
 
 export interface JuryResponse {
-  id: number;
-  username: string;
-  full_name: string;
-  role: UserRole;
+  id: number
+  username: string
+  full_name: string
+  role: UserRole
 }
 
 export interface PagedJuryAssignmentResponse {
-  items: JuryAssignmentResponse[];
-  count: number;
-  evaluated_count: number;
+  items: JuryAssignmentResponse[]
+  count: number
+  evaluated_count: number
 }
 
-export type RoundStatus = typeof RoundStatus[keyof typeof RoundStatus];
-
+export type RoundStatus = (typeof RoundStatus)[keyof typeof RoundStatus]
 
 // eslint-disable-next-line @typescript-eslint/no-redeclare
 export const RoundStatus = {
@@ -102,57 +101,56 @@ export const RoundStatus = {
   active: 'active',
   submission_closed: 'submission_closed',
   evaluated: 'evaluated',
-} as const;
+} as const
 
-export type ScoreItemResponseCriterionName = string | null;
+export type ScoreItemResponseCriterionName = string | null
 
 export interface ScoreItemResponse {
-  criterion_id: string;
-  criterion_name?: ScoreItemResponseCriterionName;
-  score: number;
+  criterion_id: string
+  criterion_name?: ScoreItemResponseCriterionName
+  score: number
 }
 
 export interface ScoreResponse {
-  criterion_id: string;
-  criterion_name: string;
-  score: number;
+  criterion_id: string
+  criterion_name: string
+  score: number
 }
 
-export type SubmissionAssignmentResponseEvaluation = SubmissionEvaluationResponse | null;
+export type SubmissionAssignmentResponseEvaluation = SubmissionEvaluationResponse | null
 
 export interface SubmissionAssignmentResponse {
-  id: number;
-  jury: JuryResponse;
-  evaluation?: SubmissionAssignmentResponseEvaluation;
-  created_at: string;
+  id: number
+  jury: JuryResponse
+  evaluation?: SubmissionAssignmentResponseEvaluation
+  created_at: string
 }
 
-export type SubmissionResponseDemoVideoFile = string | null;
+export type SubmissionResponseDemoVideoFile = string | null
 
 export interface SubmissionResponse {
-  id: number;
-  team: number;
-  round: number;
-  team_details: TeamSummaryResponse;
-  round_details: RoundShortResponse;
-  github_url: string;
-  demo_video_url: string;
-  demo_video_file?: SubmissionResponseDemoVideoFile;
-  live_demo_url: string;
-  description: string;
-  assignments: SubmissionAssignmentResponse[];
-  created_at: string;
-  updated_at: string;
+  id: number
+  team: number
+  round: number
+  team_details: TeamSummaryResponse
+  round_details: RoundShortResponse
+  github_url: string
+  demo_video_url: string
+  demo_video_file?: SubmissionResponseDemoVideoFile
+  live_demo_url: string
+  description: string
+  assignments: SubmissionAssignmentResponse[]
+  created_at: string
+  updated_at: string
 }
 
 export interface TeamSummaryResponse {
-  id: number;
-  name: string;
-  is_public: boolean;
+  id: number
+  name: string
+  is_public: boolean
 }
 
-export type UserRole = typeof UserRole[keyof typeof UserRole];
-
+export type UserRole = (typeof UserRole)[keyof typeof UserRole]
 
 // eslint-disable-next-line @typescript-eslint/no-redeclare
 export const UserRole = {
@@ -160,1250 +158,1217 @@ export const UserRole = {
   team: 'team',
   jury: 'jury',
   organizer: 'organizer',
-} as const;
+} as const
 
-export type EvaluationSchemasRoundShortResponseStartDate = string | null;
+export type EvaluationSchemasRoundShortResponseStartDate = string | null
 
-export type EvaluationSchemasRoundShortResponseEndDate = string | null;
+export type EvaluationSchemasRoundShortResponseEndDate = string | null
 
 export interface EvaluationSchemasRoundShortResponse {
-  id: number;
-  name: string;
-  start_date?: EvaluationSchemasRoundShortResponseStartDate;
-  end_date?: EvaluationSchemasRoundShortResponseEndDate;
-  status: string;
-  criteria: CriterionResponse[];
-  tournament: number;
-  tournament_name: string;
+  id: number
+  name: string
+  start_date?: EvaluationSchemasRoundShortResponseStartDate
+  end_date?: EvaluationSchemasRoundShortResponseEndDate
+  status: string
+  criteria: CriterionResponse[]
+  tournament: number
+  tournament_name: string
 }
 
-export type EvaluationSchemasSubmissionEvaluationResponseTotalScore = number | null;
+export type EvaluationSchemasSubmissionEvaluationResponseTotalScore = number | null
 
-export type EvaluationSchemasSubmissionEvaluationResponseFinalScore = number | null;
+export type EvaluationSchemasSubmissionEvaluationResponseFinalScore = number | null
 
-export type EvaluationSchemasSubmissionEvaluationResponseComment = string | null;
+export type EvaluationSchemasSubmissionEvaluationResponseComment = string | null
 
 export interface EvaluationSchemasSubmissionEvaluationResponse {
-  id: number;
-  assignment: number;
-  scores: ScoreItemResponse[];
-  total_score?: EvaluationSchemasSubmissionEvaluationResponseTotalScore;
-  final_score?: EvaluationSchemasSubmissionEvaluationResponseFinalScore;
-  comment?: EvaluationSchemasSubmissionEvaluationResponseComment;
-  created_at: string;
+  id: number
+  assignment: number
+  scores: ScoreItemResponse[]
+  total_score?: EvaluationSchemasSubmissionEvaluationResponseTotalScore
+  final_score?: EvaluationSchemasSubmissionEvaluationResponseFinalScore
+  comment?: EvaluationSchemasSubmissionEvaluationResponseComment
+  created_at: string
 }
 
 export interface TournamentsSchemasRoundShortResponse {
-  id: number;
-  name: string;
-  start_date: string;
-  end_date: string;
-  status: RoundStatus;
-  criteria: CriterionResponse[];
-  tournament: number;
+  id: number
+  name: string
+  start_date: string
+  end_date: string
+  status: RoundStatus
+  criteria: CriterionResponse[]
+  tournament: number
 }
 
 export interface TournamentsSchemasSubmissionEvaluationResponse {
-  id: number;
-  scores: ScoreResponse[];
-  total_score: number;
-  final_score: number;
-  comment: string;
-  created_at: string;
+  id: number
+  scores: ScoreResponse[]
+  total_score: number
+  final_score: number
+  comment: string
+  created_at: string
 }
 
-export type ErrorResponseDetailsAnyOf = {[key: string]: string};
+export type ErrorResponseDetailsAnyOf = { [key: string]: string }
 
-export type ErrorResponseDetails = ErrorResponseDetailsAnyOf | null;
+export type ErrorResponseDetails = ErrorResponseDetailsAnyOf | null
 
 export interface ErrorResponse {
-  message: string;
-  details?: ErrorResponseDetails;
+  message: string
+  details?: ErrorResponseDetails
 }
 
-export type CreateJuryEvaluationResponseTotalScore = number | null;
+export type CreateJuryEvaluationResponseTotalScore = number | null
 
-export type CreateJuryEvaluationResponseFinalScore = number | null;
+export type CreateJuryEvaluationResponseFinalScore = number | null
 
-export type CreateJuryEvaluationResponseComment = string | null;
+export type CreateJuryEvaluationResponseComment = string | null
 
 export interface CreateJuryEvaluationResponse {
-  id: number;
-  assignment: number;
-  scores: ScoreItemResponse[];
-  total_score?: CreateJuryEvaluationResponseTotalScore;
-  final_score?: CreateJuryEvaluationResponseFinalScore;
-  comment?: CreateJuryEvaluationResponseComment;
-  created_at: string;
+  id: number
+  assignment: number
+  scores: ScoreItemResponse[]
+  total_score?: CreateJuryEvaluationResponseTotalScore
+  final_score?: CreateJuryEvaluationResponseFinalScore
+  comment?: CreateJuryEvaluationResponseComment
+  created_at: string
 }
 
 export interface ScoreItemRequest {
-  criterion_id: string;
-  score: number;
+  criterion_id: string
+  score: number
 }
 
 /**
  * POST (create) and PUT (full replace).
  */
 export interface SubmissionEvaluationRequest {
-  tournament_id: number;
-  assignment: number;
-  scores: ScoreItemRequest[];
-  comment?: string;
+  tournament_id: number
+  assignment: number
+  scores: ScoreItemRequest[]
+  comment?: string
 }
 
-export type GetJuryEvaluationResponseTotalScore = number | null;
+export type GetJuryEvaluationResponseTotalScore = number | null
 
-export type GetJuryEvaluationResponseFinalScore = number | null;
+export type GetJuryEvaluationResponseFinalScore = number | null
 
-export type GetJuryEvaluationResponseComment = string | null;
+export type GetJuryEvaluationResponseComment = string | null
 
 export interface GetJuryEvaluationResponse {
-  id: number;
-  assignment: number;
-  scores: ScoreItemResponse[];
-  total_score?: GetJuryEvaluationResponseTotalScore;
-  final_score?: GetJuryEvaluationResponseFinalScore;
-  comment?: GetJuryEvaluationResponseComment;
-  created_at: string;
+  id: number
+  assignment: number
+  scores: ScoreItemResponse[]
+  total_score?: GetJuryEvaluationResponseTotalScore
+  final_score?: GetJuryEvaluationResponseFinalScore
+  comment?: GetJuryEvaluationResponseComment
+  created_at: string
 }
 
-export type UpdateJuryEvaluationResponseTotalScore = number | null;
+export type UpdateJuryEvaluationResponseTotalScore = number | null
 
-export type UpdateJuryEvaluationResponseFinalScore = number | null;
+export type UpdateJuryEvaluationResponseFinalScore = number | null
 
-export type UpdateJuryEvaluationResponseComment = string | null;
+export type UpdateJuryEvaluationResponseComment = string | null
 
 export interface UpdateJuryEvaluationResponse {
-  id: number;
-  assignment: number;
-  scores: ScoreItemResponse[];
-  total_score?: UpdateJuryEvaluationResponseTotalScore;
-  final_score?: UpdateJuryEvaluationResponseFinalScore;
-  comment?: UpdateJuryEvaluationResponseComment;
-  created_at: string;
+  id: number
+  assignment: number
+  scores: ScoreItemResponse[]
+  total_score?: UpdateJuryEvaluationResponseTotalScore
+  final_score?: UpdateJuryEvaluationResponseFinalScore
+  comment?: UpdateJuryEvaluationResponseComment
+  created_at: string
 }
 
-export type SubmissionEvaluationPatchRequestTournamentId = number | null;
+export type SubmissionEvaluationPatchRequestTournamentId = number | null
 
-export type SubmissionEvaluationPatchRequestAssignment = number | null;
+export type SubmissionEvaluationPatchRequestAssignment = number | null
 
-export type SubmissionEvaluationPatchRequestScores = ScoreItemRequest[] | null;
+export type SubmissionEvaluationPatchRequestScores = ScoreItemRequest[] | null
 
-export type SubmissionEvaluationPatchRequestComment = string | null;
+export type SubmissionEvaluationPatchRequestComment = string | null
 
 /**
  * PATCH - every field optional.
  */
 export interface SubmissionEvaluationPatchRequest {
-  tournament_id?: SubmissionEvaluationPatchRequestTournamentId;
-  assignment?: SubmissionEvaluationPatchRequestAssignment;
-  scores?: SubmissionEvaluationPatchRequestScores;
-  comment?: SubmissionEvaluationPatchRequestComment;
+  tournament_id?: SubmissionEvaluationPatchRequestTournamentId
+  assignment?: SubmissionEvaluationPatchRequestAssignment
+  scores?: SubmissionEvaluationPatchRequestScores
+  comment?: SubmissionEvaluationPatchRequestComment
 }
 
 export interface AssignJuryResponse {
-  status: string;
-  created_assignments: number;
+  status: string
+  created_assignments: number
 }
 
 export interface JuryAssignmentItemRequest {
-  submission: number;
+  submission: number
   /** @minItems 1 */
-  jury: number[];
+  jury: number[]
 }
 
-export type AvailableJuryResponseEmail = string | null;
+export type AvailableJuryResponseEmail = string | null
 
-export type AvailableJuryResponseFullName = string | null;
+export type AvailableJuryResponseFullName = string | null
 
 export interface AvailableJuryResponse {
-  id: number;
-  username: string;
-  email?: AvailableJuryResponseEmail;
-  full_name?: AvailableJuryResponseFullName;
+  id: number
+  username: string
+  email?: AvailableJuryResponseEmail
+  full_name?: AvailableJuryResponseFullName
 }
 
 export interface PagedAvailableJuryResponse {
-  items: AvailableJuryResponse[];
-  count: number;
+  items: AvailableJuryResponse[]
+  count: number
 }
 
 export interface RankingItemResponse {
-  team_id: number;
-  team_name: string;
-  total_score: number;
-  average_score: number;
-  rank: number;
+  team_id: number
+  team_name: string
+  total_score: number
+  average_score: number
+  rank: number
 }
 
 export interface RoundLeaderboardResponse {
-  round_id: number;
-  is_snapshot: boolean;
-  rankings: RankingItemResponse[];
+  round_id: number
+  is_snapshot: boolean
+  rankings: RankingItemResponse[]
 }
 
-export type RoundSummaryResponseJuryBreakdownAnyOf = {[key: string]: number};
+export type RoundSummaryResponseJuryBreakdownAnyOf = { [key: string]: number }
 
-export type RoundSummaryResponseJuryBreakdown = RoundSummaryResponseJuryBreakdownAnyOf | null;
+export type RoundSummaryResponseJuryBreakdown = RoundSummaryResponseJuryBreakdownAnyOf | null
 
 export interface RoundSummaryResponse {
-  round_id: number;
-  round_name: string;
-  total_score: number;
-  average_score: number;
-  jury_breakdown?: RoundSummaryResponseJuryBreakdown;
+  round_id: number
+  round_name: string
+  total_score: number
+  average_score: number
+  jury_breakdown?: RoundSummaryResponseJuryBreakdown
 }
 
 export interface TournamentLeaderboardResponse {
-  tournament_id: number;
-  is_snapshot: boolean;
-  rankings: TournamentRankingItemResponse[];
+  tournament_id: number
+  is_snapshot: boolean
+  rankings: TournamentRankingItemResponse[]
 }
 
 export interface TournamentRankingItemResponse {
-  team_id: number;
-  team_name: string;
-  total_score: number;
-  rank: number;
-  rounds: RoundSummaryResponse[];
+  team_id: number
+  team_name: string
+  total_score: number
+  rank: number
+  rounds: RoundSummaryResponse[]
 }
 
-export type PassingStatusItemResponseIsActive = boolean | null;
+export type PassingStatusItemResponseIsActive = boolean | null
 
-export type PassingStatusItemResponseDisqualificationReason = string | null;
+export type PassingStatusItemResponseDisqualificationReason = string | null
 
-export type PassingStatusItemResponseRegistrationId = number | null;
+export type PassingStatusItemResponseRegistrationId = number | null
 
 export interface PassingStatusItemResponse {
-  rank: number;
-  team_id: number;
-  team_name: string;
-  total_score: number;
-  average_score: number;
-  passed: boolean;
-  is_active?: PassingStatusItemResponseIsActive;
-  disqualification_reason?: PassingStatusItemResponseDisqualificationReason;
-  registration_id?: PassingStatusItemResponseRegistrationId;
+  rank: number
+  team_id: number
+  team_name: string
+  total_score: number
+  average_score: number
+  passed: boolean
+  is_active?: PassingStatusItemResponseIsActive
+  disqualification_reason?: PassingStatusItemResponseDisqualificationReason
+  registration_id?: PassingStatusItemResponseRegistrationId
 }
 
-export type RoundPassingStatusResponsePassingCount = number | null;
+export type RoundPassingStatusResponsePassingCount = number | null
 
 export interface RoundPassingStatusResponse {
-  round_id: number;
-  round_name: string;
-  passing_count?: RoundPassingStatusResponsePassingCount;
-  total_teams: number;
-  results: PassingStatusItemResponse[];
+  round_id: number
+  round_name: string
+  passing_count?: RoundPassingStatusResponsePassingCount
+  total_teams: number
+  results: PassingStatusItemResponse[]
 }
 
-export type RegisterResponseFullName = string | null;
+export interface UsernameAvailabilityResponse {
+  available: boolean
+}
 
-export type RegisterResponsePhone = string | null;
+export type RegisterResponseFullName = string | null
 
-export type RegisterResponseCity = string | null;
+export type RegisterResponsePhone = string | null
+
+export type RegisterResponseCity = string | null
 
 export interface RegisterResponse {
-  username: string;
-  email: string;
-  role: string;
-  full_name?: RegisterResponseFullName;
-  phone?: RegisterResponsePhone;
-  city?: RegisterResponseCity;
+  username: string
+  email: string
+  role: string
+  full_name?: RegisterResponseFullName
+  phone?: RegisterResponsePhone
+  city?: RegisterResponseCity
 }
 
-export type RegisterRequestActivationCode = string | null;
+export type RegisterRequestActivationCode = string | null
 
 export interface RegisterRequest {
-  /**
-   * @minLength 1
-   * @maxLength 150
-   */
-  username: string;
-  email: string;
-  password: string;
-  role?: UserRole;
-  full_name?: string;
-  phone?: string;
-  city?: string;
-  activation_code?: RegisterRequestActivationCode;
+  username: string
+  email: string
+  password: string
+  role?: UserRole
+  full_name?: string
+  phone?: string
+  region: string
+  school_name: string
+  gender: string
+  school_grade: string
+  benefits?: string[]
+  benefits_other?: string
+  contact_discord: string
+  contact_telegram: string
+  discovery_source: string[]
+  activation_code?: RegisterRequestActivationCode
 }
 
 export interface ActivationResponse {
-  status: string;
-  message: string;
+  status: string
+  message: string
 }
 
 export interface LoginResponse {
-  authenticated: boolean;
-  onboarding_required: boolean;
+  authenticated: boolean
+  onboarding_required: boolean
 }
 
 export interface LoginRequest {
-  username: string;
-  password: string;
+  username: string
+  password: string
 }
 
 export interface TokenRefreshResponse {
-  authenticated: boolean;
+  authenticated: boolean
 }
 
 export interface GoogleAuthResponse {
-  user: UserResponse;
-  onboarding_required: boolean;
+  user: UserResponse
+  onboarding_required: boolean
 }
 
-export type UserActiveTournamentResponseCurrentRound = UserActiveTournamentRoundResponse | null;
+export type UserActiveTournamentResponseCurrentRound = UserActiveTournamentRoundResponse | null
 
 export interface UserActiveTournamentResponse {
-  id: number;
-  name: string;
-  status: string;
-  start_date: string;
-  end_date: string;
-  team: UserActiveTournamentTeamResponse;
-  team_registration_status: string;
-  current_round: UserActiveTournamentResponseCurrentRound;
+  id: number
+  name: string
+  status: string
+  start_date: string
+  end_date: string
+  team: UserActiveTournamentTeamResponse
+  team_registration_status: string
+  current_round: UserActiveTournamentResponseCurrentRound
 }
 
 export interface UserActiveTournamentRoundResponse {
-  id: number;
-  name: string;
-  start_date: string;
-  end_date: string;
-  status: string;
+  id: number
+  name: string
+  start_date: string
+  end_date: string
+  status: string
 }
 
 export interface UserActiveTournamentTeamResponse {
-  id: number;
-  name: string;
+  id: number
+  name: string
 }
 
-export type UserResponseActiveTournament = UserActiveTournamentResponse | null;
+export type UserResponseActiveTournament = UserActiveTournamentResponse | null
 
 export interface UserResponse {
-  avatar?: string;
-  id: number;
-  username: string;
-  email: string;
-  role: UserRole;
-  full_name: string;
-  phone: string;
-  city: string;
-  is_staff: boolean;
-  created_at: string;
-  needs_onboarding: boolean;
-  teams: UserTeamResponse[];
-  active_tournament: UserResponseActiveTournament;
+  avatar?: string
+  id: number
+  username: string
+  email: string
+  role: UserRole
+  full_name: string
+  phone: string
+  city: string
+  is_staff: boolean
+  created_at: string
+  needs_onboarding: boolean
+  teams: UserTeamResponse[]
+  active_tournament: UserResponseActiveTournament
 }
 
 export interface UserTeamResponse {
-  id: number;
-  name: string;
-  contact_telegram: string;
-  contact_discord: string;
+  id: number
+  name: string
+  contact_telegram: string
+  contact_discord: string
 }
 
 export interface GoogleAuthRequest {
-  id_token: string;
+  id_token: string
 }
 
-export type GetUserProfileResponseActiveTournament = UserActiveTournamentResponse | null;
+export type GetUserProfileResponseActiveTournament = UserActiveTournamentResponse | null
 
 export interface GetUserProfileResponse {
-  id: number;
-  username: string;
-  email: string;
-  role: UserRole;
-  full_name: string;
-  phone: string;
-  city: string;
-  is_staff: boolean;
-  created_at: string;
-  needs_onboarding: boolean;
-  teams: UserTeamResponse[];
-  active_tournament: GetUserProfileResponseActiveTournament;
-  avatar?: string;
+  id: number
+  username: string
+  email: string
+  role: UserRole
+  full_name: string
+  phone: string
+  city: string
+  is_staff: boolean
+  created_at: string
+  needs_onboarding: boolean
+  teams: UserTeamResponse[]
+  active_tournament: GetUserProfileResponseActiveTournament
+  avatar?: string
 }
 
-export type UpdateUserProfileResponseActiveTournament = UserActiveTournamentResponse | null;
+export type UpdateUserProfileResponseActiveTournament = UserActiveTournamentResponse | null
 
 export interface UpdateUserProfileResponse {
-  id: number;
-  username: string;
-  email: string;
-  role: UserRole;
-  full_name: string;
-  phone: string;
-  city: string;
-  is_staff: boolean;
-  created_at: string;
-  needs_onboarding: boolean;
-  teams: UserTeamResponse[];
-  active_tournament: UpdateUserProfileResponseActiveTournament;
-  avatar?: string;
+  id: number
+  username: string
+  email: string
+  role: UserRole
+  full_name: string
+  phone: string
+  city: string
+  is_staff: boolean
+  created_at: string
+  needs_onboarding: boolean
+  teams: UserTeamResponse[]
+  active_tournament: UpdateUserProfileResponseActiveTournament
+  avatar?: string
 }
 
-export type UserUpdateRequestFullName = string | null;
+export type UserUpdateRequestFullName = string | null
 
-export type UserUpdateRequestPhone = string | null;
+export type UserUpdateRequestPhone = string | null
 
-export type UserUpdateRequestCity = string | null;
+export type UserUpdateRequestCity = string | null
 
-export type UserUpdateRequestPassword = string | null;
+export type UserUpdateRequestPassword = string | null
 
 export interface UserUpdateRequest {
-  full_name?: UserUpdateRequestFullName;
-  phone?: UserUpdateRequestPhone;
-  city?: UserUpdateRequestCity;
-  password?: UserUpdateRequestPassword;
+  full_name?: UserUpdateRequestFullName
+  phone?: UserUpdateRequestPhone
+  city?: UserUpdateRequestCity
+  password?: UserUpdateRequestPassword
 }
 
 export interface UserAvatarResponse {
-  avatar?: string;
+  avatar?: string
 }
 
 export interface GoogleCalendarStatusResponse {
-  connected: boolean;
+  connected: boolean
 }
 
 export interface GoogleCalendarConnectResponse {
-  auth_url: string;
+  auth_url: string
 }
 
 export interface GoogleCalendarCallbackRequest {
-  code: string;
+  code: string
 }
 
 /**
  * Filter by username; platform admins can also search by email or full name
  */
-export type UserListFiltersSearch = string | null;
+export type UserListFiltersSearch = string | null
 
 export interface UserListFilters {
   /** Filter by username; platform admins can also search by email or full name */
-  search?: UserListFiltersSearch;
+  search?: UserListFiltersSearch
 }
 
-export type PagedTeamUserListResponseOrPublicUserResponseItemsItem = TeamUserListResponse | PublicUserResponse;
+export type PagedTeamUserListResponseOrPublicUserResponseItemsItem =
+  | TeamUserListResponse
+  | PublicUserResponse
 
 export interface PagedTeamUserListResponseOrPublicUserResponse {
-  items: PagedTeamUserListResponseOrPublicUserResponseItemsItem[];
-  count: number;
+  items: PagedTeamUserListResponseOrPublicUserResponseItemsItem[]
+  count: number
 }
 
 export interface PublicUserResponse {
-  avatar?: string;
-  id: number;
-  username: string;
-  full_name?: string;
+  avatar?: string
+  id: number
+  username: string
+  full_name?: string
 }
 
-export type TeamUserListResponseFullName = string | null;
+export type TeamUserListResponseFullName = string | null
 
-export type TeamUserListResponseCity = string | null;
+export type TeamUserListResponseCity = string | null
 
 export interface TeamUserListResponse {
-  avatar?: string;
-  id: number;
-  username: string;
-  email: string;
-  full_name?: TeamUserListResponseFullName;
-  city?: TeamUserListResponseCity;
+  avatar?: string
+  id: number
+  username: string
+  email: string
+  full_name?: TeamUserListResponseFullName
+  city?: TeamUserListResponseCity
 }
 
 export interface AdminUserResponse {
-  id: number;
-  username: string;
-  email: string;
-  full_name: string;
-  role: UserRole;
-  is_active: boolean;
+  id: number
+  username: string
+  email: string
+  full_name: string
+  role: UserRole
+  is_active: boolean
 }
 
 export interface PagedAdminUserResponse {
-  items: AdminUserResponse[];
-  count: number;
+  items: AdminUserResponse[]
+  count: number
 }
 
-export type AdminUserUpdateRequestRole = UserRole | null;
+export type AdminUserUpdateRequestRole = UserRole | null
 
-export type AdminUserUpdateRequestIsActive = boolean | null;
+export type AdminUserUpdateRequestIsActive = boolean | null
 
 export interface AdminUserUpdateRequest {
-  role?: AdminUserUpdateRequestRole;
-  is_active?: AdminUserUpdateRequestIsActive;
+  role?: AdminUserUpdateRequestRole
+  is_active?: AdminUserUpdateRequestIsActive
 }
 
-export type GetUserResponseActiveTournament = UserActiveTournamentResponse | null;
+export type GetUserResponseActiveTournament = UserActiveTournamentResponse | null
 
 export interface GetUserResponse {
-  id: number;
-  username: string;
-  email: string;
-  role: UserRole;
-  full_name: string;
-  phone: string;
-  city: string;
-  is_staff: boolean;
-  created_at: string;
-  needs_onboarding: boolean;
-  teams: UserTeamResponse[];
-  active_tournament: GetUserResponseActiveTournament;
-  avatar?: string;
+  id: number
+  username: string
+  email: string
+  role: UserRole
+  full_name: string
+  phone: string
+  city: string
+  is_staff: boolean
+  created_at: string
+  needs_onboarding: boolean
+  teams: UserTeamResponse[]
+  active_tournament: GetUserResponseActiveTournament
+  avatar?: string
 }
 
 export interface PagedUserTournamentHistoryItemResponse {
-  items: UserTournamentHistoryItemResponse[];
-  count: number;
+  items: UserTournamentHistoryItemResponse[]
+  count: number
 }
 
 export interface TeamRefResponse {
-  id: number;
-  name: string;
+  id: number
+  name: string
 }
 
-export type UserTournamentHistoryItemResponseFinalRank = number | null;
+export type UserTournamentHistoryItemResponseFinalRank = number | null
 
-export type UserTournamentHistoryItemResponseFinalScore = number | null;
+export type UserTournamentHistoryItemResponseFinalScore = number | null
 
 export interface UserTournamentHistoryItemResponse {
-  tournament_id: number;
-  tournament_name: string;
-  tournament_status: string;
-  start_date: string;
-  end_date: string;
-  team: TeamRefResponse;
-  team_registration_status: string;
-  final_rank?: UserTournamentHistoryItemResponseFinalRank;
-  final_score?: UserTournamentHistoryItemResponseFinalScore;
+  tournament_id: number
+  tournament_name: string
+  tournament_status: string
+  start_date: string
+  end_date: string
+  team: TeamRefResponse
+  team_registration_status: string
+  final_rank?: UserTournamentHistoryItemResponseFinalRank
+  final_score?: UserTournamentHistoryItemResponseFinalScore
 }
 
 export interface PasswordResetRequestedResponse {
-  message: string;
+  message: string
 }
 
 export interface PasswordResetRequest {
-  email: string;
+  email: string
 }
 
 export interface PasswordResetLinkValidationResponse {
-  message: string;
+  message: string
 }
 
 export interface PasswordResetCompletedResponse {
-  message: string;
+  message: string
 }
 
 export interface PasswordResetConfirmRequest {
-  new_password: string;
-  confirm_password: string;
+  new_password: string
+  confirm_password: string
 }
 
 export interface PasswordChangedResponse {
-  message: string;
+  message: string
 }
 
 export interface ChangePasswordRequest {
-  current_password: string;
-  new_password: string;
-  confirm_password: string;
+  current_password: string
+  new_password: string
+  confirm_password: string
 }
 
 /**
  * Filter by role: jury, organizer, admin
  */
-export type RoleActivationCodeListFiltersRole = string | null;
+export type RoleActivationCodeListFiltersRole = string | null
 
 export interface RoleActivationCodeListFilters {
   /** Filter by role: jury, organizer, admin */
-  role?: RoleActivationCodeListFiltersRole;
+  role?: RoleActivationCodeListFiltersRole
 }
 
-export type RoleActivationCodeListResponseActiveCounts = {[key: string]: number};
+export type RoleActivationCodeListResponseActiveCounts = { [key: string]: number }
 
 export interface RoleActivationCodeListResponse {
-  codes: RoleActivationCodeResponse[];
-  active_counts: RoleActivationCodeListResponseActiveCounts;
+  codes: RoleActivationCodeResponse[]
+  active_counts: RoleActivationCodeListResponseActiveCounts
 }
 
-export type RoleActivationCodeResponseCreatedBy = UserShortResponse | null;
+export type RoleActivationCodeResponseCreatedBy = UserShortResponse | null
 
-export type RoleActivationCodeResponseUsedBy = UserShortResponse | null;
+export type RoleActivationCodeResponseUsedBy = UserShortResponse | null
 
-export type RoleActivationCodeResponseCreatedByUsername = string | null;
+export type RoleActivationCodeResponseCreatedByUsername = string | null
 
-export type RoleActivationCodeResponseUsedByUsername = string | null;
+export type RoleActivationCodeResponseUsedByUsername = string | null
 
-export type RoleActivationCodeResponseUsedAt = string | null;
+export type RoleActivationCodeResponseUsedAt = string | null
 
 export interface RoleActivationCodeResponse {
-  id: number;
-  code: string;
-  role: string;
-  is_used: boolean;
-  is_revoked: boolean;
-  created_at: string;
-  created_by?: RoleActivationCodeResponseCreatedBy;
-  used_by?: RoleActivationCodeResponseUsedBy;
-  created_by_username: RoleActivationCodeResponseCreatedByUsername;
-  used_by_username: RoleActivationCodeResponseUsedByUsername;
-  used_at: RoleActivationCodeResponseUsedAt;
+  id: number
+  code: string
+  role: string
+  is_used: boolean
+  is_revoked: boolean
+  created_at: string
+  created_by?: RoleActivationCodeResponseCreatedBy
+  used_by?: RoleActivationCodeResponseUsedBy
+  created_by_username: RoleActivationCodeResponseCreatedByUsername
+  used_by_username: RoleActivationCodeResponseUsedByUsername
+  used_at: RoleActivationCodeResponseUsedAt
 }
 
 export interface UserShortResponse {
-  id: number;
-  username: string;
+  id: number
+  username: string
 }
 
-export type RoleActivationCodeGenerateResponseActiveCounts = {[key: string]: number};
+export type RoleActivationCodeGenerateResponseActiveCounts = { [key: string]: number }
 
 export interface RoleActivationCodeGenerateResponse {
-  created: RoleActivationCodeResponse[];
-  active_counts: RoleActivationCodeGenerateResponseActiveCounts;
+  created: RoleActivationCodeResponse[]
+  active_counts: RoleActivationCodeGenerateResponseActiveCounts
 }
 
 export interface RoleActivationCodeGenerateRequest {
-  role: StaffRole;
+  role: StaffRole
   /**
    * @minimum 1
    * @maximum 100
    */
-  count?: number;
+  count?: number
 }
 
-export type StaffRole = typeof StaffRole[keyof typeof StaffRole];
-
+export type StaffRole = (typeof StaffRole)[keyof typeof StaffRole]
 
 // eslint-disable-next-line @typescript-eslint/no-redeclare
 export const StaffRole = {
   jury: 'jury',
   organizer: 'organizer',
   admin: 'admin',
-} as const;
-
-export type ListTeamsItemResponseBanner = string | null;
+} as const
 
 export interface ListTeamsItemResponse {
-  id: number;
-  name: string;
-  email: string;
-  captain_id: number;
-  is_public: boolean;
-  organization?: string;
-  contact_telegram?: string;
-  contact_discord?: string;
-  banner?: ListTeamsItemResponseBanner;
-  members: TeamMemberResponse[];
-  is_member: boolean;
-  can_request_to_join: boolean;
-  is_in_active_tournament: boolean;
+  id: number
+  name: string
+  email: string
+  captain_id: number
+  is_public: boolean
+  organization?: string
+  contact_telegram?: string
+  contact_discord?: string
+  members: TeamMemberResponse[]
+  is_member: boolean
+  can_request_to_join: boolean
+  is_in_active_tournament: boolean
 }
 
 export interface PagedListTeamsItemResponse {
-  items: ListTeamsItemResponse[];
-  count: number;
+  items: ListTeamsItemResponse[]
+  count: number
 }
 
-export type TeamMemberResponseAvatar = string | null;
+export type TeamMemberResponseAvatar = string | null
 
 export interface TeamMemberResponse {
-  id: number;
-  username: string;
-  email: string;
-  full_name: string;
-  role: UserRole;
-  avatar?: TeamMemberResponseAvatar;
+  id: number
+  username: string
+  email: string
+  full_name: string
+  role: UserRole
+  avatar?: TeamMemberResponseAvatar
 }
-
-export type CreateTeamResponseBanner = string | null;
 
 export interface CreateTeamResponse {
-  id: number;
-  name: string;
-  email: string;
-  captain_id: number;
-  is_public: boolean;
-  organization?: string;
-  contact_telegram?: string;
-  contact_discord?: string;
-  banner?: CreateTeamResponseBanner;
-  members: TeamMemberResponse[];
-  is_member: boolean;
-  can_request_to_join: boolean;
-  is_in_active_tournament: boolean;
+  id: number
+  name: string
+  email: string
+  captain_id: number
+  is_public: boolean
+  organization?: string
+  contact_telegram?: string
+  contact_discord?: string
+  members: TeamMemberResponse[]
+  is_member: boolean
+  can_request_to_join: boolean
+  is_in_active_tournament: boolean
 }
+
+export type TeamCreateRequestAgeCategory =
+  (typeof TeamCreateRequestAgeCategory)[keyof typeof TeamCreateRequestAgeCategory]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const TeamCreateRequestAgeCategory = {
+  younger: 'younger',
+  older: 'older',
+} as const
 
 export interface TeamCreateRequest {
-  name: string;
-  email: string;
-  is_public?: boolean;
-  organization?: string;
-  contact_telegram?: string;
-  contact_discord?: string;
-  member_ids?: number[];
+  name: string
+  email: string
+  is_public?: boolean
+  organization?: string
+  age_category: TeamCreateRequestAgeCategory
+  contact_telegram?: string
+  contact_discord?: string
+  member_ids?: number[]
 }
 
-export type AdminTeamListItemResponseBanner = string | null;
-
-export type AdminTeamListItemResponseActiveTournamentName = string | null;
+export type AdminTeamListItemResponseActiveTournamentName = string | null
 
 export interface AdminTeamListItemResponse {
-  id: number;
-  name: string;
-  email: string;
-  captain_id: number;
-  is_public: boolean;
-  organization?: string;
-  contact_telegram?: string;
-  contact_discord?: string;
-  banner?: AdminTeamListItemResponseBanner;
-  members: TeamMemberResponse[];
-  is_member: boolean;
-  can_request_to_join: boolean;
-  is_in_active_tournament: boolean;
-  captain_username: string;
-  active_tournament_name?: AdminTeamListItemResponseActiveTournamentName;
+  id: number
+  name: string
+  email: string
+  captain_id: number
+  is_public: boolean
+  organization?: string
+  contact_telegram?: string
+  contact_discord?: string
+  members: TeamMemberResponse[]
+  is_member: boolean
+  can_request_to_join: boolean
+  is_in_active_tournament: boolean
+  captain_username: string
+  active_tournament_name?: AdminTeamListItemResponseActiveTournamentName
 }
 
 export interface PagedAdminTeamsResponse {
-  items: AdminTeamListItemResponse[];
-  count: number;
+  items: AdminTeamListItemResponse[]
+  count: number
 }
-
-export type GetTeamResponseBanner = string | null;
 
 export interface GetTeamResponse {
-  id: number;
-  name: string;
-  email: string;
-  captain_id: number;
-  is_public: boolean;
-  organization?: string;
-  contact_telegram?: string;
-  contact_discord?: string;
-  banner?: GetTeamResponseBanner;
-  members: TeamMemberResponse[];
-  members_count?: number;
-  is_member: boolean;
-  can_request_to_join: boolean;
-  is_in_active_tournament: boolean;
-  is_invited?: boolean;
+  id: number
+  name: string
+  email: string
+  captain_id: number
+  is_public: boolean
+  organization?: string
+  contact_telegram?: string
+  contact_discord?: string
+  members: TeamMemberResponse[]
+  members_count?: number
+  is_member: boolean
+  can_request_to_join: boolean
+  is_in_active_tournament: boolean
+  is_invited?: boolean
 }
-
-export type UpdateTeamResponseBanner = string | null;
 
 export interface UpdateTeamResponse {
-  id: number;
-  name: string;
-  email: string;
-  captain_id: number;
-  is_public: boolean;
-  organization?: string;
-  contact_telegram?: string;
-  contact_discord?: string;
-  banner?: UpdateTeamResponseBanner;
-  members: TeamMemberResponse[];
-  is_member: boolean;
-  can_request_to_join: boolean;
-  is_in_active_tournament: boolean;
+  id: number
+  name: string
+  email: string
+  captain_id: number
+  is_public: boolean
+  organization?: string
+  contact_telegram?: string
+  contact_discord?: string
+  members: TeamMemberResponse[]
+  is_member: boolean
+  can_request_to_join: boolean
+  is_in_active_tournament: boolean
 }
 
-export type TeamUpdateRequestName = string | null;
+export type TeamUpdateRequestName = string | null
 
-export type TeamUpdateRequestEmail = string | null;
+export type TeamUpdateRequestEmail = string | null
 
-export type TeamUpdateRequestIsPublic = boolean | null;
+export type TeamUpdateRequestIsPublic = boolean | null
 
-export type TeamUpdateRequestOrganization = string | null;
+export type TeamUpdateRequestOrganization = string | null
 
-export type TeamUpdateRequestContactTelegram = string | null;
+export type TeamUpdateRequestAgeCategory = 'younger' | 'older' | null
 
-export type TeamUpdateRequestContactDiscord = string | null;
+export type TeamUpdateRequestContactTelegram = string | null
 
-export type TeamUpdateRequestMemberIds = number[] | null;
+export type TeamUpdateRequestContactDiscord = string | null
+
+export type TeamUpdateRequestMemberIds = number[] | null
 
 export interface TeamUpdateRequest {
-  name?: TeamUpdateRequestName;
-  email?: TeamUpdateRequestEmail;
-  is_public?: TeamUpdateRequestIsPublic;
-  organization?: TeamUpdateRequestOrganization;
-  contact_telegram?: TeamUpdateRequestContactTelegram;
-  contact_discord?: TeamUpdateRequestContactDiscord;
-  member_ids?: TeamUpdateRequestMemberIds;
+  name?: TeamUpdateRequestName
+  email?: TeamUpdateRequestEmail
+  is_public?: TeamUpdateRequestIsPublic
+  organization?: TeamUpdateRequestOrganization
+  age_category?: TeamUpdateRequestAgeCategory
+  contact_telegram?: TeamUpdateRequestContactTelegram
+  contact_discord?: TeamUpdateRequestContactDiscord
+  member_ids?: TeamUpdateRequestMemberIds
 }
-
-export type TeamBannerResponseBanner = string | null;
-
-export interface TeamBannerResponse {
-  banner?: TeamBannerResponseBanner;
-}
-
-export type DeleteTeamBannerResponseBanner = string | null;
-
-export interface DeleteTeamBannerResponse {
-  id: number;
-  name: string;
-  email: string;
-  captain_id: number;
-  is_public: boolean;
-  organization?: string;
-  contact_telegram?: string;
-  contact_discord?: string;
-  banner?: DeleteTeamBannerResponseBanner;
-  members: TeamMemberResponse[];
-  is_member: boolean;
-  can_request_to_join: boolean;
-  is_in_active_tournament: boolean;
-}
-
-export type InviteMemberResponseBanner = string | null;
 
 export interface InviteMemberResponse {
-  id: number;
-  name: string;
-  email: string;
-  captain_id: number;
-  is_public: boolean;
-  organization?: string;
-  contact_telegram?: string;
-  contact_discord?: string;
-  banner?: InviteMemberResponseBanner;
-  members: TeamMemberResponse[];
-  is_member: boolean;
-  can_request_to_join: boolean;
-  is_in_active_tournament: boolean;
+  id: number
+  name: string
+  email: string
+  captain_id: number
+  is_public: boolean
+  organization?: string
+  contact_telegram?: string
+  contact_discord?: string
+  members: TeamMemberResponse[]
+  is_member: boolean
+  can_request_to_join: boolean
+  is_in_active_tournament: boolean
 }
 
-export type InviteMemberRequestUserId = number | null;
+export type InviteMemberRequestUserId = number | null
 
 export interface InviteMemberRequest {
-  user_id?: InviteMemberRequestUserId;
+  user_id?: InviteMemberRequestUserId
 }
 
 export interface LeaveTeamResponse {
-  detail: string;
+  detail: string
 }
 
 export interface PagedTeamInvitationInboxResponse {
-  items: TeamInvitationInboxResponse[];
-  count: number;
+  items: TeamInvitationInboxResponse[]
+  count: number
 }
 
-export type TeamInvitationInboxResponseRespondedAt = string | null;
+export type TeamInvitationInboxResponseRespondedAt = string | null
 
-export type TeamInvitationInboxResponseInvitedBy = TeamMemberResponse | null;
+export type TeamInvitationInboxResponseInvitedBy = TeamMemberResponse | null
 
 export interface TeamInvitationInboxResponse {
-  id: number;
-  team: TeamInvitationPreviewResponse;
-  status: string;
-  created_at: string;
-  responded_at?: TeamInvitationInboxResponseRespondedAt;
-  invited_by?: TeamInvitationInboxResponseInvitedBy;
+  id: number
+  team: TeamInvitationPreviewResponse
+  status: string
+  created_at: string
+  responded_at?: TeamInvitationInboxResponseRespondedAt
+  invited_by?: TeamInvitationInboxResponseInvitedBy
 }
 
 export interface TeamInvitationPreviewResponse {
-  id: number;
-  name: string;
-  is_public: boolean;
-  captain_id: number;
-  captain_name: string;
-  members_count: number;
+  id: number
+  name: string
+  is_public: boolean
+  captain_id: number
+  captain_name: string
+  members_count: number
 }
-
-export type AcceptTeamInvitationResponseBanner = string | null;
 
 export interface AcceptTeamInvitationResponse {
-  id: number;
-  name: string;
-  email: string;
-  captain_id: number;
-  is_public: boolean;
-  organization?: string;
-  contact_telegram?: string;
-  contact_discord?: string;
-  banner?: AcceptTeamInvitationResponseBanner;
-  members: TeamMemberResponse[];
-  is_member: boolean;
-  can_request_to_join: boolean;
-  is_in_active_tournament: boolean;
+  id: number
+  name: string
+  email: string
+  captain_id: number
+  is_public: boolean
+  organization?: string
+  contact_telegram?: string
+  contact_discord?: string
+  members: TeamMemberResponse[]
+  is_member: boolean
+  can_request_to_join: boolean
+  is_in_active_tournament: boolean
 }
 
-export type DeclineTeamInvitationResponseBanner = string | null;
-
 export interface DeclineTeamInvitationResponse {
-  id: number;
-  name: string;
-  email: string;
-  captain_id: number;
-  is_public: boolean;
-  organization?: string;
-  contact_telegram?: string;
-  contact_discord?: string;
-  banner?: DeclineTeamInvitationResponseBanner;
-  members: TeamMemberResponse[];
-  is_member: boolean;
-  can_request_to_join: boolean;
-  is_in_active_tournament: boolean;
+  id: number
+  name: string
+  email: string
+  captain_id: number
+  is_public: boolean
+  organization?: string
+  contact_telegram?: string
+  contact_discord?: string
+  members: TeamMemberResponse[]
+  is_member: boolean
+  can_request_to_join: boolean
+  is_in_active_tournament: boolean
 }
 
 export interface CreateTeamJoinRequestResponse {
-  detail: string;
+  detail: string
 }
 
 export interface PagedTeamJoinRequestResponse {
-  items: TeamJoinRequestResponse[];
-  count: number;
+  items: TeamJoinRequestResponse[]
+  count: number
 }
 
-export type TeamJoinRequestResponseReviewedAt = string | null;
+export type TeamJoinRequestResponseReviewedAt = string | null
 
-export type TeamJoinRequestResponseReviewedById = number | null;
+export type TeamJoinRequestResponseReviewedById = number | null
 
 export interface TeamJoinRequestResponse {
-  id: number;
-  user: TeamMemberResponse;
-  status: string;
-  created_at: string;
-  reviewed_at?: TeamJoinRequestResponseReviewedAt;
-  reviewed_by_id?: TeamJoinRequestResponseReviewedById;
+  id: number
+  user: TeamMemberResponse
+  status: string
+  created_at: string
+  reviewed_at?: TeamJoinRequestResponseReviewedAt
+  reviewed_by_id?: TeamJoinRequestResponseReviewedById
 }
-
-export type AcceptTeamJoinRequestResponseBanner = string | null;
 
 export interface AcceptTeamJoinRequestResponse {
-  id: number;
-  name: string;
-  email: string;
-  captain_id: number;
-  is_public: boolean;
-  organization?: string;
-  contact_telegram?: string;
-  contact_discord?: string;
-  banner?: AcceptTeamJoinRequestResponseBanner;
-  members: TeamMemberResponse[];
-  is_member: boolean;
-  can_request_to_join: boolean;
-  is_in_active_tournament: boolean;
+  id: number
+  name: string
+  email: string
+  captain_id: number
+  is_public: boolean
+  organization?: string
+  contact_telegram?: string
+  contact_discord?: string
+  members: TeamMemberResponse[]
+  is_member: boolean
+  can_request_to_join: boolean
+  is_in_active_tournament: boolean
 }
 
-export type DeclineTeamJoinRequestResponseBanner = string | null;
-
 export interface DeclineTeamJoinRequestResponse {
-  id: number;
-  name: string;
-  email: string;
-  captain_id: number;
-  is_public: boolean;
-  organization?: string;
-  contact_telegram?: string;
-  contact_discord?: string;
-  banner?: DeclineTeamJoinRequestResponseBanner;
-  members: TeamMemberResponse[];
-  is_member: boolean;
-  can_request_to_join: boolean;
-  is_in_active_tournament: boolean;
+  id: number
+  name: string
+  email: string
+  captain_id: number
+  is_public: boolean
+  organization?: string
+  contact_telegram?: string
+  contact_discord?: string
+  members: TeamMemberResponse[]
+  is_member: boolean
+  can_request_to_join: boolean
+  is_in_active_tournament: boolean
 }
 
 export interface PagedTeamInvitationResponse {
-  items: TeamInvitationResponse[];
-  count: number;
+  items: TeamInvitationResponse[]
+  count: number
 }
 
-export type TeamInvitationResponseRespondedAt = string | null;
+export type TeamInvitationResponseRespondedAt = string | null
 
-export type TeamInvitationResponseInvitedById = number | null;
+export type TeamInvitationResponseInvitedById = number | null
 
 export interface TeamInvitationResponse {
-  id: number;
-  user: TeamMemberResponse;
-  status: string;
-  created_at: string;
-  responded_at?: TeamInvitationResponseRespondedAt;
-  invited_by_id?: TeamInvitationResponseInvitedById;
+  id: number
+  user: TeamMemberResponse
+  status: string
+  created_at: string
+  responded_at?: TeamInvitationResponseRespondedAt
+  invited_by_id?: TeamInvitationResponseInvitedById
 }
 
 export interface JsonValue {}
 
-export type NewsArticleResponseContent = {[key: string]: JsonValue};
+export type NewsArticleResponseContent = { [key: string]: JsonValue }
 
-export type NewsArticleResponseCreatedBy = number | null;
+export type NewsArticleResponseCreatedBy = number | null
 
 export interface NewsArticleResponse {
-  id: number;
-  title: string;
-  content: NewsArticleResponseContent;
-  created_by: NewsArticleResponseCreatedBy;
-  created_by_name: string;
-  created_at: string;
-  updated_at: string;
+  id: number
+  title: string
+  content: NewsArticleResponseContent
+  created_by: NewsArticleResponseCreatedBy
+  created_by_name: string
+  created_at: string
+  updated_at: string
 }
 
 export interface NewsListResponse {
-  items: NewsArticleResponse[];
-  count: number;
+  items: NewsArticleResponse[]
+  count: number
 }
 
-export type CreateNewsResponseContent = {[key: string]: JsonValue};
+export type CreateNewsResponseContent = { [key: string]: JsonValue }
 
-export type CreateNewsResponseCreatedBy = number | null;
+export type CreateNewsResponseCreatedBy = number | null
 
 export interface CreateNewsResponse {
-  id: number;
-  title: string;
-  content: CreateNewsResponseContent;
-  created_by: CreateNewsResponseCreatedBy;
-  created_by_name: string;
-  created_at: string;
-  updated_at: string;
+  id: number
+  title: string
+  content: CreateNewsResponseContent
+  created_by: CreateNewsResponseCreatedBy
+  created_by_name: string
+  created_at: string
+  updated_at: string
 }
 
-export type NewsArticleRequestContent = {[key: string]: JsonValue};
+export type NewsArticleRequestContent = { [key: string]: JsonValue }
 
 export interface NewsArticleRequest {
-  title: string;
-  content: NewsArticleRequestContent;
-  send_notification?: boolean;
+  title: string
+  content: NewsArticleRequestContent
+  send_notification?: boolean
 }
 
-export type GetNewsResponseContent = {[key: string]: JsonValue};
+export type GetNewsResponseContent = { [key: string]: JsonValue }
 
-export type GetNewsResponseCreatedBy = number | null;
+export type GetNewsResponseCreatedBy = number | null
 
 export interface GetNewsResponse {
-  id: number;
-  title: string;
-  content: GetNewsResponseContent;
-  created_by: GetNewsResponseCreatedBy;
-  created_by_name: string;
-  created_at: string;
-  updated_at: string;
+  id: number
+  title: string
+  content: GetNewsResponseContent
+  created_by: GetNewsResponseCreatedBy
+  created_by_name: string
+  created_at: string
+  updated_at: string
 }
 
-export type UpdateNewsResponseContent = {[key: string]: JsonValue};
+export type UpdateNewsResponseContent = { [key: string]: JsonValue }
 
-export type UpdateNewsResponseCreatedBy = number | null;
+export type UpdateNewsResponseCreatedBy = number | null
 
 export interface UpdateNewsResponse {
-  id: number;
-  title: string;
-  content: UpdateNewsResponseContent;
-  created_by: UpdateNewsResponseCreatedBy;
-  created_by_name: string;
-  created_at: string;
-  updated_at: string;
+  id: number
+  title: string
+  content: UpdateNewsResponseContent
+  created_by: UpdateNewsResponseCreatedBy
+  created_by_name: string
+  created_at: string
+  updated_at: string
 }
 
-export type NewsArticlePatchRequestTitle = string | null;
+export type NewsArticlePatchRequestTitle = string | null
 
-export type NewsArticlePatchRequestContentAnyOf = {[key: string]: JsonValue};
+export type NewsArticlePatchRequestContentAnyOf = { [key: string]: JsonValue }
 
-export type NewsArticlePatchRequestContent = NewsArticlePatchRequestContentAnyOf | null;
+export type NewsArticlePatchRequestContent = NewsArticlePatchRequestContentAnyOf | null
 
 export interface NewsArticlePatchRequest {
-  title?: NewsArticlePatchRequestTitle;
-  content?: NewsArticlePatchRequestContent;
-  send_notification?: boolean;
+  title?: NewsArticlePatchRequestTitle
+  content?: NewsArticlePatchRequestContent
+  send_notification?: boolean
 }
 
 export interface NotificationResponse {
-  id: number;
-  event_type: string;
-  title: string;
-  message: string;
-  is_read: boolean;
-  created_at: string;
+  id: number
+  event_type: string
+  title: string
+  message: string
+  is_read: boolean
+  created_at: string
 }
 
 export interface PagedNotificationResponse {
-  items: NotificationResponse[];
-  count: number;
+  items: NotificationResponse[]
+  count: number
 }
 
 export interface MarkNotificationReadResponse {
-  detail: string;
+  detail: string
 }
 
 export interface MarkedCountResponse {
-  marked: number;
+  marked: number
 }
 
 export interface UnreadCountResponse {
-  unread_count: number;
+  unread_count: number
 }
 
 export interface DeletedCountResponse {
-  deleted: number;
+  deleted: number
 }
 
 export interface EventTypeResponse {
-  key: string;
-  title: string;
+  key: string
+  title: string
 }
 
 export interface GlobalConfigResponse {
-  emails_disabled_globally: boolean;
+  emails_disabled_globally: boolean
 }
 
 export interface NotificationConfigResponse {
-  event_type: string;
-  is_system_enabled: boolean;
-  is_email_enabled: boolean;
+  event_type: string
+  is_system_enabled: boolean
+  is_email_enabled: boolean
 }
 
 export interface NotificationSettingsResponse {
-  event_types: EventTypeResponse[];
-  configs: NotificationConfigResponse[];
-  global_config: GlobalConfigResponse;
+  event_types: EventTypeResponse[]
+  configs: NotificationConfigResponse[]
+  global_config: GlobalConfigResponse
 }
 
 export interface UpdateNotificationConfigResponse {
-  detail: string;
+  detail: string
 }
 
-export type NotificationConfigUpdateRequestIsSystemEnabled = boolean | null;
+export type NotificationConfigUpdateRequestIsSystemEnabled = boolean | null
 
-export type NotificationConfigUpdateRequestIsEmailEnabled = boolean | null;
+export type NotificationConfigUpdateRequestIsEmailEnabled = boolean | null
 
 export interface NotificationConfigUpdateRequest {
-  event_type: string;
-  is_system_enabled?: NotificationConfigUpdateRequestIsSystemEnabled;
-  is_email_enabled?: NotificationConfigUpdateRequestIsEmailEnabled;
+  event_type: string
+  is_system_enabled?: NotificationConfigUpdateRequestIsSystemEnabled
+  is_email_enabled?: NotificationConfigUpdateRequestIsEmailEnabled
 }
 
 export interface UpdateGlobalNotificationConfigResponse {
-  detail: string;
+  detail: string
 }
 
 export interface GlobalConfigUpdateRequest {
-  emails_disabled_globally: boolean;
+  emails_disabled_globally: boolean
 }
 
 export interface PlayerEvaluationPointResponse {
-  id: number;
-  evaluated_at: string;
-  score: number;
+  id: number
+  evaluated_at: string
+  score: number
 }
 
-export type PlayerStatsResponseCurrentTeamName = string | null;
+export type PlayerStatsResponseCurrentTeamName = string | null
 
 export interface PlayerStatsResponse {
-  total_tournaments: number;
-  wins: number;
-  losses: number;
-  win_rate: number;
-  average_evaluation_score: number;
-  evaluation_count: number;
-  evaluation_history: PlayerEvaluationPointResponse[];
-  current_team_name: PlayerStatsResponseCurrentTeamName;
+  total_tournaments: number
+  wins: number
+  losses: number
+  win_rate: number
+  average_evaluation_score: number
+  evaluation_count: number
+  evaluation_history: PlayerEvaluationPointResponse[]
+  current_team_name: PlayerStatsResponseCurrentTeamName
 }
 
 export interface TeamMemberEvaluationResponse {
-  id: number;
-  username: string;
-  average_evaluation_score: number;
-  evaluation_count: number;
+  id: number
+  username: string
+  average_evaluation_score: number
+  evaluation_count: number
 }
 
-export type TeamStatsResponseTopPlayer = TopPlayerResponse | null;
+export type TeamStatsResponseTopPlayer = TopPlayerResponse | null
 
 export interface TeamStatsResponse {
-  team_id: number;
-  team_name: string;
-  total_tournaments: number;
-  wins: number;
-  losses: number;
-  win_rate: number;
-  average_member_evaluation_score: number;
-  active_members_count: number;
-  evaluated_members: TeamMemberEvaluationResponse[];
-  top_player: TeamStatsResponseTopPlayer;
+  team_id: number
+  team_name: string
+  total_tournaments: number
+  wins: number
+  losses: number
+  win_rate: number
+  average_member_evaluation_score: number
+  active_members_count: number
+  evaluated_members: TeamMemberEvaluationResponse[]
+  top_player: TeamStatsResponseTopPlayer
 }
 
 export interface TopPlayerResponse {
-  id: number;
-  username: string;
-  average_evaluation_score: number;
+  id: number
+  username: string
+  average_evaluation_score: number
 }
 
-export type TopTeamResponseRank = number | null;
+export type TopTeamResponseRank = number | null
 
 export interface TopTeamResponse {
-  team_id: number;
-  team_name: string;
-  rank?: TopTeamResponseRank;
-  average_score: number;
+  team_id: number
+  team_name: string
+  rank?: TopTeamResponseRank
+  average_score: number
 }
 
 export interface TournamentStatsResponse {
-  tournament_id: number;
-  tournament_name: string;
-  total_registered_teams: number;
-  total_registered_players: number;
-  fill_rate: number;
-  completed_matches: number;
-  total_matches: number;
-  average_evaluation_score: number;
-  top_teams: TopTeamResponse[];
+  tournament_id: number
+  tournament_name: string
+  total_registered_teams: number
+  total_registered_players: number
+  fill_rate: number
+  completed_matches: number
+  total_matches: number
+  average_evaluation_score: number
+  top_teams: TopTeamResponse[]
 }
 
 export interface AdminStatsResponse {
-  total_users: number;
-  total_teams: number;
-  total_tournaments: number;
-  new_registrations_last_7_days: number;
-  new_registrations_last_30_days: number;
-  active_tournaments: number;
-  users_by_role: RoleBreakdownResponse[];
-  total_evaluation_records: number;
-  registrations_by_day: RegistrationDayResponse[];
+  total_users: number
+  total_teams: number
+  total_tournaments: number
+  new_registrations_last_7_days: number
+  new_registrations_last_30_days: number
+  active_tournaments: number
+  users_by_role: RoleBreakdownResponse[]
+  total_evaluation_records: number
+  registrations_by_day: RegistrationDayResponse[]
 }
 
 export interface RegistrationDayResponse {
-  date: string;
-  count: number;
+  date: string
+  count: number
 }
 
 export interface RoleBreakdownResponse {
-  role: string;
-  count: number;
+  role: string
+  count: number
 }
 
 export interface RoundShortResponse {
-  id: number;
-  name: string;
-  start_date: string;
-  end_date: string;
-  status: RoundStatus;
-  criteria: CriterionResponse[];
-  tournament: number;
+  id: number
+  name: string
+  start_date: string
+  end_date: string
+  status: RoundStatus
+  criteria: CriterionResponse[]
+  tournament: number
 }
 
-export type TournamentResponseMaxTeams = number | null;
+export type TournamentResponseMaxTeams = number | null
 
-export type TournamentResponseMinTeamMembers = number | null;
+export type TournamentResponseMinTeamMembers = number | null
 
-export type TournamentResponseBanner = string | null;
+export type TournamentResponseBanner = string | null
 
-export type TournamentResponseRegisteredTeam = TeamSummaryResponse | null;
+export type TournamentResponseRegisteredTeam = TeamSummaryResponse | null
 
 export interface TournamentResponse {
-  id: number;
-  name: string;
-  description: string;
-  start_date: string;
-  end_date: string;
-  max_teams?: TournamentResponseMaxTeams;
-  min_team_members?: TournamentResponseMinTeamMembers;
-  banner?: TournamentResponseBanner;
-  status: TournamentStatus;
-  rounds: RoundShortResponse[];
-  registered_team?: TournamentResponseRegisteredTeam;
+  id: number
+  name: string
+  description: string
+  start_date: string
+  end_date: string
+  max_teams?: TournamentResponseMaxTeams
+  min_team_members?: TournamentResponseMinTeamMembers
+  banner?: TournamentResponseBanner
+  status: TournamentStatus
+  rounds: RoundShortResponse[]
+  registered_team?: TournamentResponseRegisteredTeam
 }
 
-export type TournamentStatus = typeof TournamentStatus[keyof typeof TournamentStatus];
-
+export type TournamentStatus = (typeof TournamentStatus)[keyof typeof TournamentStatus]
 
 // eslint-disable-next-line @typescript-eslint/no-redeclare
 export const TournamentStatus = {
@@ -1411,789 +1376,856 @@ export const TournamentStatus = {
   registration: 'registration',
   running: 'running',
   finished: 'finished',
-} as const;
+} as const
 
-export type TeamRegistrationResponseDisqualificationReason = string | null;
+export type TeamRegistrationResponseDisqualificationReason = string | null
 
 export interface TeamRegistrationResponse {
-  id: number;
-  tournament: number;
-  team: number;
-  team_name: string;
-  is_active: boolean;
-  is_disqualified: boolean;
-  disqualification_reason?: TeamRegistrationResponseDisqualificationReason;
-  created_at: string;
+  id: number
+  tournament: number
+  team: number
+  team_name: string
+  is_active: boolean
+  is_disqualified: boolean
+  disqualification_reason?: TeamRegistrationResponseDisqualificationReason
+  created_at: string
 }
 
 export interface DisqualificationResponse {
-  id: number;
-  team_id: number;
-  team_name: string;
-  tournament_id: number;
-  is_active: boolean;
-  action: string;
+  id: number
+  team_id: number
+  team_name: string
+  tournament_id: number
+  is_active: boolean
+  action: string
 }
 
 export interface DisqualificationRequest {
-  action: string;
-  disqualification_reason?: string;
+  action: string
+  disqualification_reason?: string
 }
 
 export interface PagedSubmissionResponse {
-  items: SubmissionResponse[];
-  count: number;
+  items: SubmissionResponse[]
+  count: number
 }
 
 export interface SubmissionEvaluationResponse {
-  id: number;
-  scores: ScoreResponse[];
-  total_score: number;
-  final_score: number;
-  comment: string;
-  created_at: string;
+  id: number
+  scores: ScoreResponse[]
+  total_score: number
+  final_score: number
+  comment: string
+  created_at: string
 }
 
-export type CalendarEventResponseIcon = number | null;
+export type CalendarEventResponseIcon = number | null
 
 export interface CalendarEventResponse {
-  id: number;
-  tournament: number;
-  type: CalendarEventType;
-  title: string;
-  description: string;
-  link: string;
-  start_datetime: string;
-  icon?: CalendarEventResponseIcon;
-  created_at: string;
-  updated_at: string;
+  id: number
+  tournament: number
+  type: CalendarEventType
+  title: string
+  description: string
+  link: string
+  start_datetime: string
+  icon?: CalendarEventResponseIcon
+  created_at: string
+  updated_at: string
 }
 
-export type CalendarEventType = typeof CalendarEventType[keyof typeof CalendarEventType];
-
+export type CalendarEventType = (typeof CalendarEventType)[keyof typeof CalendarEventType]
 
 // eslint-disable-next-line @typescript-eslint/no-redeclare
 export const CalendarEventType = {
   meet: 'meet',
   event: 'event',
-} as const;
+} as const
 
-export type CalendarRoundResponseDescription = {[key: string]: JsonValue};
+export type CalendarRoundResponseDescription = { [key: string]: JsonValue }
 
-export type CalendarRoundResponseTechRequirements = {[key: string]: JsonValue};
+export type CalendarRoundResponseTechRequirements = { [key: string]: JsonValue }
 
-export type CalendarRoundResponseMustHaveRequirements = {[key: string]: JsonValue};
+export type CalendarRoundResponseMustHaveRequirements = { [key: string]: JsonValue }
 
-export type CalendarRoundResponsePassingCount = number | null;
+export type CalendarRoundResponsePassingCount = number | null
 
 export interface CalendarRoundResponse {
-  id: number;
-  tournament: number;
-  name: string;
-  description: CalendarRoundResponseDescription;
-  tech_requirements: CalendarRoundResponseTechRequirements;
-  must_have_requirements: CalendarRoundResponseMustHaveRequirements;
-  criteria: CriterionResponse[];
-  start_date: string;
-  end_date: string;
-  passing_count?: CalendarRoundResponsePassingCount;
-  evaluation_criteria: string;
-  materials: JsonValue[];
-  status: RoundStatus;
+  id: number
+  tournament: number
+  name: string
+  description: CalendarRoundResponseDescription
+  tech_requirements: CalendarRoundResponseTechRequirements
+  must_have_requirements: CalendarRoundResponseMustHaveRequirements
+  criteria: CriterionResponse[]
+  start_date: string
+  end_date: string
+  passing_count?: CalendarRoundResponsePassingCount
+  evaluation_criteria: string
+  materials: JsonValue[]
+  status: RoundStatus
 }
 
 export interface MyCalendarResponse {
-  events: CalendarEventResponse[];
-  rounds: CalendarRoundResponse[];
+  events: CalendarEventResponse[]
+  rounds: CalendarRoundResponse[]
 }
 
 export interface CalendarExportErrorResponse {
-  type: string;
-  id: number;
-  error: string;
+  type: string
+  id: number
+  error: string
 }
 
 export interface ExportToGoogleCalendarResponse {
-  created: ExportedCalendarItemResponse[];
-  errors: CalendarExportErrorResponse[];
+  created: ExportedCalendarItemResponse[]
+  errors: CalendarExportErrorResponse[]
 }
 
-export type ExportedCalendarItemResponseGoogleEventId = string | null;
+export type ExportedCalendarItemResponseGoogleEventId = string | null
 
-export type ExportedCalendarItemResponseGoogleEventIds = string[] | null;
+export type ExportedCalendarItemResponseGoogleEventIds = string[] | null
 
-export type ExportedCalendarItemResponseHtmlLink = string | null;
+export type ExportedCalendarItemResponseHtmlLink = string | null
 
 export interface ExportedCalendarItemResponse {
-  type: string;
-  id: number;
-  google_event_id?: ExportedCalendarItemResponseGoogleEventId;
-  google_event_ids?: ExportedCalendarItemResponseGoogleEventIds;
-  html_link?: ExportedCalendarItemResponseHtmlLink;
+  type: string
+  id: number
+  google_event_id?: ExportedCalendarItemResponseGoogleEventId
+  google_event_ids?: ExportedCalendarItemResponseGoogleEventIds
+  html_link?: ExportedCalendarItemResponseHtmlLink
 }
 
 export interface ExportToGoogleCalendarRequest {
-  event_ids?: number[];
-  round_ids?: number[];
+  event_ids?: number[]
+  round_ids?: number[]
 }
 
 export interface TournamentListResponse {
-  data: TournamentResponse[];
-  total: number;
+  data: TournamentResponse[]
+  total: number
 }
 
-export type OrganizerTournamentOverviewItemActiveRoundName = string | null;
+export type OrganizerTournamentOverviewItemActiveRoundName = string | null
 
-export type OrganizerTournamentOverviewItemActiveRoundId = number | null;
+export type OrganizerTournamentOverviewItemActiveRoundId = number | null
 
-export type OrganizerTournamentOverviewItemNextRoundName = string | null;
+export type OrganizerTournamentOverviewItemNextRoundName = string | null
 
-export type OrganizerTournamentOverviewItemNextDeadline = string | null;
+export type OrganizerTournamentOverviewItemNextDeadline = string | null
 
-export type OrganizerTournamentOverviewItemNextDeadlineRound = string | null;
+export type OrganizerTournamentOverviewItemNextDeadlineRound = string | null
 
-export type OrganizerTournamentOverviewItemNextDeadlineRoundId = number | null;
+export type OrganizerTournamentOverviewItemNextDeadlineRoundId = number | null
 
 export interface OrganizerTournamentOverviewItem {
-  id: number;
-  name: string;
-  status: TournamentStatus;
-  registered_teams: number;
-  active_round_name?: OrganizerTournamentOverviewItemActiveRoundName;
-  active_round_id?: OrganizerTournamentOverviewItemActiveRoundId;
-  next_round_name?: OrganizerTournamentOverviewItemNextRoundName;
-  next_deadline?: OrganizerTournamentOverviewItemNextDeadline;
-  next_deadline_round?: OrganizerTournamentOverviewItemNextDeadlineRound;
-  next_deadline_round_id?: OrganizerTournamentOverviewItemNextDeadlineRoundId;
-  rounds_waiting_for_action: number;
+  id: number
+  name: string
+  status: TournamentStatus
+  registered_teams: number
+  active_round_name?: OrganizerTournamentOverviewItemActiveRoundName
+  active_round_id?: OrganizerTournamentOverviewItemActiveRoundId
+  next_round_name?: OrganizerTournamentOverviewItemNextRoundName
+  next_deadline?: OrganizerTournamentOverviewItemNextDeadline
+  next_deadline_round?: OrganizerTournamentOverviewItemNextDeadlineRound
+  next_deadline_round_id?: OrganizerTournamentOverviewItemNextDeadlineRoundId
+  rounds_waiting_for_action: number
 }
 
-export type OrganizerTournamentOverviewResponseSummary = {[key: string]: number};
+export type OrganizerTournamentOverviewResponseSummary = { [key: string]: number }
 
 export interface OrganizerTournamentOverviewResponse {
-  tournaments: OrganizerTournamentOverviewItem[];
-  total: number;
-  summary: OrganizerTournamentOverviewResponseSummary;
+  tournaments: OrganizerTournamentOverviewItem[]
+  total: number
+  summary: OrganizerTournamentOverviewResponseSummary
 }
 
-export type ArchiveStandingResponseCriteriaBreakdown = {[key: string]: number};
+export type ArchiveStandingResponseCriteriaBreakdown = { [key: string]: number }
 
-export type ArchiveStandingResponseJuryBreakdownAnyOf = {[key: string]: number};
+export type ArchiveStandingResponseJuryBreakdownAnyOf = { [key: string]: number }
 
-export type ArchiveStandingResponseJuryBreakdown = ArchiveStandingResponseJuryBreakdownAnyOf | null;
+export type ArchiveStandingResponseJuryBreakdown = ArchiveStandingResponseJuryBreakdownAnyOf | null
 
-export type ArchiveStandingResponseRoundsBreakdown = RoundBreakdownResponse[] | null;
+export type ArchiveStandingResponseRoundsBreakdown = RoundBreakdownResponse[] | null
 
 export interface ArchiveStandingResponse {
-  rank: number;
-  team: TeamSummaryResponse;
-  total_score: number;
-  average_score: number;
-  criteria_breakdown: ArchiveStandingResponseCriteriaBreakdown;
-  jury_breakdown?: ArchiveStandingResponseJuryBreakdown;
-  rounds_breakdown?: ArchiveStandingResponseRoundsBreakdown;
-  snapshot_at: string;
+  rank: number
+  team: TeamSummaryResponse
+  total_score: number
+  average_score: number
+  criteria_breakdown: ArchiveStandingResponseCriteriaBreakdown
+  jury_breakdown?: ArchiveStandingResponseJuryBreakdown
+  rounds_breakdown?: ArchiveStandingResponseRoundsBreakdown
+  snapshot_at: string
 }
 
 export interface PagedTournamentArchiveListResponse {
-  items: TournamentArchiveListResponse[];
-  count: number;
+  items: TournamentArchiveListResponse[]
+  count: number
 }
 
-export type RoundBreakdownResponseCriteriaBreakdown = {[key: string]: number};
+export type RoundBreakdownResponseCriteriaBreakdown = { [key: string]: number }
 
-export type RoundBreakdownResponseJuryBreakdownAnyOf = {[key: string]: number};
+export type RoundBreakdownResponseJuryBreakdownAnyOf = { [key: string]: number }
 
-export type RoundBreakdownResponseJuryBreakdown = RoundBreakdownResponseJuryBreakdownAnyOf | null;
+export type RoundBreakdownResponseJuryBreakdown = RoundBreakdownResponseJuryBreakdownAnyOf | null
 
 export interface RoundBreakdownResponse {
-  round_id: number;
-  round_name: string;
-  total_score: number;
-  average_score: number;
-  criteria_breakdown: RoundBreakdownResponseCriteriaBreakdown;
-  jury_breakdown?: RoundBreakdownResponseJuryBreakdown;
+  round_id: number
+  round_name: string
+  total_score: number
+  average_score: number
+  criteria_breakdown: RoundBreakdownResponseCriteriaBreakdown
+  jury_breakdown?: RoundBreakdownResponseJuryBreakdown
 }
 
-export type TournamentArchiveListResponseFinishedAt = string | null;
+export type TournamentArchiveListResponseFinishedAt = string | null
 
-export type TournamentArchiveListResponseBanner = string | null;
+export type TournamentArchiveListResponseBanner = string | null
 
 export interface TournamentArchiveListResponse {
-  id: number;
-  name: string;
-  description: string;
-  start_date: string;
-  end_date: string;
-  finished_at?: TournamentArchiveListResponseFinishedAt;
-  status: TournamentStatus;
-  banner?: TournamentArchiveListResponseBanner;
-  standings: ArchiveStandingResponse[];
+  id: number
+  name: string
+  description: string
+  start_date: string
+  end_date: string
+  finished_at?: TournamentArchiveListResponseFinishedAt
+  status: TournamentStatus
+  banner?: TournamentArchiveListResponseBanner
+  standings: ArchiveStandingResponse[]
 }
 
-export type TournamentArchiveDetailResponseFinishedAt = string | null;
+export type TournamentArchiveDetailResponseFinishedAt = string | null
 
-export type TournamentArchiveDetailResponseBanner = string | null;
+export type TournamentArchiveDetailResponseBanner = string | null
 
 export interface TournamentArchiveDetailResponse {
-  id: number;
-  name: string;
-  description: string;
-  start_date: string;
-  end_date: string;
-  finished_at?: TournamentArchiveDetailResponseFinishedAt;
-  status: TournamentStatus;
-  banner?: TournamentArchiveDetailResponseBanner;
-  standings: ArchiveStandingResponse[];
-  rounds: RoundShortResponse[];
+  id: number
+  name: string
+  description: string
+  start_date: string
+  end_date: string
+  finished_at?: TournamentArchiveDetailResponseFinishedAt
+  status: TournamentStatus
+  banner?: TournamentArchiveDetailResponseBanner
+  standings: ArchiveStandingResponse[]
+  rounds: RoundShortResponse[]
 }
 
-export type TournamentCreateRequestMaxTeams = number | null;
+export type TournamentCreateRequestMaxTeams = number | null
 
-export type TournamentCreateRequestMinTeamMembers = number | null;
+export type TournamentCreateRequestMinTeamMembers = number | null
 
 export interface TournamentCreateRequest {
-  name: string;
-  description: string;
-  start_date: string;
-  end_date: string;
-  max_teams?: TournamentCreateRequestMaxTeams;
-  min_team_members?: TournamentCreateRequestMinTeamMembers;
+  name: string
+  description: string
+  start_date: string
+  end_date: string
+  max_teams?: TournamentCreateRequestMaxTeams
+  min_team_members?: TournamentCreateRequestMinTeamMembers
 }
 
-export type TournamentUpdateRequestName = string | null;
+export type TournamentUpdateRequestName = string | null
 
-export type TournamentUpdateRequestDescription = string | null;
+export type TournamentUpdateRequestDescription = string | null
 
-export type TournamentUpdateRequestStartDate = string | null;
+export type TournamentUpdateRequestStartDate = string | null
 
-export type TournamentUpdateRequestEndDate = string | null;
+export type TournamentUpdateRequestEndDate = string | null
 
-export type TournamentUpdateRequestMaxTeams = number | null;
+export type TournamentUpdateRequestMaxTeams = number | null
 
-export type TournamentUpdateRequestMinTeamMembers = number | null;
+export type TournamentUpdateRequestMinTeamMembers = number | null
 
 export interface TournamentUpdateRequest {
-  name?: TournamentUpdateRequestName;
-  description?: TournamentUpdateRequestDescription;
-  start_date?: TournamentUpdateRequestStartDate;
-  end_date?: TournamentUpdateRequestEndDate;
-  max_teams?: TournamentUpdateRequestMaxTeams;
-  min_team_members?: TournamentUpdateRequestMinTeamMembers;
+  name?: TournamentUpdateRequestName
+  description?: TournamentUpdateRequestDescription
+  start_date?: TournamentUpdateRequestStartDate
+  end_date?: TournamentUpdateRequestEndDate
+  max_teams?: TournamentUpdateRequestMaxTeams
+  min_team_members?: TournamentUpdateRequestMinTeamMembers
 }
 
 export interface TeamRegistrationRequest {
-  team_id: number;
+  team_id: number
 }
 
-export type EligibleTeamResponseReason = string | null;
+export type EligibleTeamResponseReason = string | null
 
 export interface EligibleTeamResponse {
-  id: number;
-  name: string;
-  members_count: number;
-  reason?: EligibleTeamResponseReason;
+  id: number
+  name: string
+  members_count: number
+  reason?: EligibleTeamResponseReason
 }
 
 export interface PagedEligibleTeamResponse {
-  items: EligibleTeamResponse[];
-  count: number;
+  items: EligibleTeamResponse[]
+  count: number
 }
 
 export interface PagedTournamentTeamResponse {
-  items: TournamentTeamResponse[];
-  count: number;
+  items: TournamentTeamResponse[]
+  count: number
 }
 
-export type PublicTournamentTeamMemberResponseAvatar = string | null;
+export type PublicTournamentTeamMemberResponseAvatar = string | null
 
 export interface PublicTournamentTeamMemberResponse {
-  id: number;
-  username: string;
-  full_name: string;
-  role: UserRole;
-  avatar?: PublicTournamentTeamMemberResponseAvatar;
+  id: number
+  username: string
+  full_name: string
+  role: UserRole
+  avatar?: PublicTournamentTeamMemberResponseAvatar
 }
 
-export type TournamentTeamResponseMembersItem = TeamMemberResponse | PublicTournamentTeamMemberResponse;
+export type TournamentTeamResponseMembersItem =
+  | TeamMemberResponse
+  | PublicTournamentTeamMemberResponse
 
-export type TournamentTeamResponseDisqualificationReason = string | null;
+export type TournamentTeamResponseDisqualificationReason = string | null
 
 export interface TournamentTeamResponse {
-  id: number;
-  registration_id: number;
-  name: string;
-  members_count: number;
-  members: TournamentTeamResponseMembersItem[];
-  is_public: boolean;
-  is_active: boolean;
-  is_disqualified: boolean;
-  disqualification_reason?: TournamentTeamResponseDisqualificationReason;
+  id: number
+  registration_id: number
+  name: string
+  members_count: number
+  members: TournamentTeamResponseMembersItem[]
+  is_public: boolean
+  is_active: boolean
+  is_disqualified: boolean
+  disqualification_reason?: TournamentTeamResponseDisqualificationReason
+}
+
+export type TournamentExportParticipantResponseAvatar = string | null
+
+export interface TournamentExportParticipantResponse {
+  id: number
+  username: string
+  full_name: string
+  email: string
+  role: UserRole
+  phone: string
+  city: string
+  school_name: string
+  gender: string
+  school_grade: string
+  benefits: string[]
+  benefits_other: string
+  contact_discord: string
+  contact_telegram: string
+  discovery_source: string[]
+  date_joined: string
+  avatar?: TournamentExportParticipantResponseAvatar
+  is_captain: boolean
+}
+
+export interface TournamentExportResponse {
+  tournament: TournamentExportSummaryResponse
+  teams: TournamentExportTeamResponse[]
+}
+
+export type TournamentExportSummaryResponseFinishedAt = string | null
+
+export type TournamentExportSummaryResponseMaxTeams = number | null
+
+export type TournamentExportSummaryResponseMinTeamMembers = number | null
+
+export interface TournamentExportSummaryResponse {
+  id: number
+  name: string
+  description: string
+  status: TournamentStatus
+  start_date: string
+  end_date: string
+  finished_at?: TournamentExportSummaryResponseFinishedAt
+  max_teams?: TournamentExportSummaryResponseMaxTeams
+  min_team_members?: TournamentExportSummaryResponseMinTeamMembers
+  created_at: string
+}
+
+export type TournamentExportTeamResponseDisqualificationReason = string | null
+
+export interface TournamentExportTeamResponse {
+  team_id: number
+  registration_id: number
+  name: string
+  email: string
+  organization: string
+  age_category: string
+  is_public: boolean
+  contact_telegram: string
+  contact_discord: string
+  is_active: boolean
+  is_disqualified: boolean
+  disqualification_reason?: TournamentExportTeamResponseDisqualificationReason
+  registered_at: string
+  participants: TournamentExportParticipantResponse[]
 }
 
 export interface ActiveTournamentResponse {
-  id: number;
-  name: string;
-  status: TournamentStatus;
-  start_date: string;
+  id: number
+  name: string
+  status: TournamentStatus
+  start_date: string
 }
 
 export interface PagedRoundResponse {
-  items: RoundResponse[];
-  count: number;
+  items: RoundResponse[]
+  count: number
 }
 
-export type RoundResponseDescription = {[key: string]: JsonValue};
+export type RoundResponseDescription = { [key: string]: JsonValue }
 
-export type RoundResponseTechRequirements = {[key: string]: JsonValue};
+export type RoundResponseTechRequirements = { [key: string]: JsonValue }
 
-export type RoundResponseMustHaveRequirements = {[key: string]: JsonValue};
+export type RoundResponseMustHaveRequirements = { [key: string]: JsonValue }
 
-export type RoundResponsePassingCount = number | null;
+export type RoundResponsePassingCount = number | null
 
 export interface RoundResponse {
-  id: number;
-  tournament: number;
-  name: string;
-  description: RoundResponseDescription;
-  tech_requirements: RoundResponseTechRequirements;
-  must_have_requirements: RoundResponseMustHaveRequirements;
-  criteria: CriterionResponse[];
-  start_date: string;
-  end_date: string;
-  passing_count?: RoundResponsePassingCount;
-  evaluation_criteria: string;
-  materials: JsonValue[];
-  status: RoundStatus;
+  id: number
+  tournament: number
+  name: string
+  description: RoundResponseDescription
+  tech_requirements: RoundResponseTechRequirements
+  must_have_requirements: RoundResponseMustHaveRequirements
+  criteria: CriterionResponse[]
+  start_date: string
+  end_date: string
+  passing_count?: RoundResponsePassingCount
+  evaluation_criteria: string
+  materials: JsonValue[]
+  status: RoundStatus
 }
 
-export type RoundCreateRequestDescription = {[key: string]: JsonValue};
+export type RoundCreateRequestDescription = { [key: string]: JsonValue }
 
-export type RoundCreateRequestTechRequirements = {[key: string]: JsonValue};
+export type RoundCreateRequestTechRequirements = { [key: string]: JsonValue }
 
-export type RoundCreateRequestMustHaveRequirements = {[key: string]: JsonValue};
+export type RoundCreateRequestMustHaveRequirements = { [key: string]: JsonValue }
 
 export interface RoundCreateRequest {
-  name: string;
-  description: RoundCreateRequestDescription;
-  tech_requirements: RoundCreateRequestTechRequirements;
-  must_have_requirements: RoundCreateRequestMustHaveRequirements;
-  criteria: CriterionResponse[];
-  start_date: string;
-  end_date: string;
+  name: string
+  description: RoundCreateRequestDescription
+  tech_requirements: RoundCreateRequestTechRequirements
+  must_have_requirements: RoundCreateRequestMustHaveRequirements
+  criteria: CriterionResponse[]
+  start_date: string
+  end_date: string
   /** @minimum 1 */
-  passing_count: number;
-  evaluation_criteria?: string;
-  materials?: JsonValue[];
+  passing_count: number
+  evaluation_criteria?: string
+  materials?: JsonValue[]
 }
 
-export type RoundUpdateRequestName = string | null;
+export type RoundUpdateRequestName = string | null
 
-export type RoundUpdateRequestDescriptionAnyOf = {[key: string]: JsonValue};
+export type RoundUpdateRequestDescriptionAnyOf = { [key: string]: JsonValue }
 
-export type RoundUpdateRequestDescription = RoundUpdateRequestDescriptionAnyOf | null;
+export type RoundUpdateRequestDescription = RoundUpdateRequestDescriptionAnyOf | null
 
-export type RoundUpdateRequestTechRequirementsAnyOf = {[key: string]: JsonValue};
+export type RoundUpdateRequestTechRequirementsAnyOf = { [key: string]: JsonValue }
 
-export type RoundUpdateRequestTechRequirements = RoundUpdateRequestTechRequirementsAnyOf | null;
+export type RoundUpdateRequestTechRequirements = RoundUpdateRequestTechRequirementsAnyOf | null
 
-export type RoundUpdateRequestMustHaveRequirementsAnyOf = {[key: string]: JsonValue};
+export type RoundUpdateRequestMustHaveRequirementsAnyOf = { [key: string]: JsonValue }
 
-export type RoundUpdateRequestMustHaveRequirements = RoundUpdateRequestMustHaveRequirementsAnyOf | null;
+export type RoundUpdateRequestMustHaveRequirements =
+  RoundUpdateRequestMustHaveRequirementsAnyOf | null
 
-export type RoundUpdateRequestCriteria = CriterionResponse[] | null;
+export type RoundUpdateRequestCriteria = CriterionResponse[] | null
 
-export type RoundUpdateRequestStartDate = string | null;
+export type RoundUpdateRequestStartDate = string | null
 
-export type RoundUpdateRequestEndDate = string | null;
+export type RoundUpdateRequestEndDate = string | null
 
-export type RoundUpdateRequestPassingCount = number | null;
+export type RoundUpdateRequestPassingCount = number | null
 
-export type RoundUpdateRequestEvaluationCriteria = string | null;
+export type RoundUpdateRequestEvaluationCriteria = string | null
 
-export type RoundUpdateRequestMaterials = JsonValue[] | null;
+export type RoundUpdateRequestMaterials = JsonValue[] | null
 
 export interface RoundUpdateRequest {
-  name?: RoundUpdateRequestName;
-  description?: RoundUpdateRequestDescription;
-  tech_requirements?: RoundUpdateRequestTechRequirements;
-  must_have_requirements?: RoundUpdateRequestMustHaveRequirements;
-  criteria?: RoundUpdateRequestCriteria;
-  start_date?: RoundUpdateRequestStartDate;
-  end_date?: RoundUpdateRequestEndDate;
-  passing_count?: RoundUpdateRequestPassingCount;
-  evaluation_criteria?: RoundUpdateRequestEvaluationCriteria;
-  materials?: RoundUpdateRequestMaterials;
+  name?: RoundUpdateRequestName
+  description?: RoundUpdateRequestDescription
+  tech_requirements?: RoundUpdateRequestTechRequirements
+  must_have_requirements?: RoundUpdateRequestMustHaveRequirements
+  criteria?: RoundUpdateRequestCriteria
+  start_date?: RoundUpdateRequestStartDate
+  end_date?: RoundUpdateRequestEndDate
+  passing_count?: RoundUpdateRequestPassingCount
+  evaluation_criteria?: RoundUpdateRequestEvaluationCriteria
+  materials?: RoundUpdateRequestMaterials
 }
 
-export type OwnSubmissionResponseDemoVideoFile = string | null;
+export type OwnSubmissionResponseDemoVideoFile = string | null
 
 export interface OwnSubmissionResponse {
-  id: number;
-  team: TeamSummaryResponse;
-  round: RoundShortResponse;
-  github_url: string;
-  demo_video_url: string;
-  demo_video_file?: OwnSubmissionResponseDemoVideoFile;
-  live_demo_url: string;
-  description: string;
-  created_at: string;
-  updated_at: string;
+  id: number
+  team: TeamSummaryResponse
+  round: RoundShortResponse
+  github_url: string
+  demo_video_url: string
+  demo_video_file?: OwnSubmissionResponseDemoVideoFile
+  live_demo_url: string
+  description: string
+  created_at: string
+  updated_at: string
 }
 
 export interface PagedOwnSubmissionResponse {
-  items: OwnSubmissionResponse[];
-  count: number;
+  items: OwnSubmissionResponse[]
+  count: number
 }
 
 export interface SubmissionCreateRequest {
-  round: number;
-  github_url: string;
-  demo_video_url?: string;
-  live_demo_url?: string;
-  description?: string;
+  round: number
+  github_url: string
+  demo_video_url?: string
+  live_demo_url?: string
+  description?: string
 }
 
-export type SubmissionUpdateRequestGithubUrl = string | null;
+export type SubmissionUpdateRequestGithubUrl = string | null
 
-export type SubmissionUpdateRequestDemoVideoUrl = string | null;
+export type SubmissionUpdateRequestDemoVideoUrl = string | null
 
-export type SubmissionUpdateRequestLiveDemoUrl = string | null;
+export type SubmissionUpdateRequestLiveDemoUrl = string | null
 
-export type SubmissionUpdateRequestDescription = string | null;
+export type SubmissionUpdateRequestDescription = string | null
 
 export interface SubmissionUpdateRequest {
-  github_url?: SubmissionUpdateRequestGithubUrl;
-  demo_video_url?: SubmissionUpdateRequestDemoVideoUrl;
-  live_demo_url?: SubmissionUpdateRequestLiveDemoUrl;
-  description?: SubmissionUpdateRequestDescription;
+  github_url?: SubmissionUpdateRequestGithubUrl
+  demo_video_url?: SubmissionUpdateRequestDemoVideoUrl
+  live_demo_url?: SubmissionUpdateRequestLiveDemoUrl
+  description?: SubmissionUpdateRequestDescription
 }
 
-export type CurrentTaskResponseTask = {[key: string]: JsonValue};
+export type CurrentTaskResponseTask = { [key: string]: JsonValue }
 
-export type CurrentTaskResponseMustHaveRequirements = {[key: string]: JsonValue};
+export type CurrentTaskResponseMustHaveRequirements = { [key: string]: JsonValue }
 
-export type CurrentTaskResponseTechRequirements = {[key: string]: JsonValue};
+export type CurrentTaskResponseTechRequirements = { [key: string]: JsonValue }
 
 export interface CurrentTaskResponse {
-  id: number;
-  tournament_id: number;
-  tournament_name: string;
-  name: string;
-  task: CurrentTaskResponseTask;
-  deadline: string;
-  must_have_requirements: CurrentTaskResponseMustHaveRequirements;
-  tech_requirements: CurrentTaskResponseTechRequirements;
+  id: number
+  tournament_id: number
+  tournament_name: string
+  name: string
+  task: CurrentTaskResponseTask
+  deadline: string
+  must_have_requirements: CurrentTaskResponseMustHaveRequirements
+  tech_requirements: CurrentTaskResponseTechRequirements
 }
 
-export type EventResponseIcon = number | null;
+export type EventResponseIcon = number | null
 
 export interface EventResponse {
-  id: number;
-  tournament: number;
-  type: CalendarEventType;
-  title: string;
-  description: string;
-  link: string;
-  start_datetime: string;
-  icon?: EventResponseIcon;
-  created_at: string;
-  updated_at: string;
+  id: number
+  tournament: number
+  type: CalendarEventType
+  title: string
+  description: string
+  link: string
+  start_datetime: string
+  icon?: EventResponseIcon
+  created_at: string
+  updated_at: string
 }
 
 export interface PagedEventResponse {
-  items: EventResponse[];
-  count: number;
+  items: EventResponse[]
+  count: number
 }
 
-export type EventCreateRequestIcon = number | null;
+export type EventCreateRequestIcon = number | null
 
 export interface EventCreateRequest {
-  tournament: number;
-  type: CalendarEventType;
-  title: string;
-  description?: string;
-  link?: string;
-  start_datetime: string;
-  icon?: EventCreateRequestIcon;
+  tournament: number
+  type: CalendarEventType
+  title: string
+  description?: string
+  link?: string
+  start_datetime: string
+  icon?: EventCreateRequestIcon
 }
 
-export type EventUpdateRequestTournament = number | null;
+export type EventUpdateRequestTournament = number | null
 
-export type EventUpdateRequestType = CalendarEventType | null;
+export type EventUpdateRequestType = CalendarEventType | null
 
-export type EventUpdateRequestTitle = string | null;
+export type EventUpdateRequestTitle = string | null
 
-export type EventUpdateRequestDescription = string | null;
+export type EventUpdateRequestDescription = string | null
 
-export type EventUpdateRequestLink = string | null;
+export type EventUpdateRequestLink = string | null
 
-export type EventUpdateRequestStartDatetime = string | null;
+export type EventUpdateRequestStartDatetime = string | null
 
-export type EventUpdateRequestIcon = number | null;
+export type EventUpdateRequestIcon = number | null
 
 export interface EventUpdateRequest {
-  tournament?: EventUpdateRequestTournament;
-  type?: EventUpdateRequestType;
-  title?: EventUpdateRequestTitle;
-  description?: EventUpdateRequestDescription;
-  link?: EventUpdateRequestLink;
-  start_datetime?: EventUpdateRequestStartDatetime;
-  icon?: EventUpdateRequestIcon;
+  tournament?: EventUpdateRequestTournament
+  type?: EventUpdateRequestType
+  title?: EventUpdateRequestTitle
+  description?: EventUpdateRequestDescription
+  link?: EventUpdateRequestLink
+  start_datetime?: EventUpdateRequestStartDatetime
+  icon?: EventUpdateRequestIcon
 }
 
 export interface CorruptedArchivePasswordResponse {
-  valid: boolean;
+  valid: boolean
 }
 
 export interface CorruptedArchivePasswordRequest {
-  password: string;
+  password: string
 }
 
 export type ListJuryAssignmentsParams = {
-/**
- * Filter by submission ID
- */
-submission_id?: number | null;
-/**
- * Filter by single round ID
- */
-round_id?: number | null;
-/**
- * Comma-separated round IDs
- */
-round_ids?: string | null;
-/**
- * Comma-separated tournament IDs
- */
-tournament_ids?: string | null;
-/**
- * all | evaluated | not_evaluated
- */
-evaluation_status?: ListJuryAssignmentsEvaluationStatus;
-page?: number;
-page_size?: number;
-};
+  /**
+   * Filter by submission ID
+   */
+  submission_id?: number | null
+  /**
+   * Filter by single round ID
+   */
+  round_id?: number | null
+  /**
+   * Comma-separated round IDs
+   */
+  round_ids?: string | null
+  /**
+   * Comma-separated tournament IDs
+   */
+  tournament_ids?: string | null
+  /**
+   * all | evaluated | not_evaluated
+   */
+  evaluation_status?: ListJuryAssignmentsEvaluationStatus
+  page?: number
+  page_size?: number
+}
 
-export type ListJuryAssignmentsEvaluationStatus = typeof ListJuryAssignmentsEvaluationStatus[keyof typeof ListJuryAssignmentsEvaluationStatus];
-
+export type ListJuryAssignmentsEvaluationStatus =
+  (typeof ListJuryAssignmentsEvaluationStatus)[keyof typeof ListJuryAssignmentsEvaluationStatus]
 
 // eslint-disable-next-line @typescript-eslint/no-redeclare
 export const ListJuryAssignmentsEvaluationStatus = {
   all: 'all',
   evaluated: 'evaluated',
   not_evaluated: 'not_evaluated',
-} as const;
+} as const
 
 export type ListAvailableJuryParams = {
-include_assigned?: boolean;
-/**
- * @minimum 1
- */
-page?: number;
-page_size?: number | null;
-};
+  include_assigned?: boolean
+  /**
+   * @minimum 1
+   */
+  page?: number
+  page_size?: number | null
+}
+
+export type CheckUsernameAvailabilityParams = {
+  username: string
+}
 
 export type UpdateUserAvatarBody = {
-  avatar: Blob;
-};
+  avatar: Blob
+}
 
 export type ListUsersParams = {
-/**
- * Filter by username; platform admins can also search by email or full name
- */
-search?: string | null;
-/**
- * @minimum 1
- */
-page?: number;
-page_size?: number | null;
-};
+  /**
+   * Filter by username; platform admins can also search by email or full name
+   */
+  search?: string | null
+  /**
+   * @minimum 1
+   */
+  page?: number
+  page_size?: number | null
+}
 
 export type ListAdminUsersParams = {
-/**
- * Filter by username; platform admins can also search by email or full name
- */
-search?: string | null;
-/**
- * @minimum 1
- */
-page?: number;
-page_size?: number | null;
-};
+  /**
+   * Filter by username; platform admins can also search by email or full name
+   */
+  search?: string | null
+  /**
+   * @minimum 1
+   */
+  page?: number
+  page_size?: number | null
+}
 
-export type GetUser200 = GetUserResponse | PublicUserResponse;
+export type GetUser200 = GetUserResponse | PublicUserResponse
 
 export type ListUserTournamentHistoryParams = {
-/**
- * @minimum 1
- */
-page?: number;
-page_size?: number | null;
-};
+  /**
+   * @minimum 1
+   */
+  page?: number
+  page_size?: number | null
+}
 
 export type ListRoleActivationCodesParams = {
-/**
- * Filter by role: jury, organizer, admin
- */
-role?: string | null;
-};
+  /**
+   * Filter by role: jury, organizer, admin
+   */
+  role?: string | null
+}
 
 export type ListTeamsParams = {
-/**
- * @minimum 1
- */
-page?: number;
-page_size?: number | null;
-};
+  /**
+   * @minimum 1
+   */
+  page?: number
+  page_size?: number | null
+}
 
 export type ListAdminTeamsParams = {
-search?: string | null;
-page?: number;
-page_size?: number;
-};
-
-export type TeamBannerUpdateBody = {
-  banner: Blob;
-};
+  search?: string | null
+  page?: number
+  page_size?: number
+}
 
 export type ListTeamInvitationsParams = {
-/**
- * @minimum 1
- */
-page?: number;
-page_size?: number | null;
-};
+  /**
+   * @minimum 1
+   */
+  page?: number
+  page_size?: number | null
+}
 
 export type ListTeamJoinRequestsByTeamParams = {
-/**
- * @minimum 1
- */
-page?: number;
-page_size?: number | null;
-};
+  /**
+   * @minimum 1
+   */
+  page?: number
+  page_size?: number | null
+}
 
 export type ListTeamInvitationsByTeamParams = {
-/**
- * @minimum 1
- */
-page?: number;
-page_size?: number | null;
-};
+  /**
+   * @minimum 1
+   */
+  page?: number
+  page_size?: number | null
+}
 
 export type ListNewsParams = {
-page?: number;
-page_size?: number;
-};
+  page?: number
+  page_size?: number
+}
 
 export type ListNotificationsParams = {
-/**
- * @minimum 1
- */
-page?: number;
-page_size?: number | null;
-};
+  /**
+   * @minimum 1
+   */
+  page?: number
+  page_size?: number | null
+}
 
 export type UpdateTournamentBannerBody = {
-  banner: Blob;
-};
+  banner: Blob
+}
 
 export type ListMyTeamSubmissionsParams = {
-/**
- * @minimum 1
- */
-page?: number;
-page_size?: number | null;
-};
+  /**
+   * @minimum 1
+   */
+  page?: number
+  page_size?: number | null
+}
 
 export type ListRoundSubmissionsParams = {
-/**
- * @minimum 1
- */
-page?: number;
-page_size?: number | null;
-};
+  /**
+   * @minimum 1
+   */
+  page?: number
+  page_size?: number | null
+}
 
 export type ListTournamentsParams = {
-page?: number;
-page_size?: number;
-searchQuery?: string | null;
-status?: string | null;
-};
+  page?: number
+  page_size?: number
+  searchQuery?: string | null
+  status?: string | null
+}
 
 export type GetOrganizerTournamentOverviewParams = {
-search?: string | null;
-status?: TournamentStatus | null;
-page?: number;
-page_size?: number;
-};
+  search?: string | null
+  status?: TournamentStatus | null
+  page?: number
+  page_size?: number
+}
 
 export type ListTournamentArchiveParams = {
-/**
- * @minimum 1
- */
-page?: number;
-page_size?: number | null;
-};
+  /**
+   * @minimum 1
+   */
+  page?: number
+  page_size?: number | null
+}
 
 export type ListEligibleTeamsForTournamentParams = {
-/**
- * @minimum 1
- */
-page?: number;
-page_size?: number | null;
-};
+  /**
+   * @minimum 1
+   */
+  page?: number
+  page_size?: number | null
+}
 
 export type ListTournamentTeamsParams = {
-status?: string;
-/**
- * @minimum 1
- */
-page?: number;
-page_size?: number | null;
-};
+  status?: string
+  /**
+   * @minimum 1
+   */
+  page?: number
+  page_size?: number | null
+}
 
 export type GetTeamActiveTournamentParams = {
-team_id: number;
-};
+  team_id: number
+}
 
 export type ListRoundsParams = {
-status?: string | null;
-/**
- * @minimum 1
- */
-page?: number;
-page_size?: number | null;
-};
+  status?: string | null
+  /**
+   * @minimum 1
+   */
+  page?: number
+  page_size?: number | null
+}
 
 export type ListSubmissionsParams = {
-/**
- * @minimum 1
- */
-page?: number;
-page_size?: number | null;
-};
+  /**
+   * @minimum 1
+   */
+  page?: number
+  page_size?: number | null
+}
 
 export type ListTournamentSubmissionsParams = {
-/**
- * @minimum 1
- */
-page?: number;
-page_size?: number | null;
-};
+  /**
+   * @minimum 1
+   */
+  page?: number
+  page_size?: number | null
+}
 
 export type GetCurrentTaskParams = {
-tournament_id?: number | null;
-};
+  tournament_id?: number | null
+}
 
-export type GetCurrentTask200 = CurrentTaskResponse | null;
+export type GetCurrentTask200 = CurrentTaskResponse | null
 
 export type ListEventsParams = {
-tournament?: number | null;
-/**
- * @minimum 1
- */
-page?: number;
-page_size?: number | null;
-};
-
+  tournament?: number | null
+  /**
+   * @minimum 1
+   */
+  page?: number
+  page_size?: number | null
+}

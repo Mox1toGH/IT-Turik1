@@ -5,15 +5,13 @@ from django.db import transaction
 from django.db.models import Count, Prefetch, Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
-from ninja import File, Router
-from ninja.files import UploadedFile
+from ninja import Router
 from ninja.pagination import paginate
 from backend.pagination import APIPageNumberPagination
 
 from accounts.models import User
 from backend.auth import JWTAuth
 from backend.media import absolute_media_url
-from backend.uploads import validate_and_clean_image
 from backend.permissions import is_platform_admin
 from notifications.models import Notification
 from notifications.realtime import emit_read_status_changed, emit_unread_count_updated
@@ -29,14 +27,12 @@ from .schemas import (
     CreateTeamResponse,
     DeclineTeamInvitationResponse,
     DeclineTeamJoinRequestResponse,
-    DeleteTeamBannerResponse,
     GetTeamResponse,
     InviteMemberRequest,
     InviteMemberResponse,
     LeaveTeamResponse,
     ListTeamsItemResponse,
     PagedAdminTeamsResponse,
-    TeamBannerResponse,
     TeamCreateRequest,
     TeamInvitationInboxResponse,
     TeamInvitationResponse,
@@ -166,7 +162,6 @@ def _team_response_data(team, request):
         'organization': '' if invited_preview else team.organization or '',
         'contact_telegram': '' if invited_preview else team.contact_telegram or '',
         'contact_discord': '' if invited_preview else team.contact_discord or '',
-        'banner': None if invited_preview else absolute_media_url(team.banner, {'request': request}),
         'members_count': len(members),
         'members': [
             {
@@ -447,6 +442,7 @@ def create_team(request, payload: TeamCreateRequest):
             email=payload.email,
             is_public=payload.is_public,
             organization=payload.organization,
+            age_category=payload.age_category,
             contact_telegram=contact_telegram,
             contact_discord=contact_discord,
         )
@@ -574,81 +570,6 @@ def delete_team(request, pk: int):
     team.delete()
     logger.info('Team deleted', extra={'team_id': pk, 'user_id': request.auth.id})
     return 204, None
-
-
-# --------------------------------------------------------------------------
-# Banner
-# --------------------------------------------------------------------------
-
-def apply_banner_upload(request, pk: int, banner: UploadedFile):
-    team = get_accessible_team(request, pk)
-    if team.captain_id != request.auth.id:
-        logger.warning(
-            'Banner upload rejected, not captain',
-            extra={'team_id': pk, 'user_id': request.auth.id},
-        )
-        raise_api_error(HTTPStatus.FORBIDDEN, 'Only captain can modify this team banner.')
-    cleaned_banner, error = validate_and_clean_image(banner, max_size_bytes=5 * 1024 * 1024)
-    if error:
-        logger.warning(
-            'Banner upload rejected, not an image',
-            extra={
-                'team_id': pk,
-                'user_id': request.auth.id,
-                'content_type': banner.content_type,
-            },
-        )
-        raise_api_error(HTTPStatus.BAD_REQUEST, error)
-
-    try:
-        team.banner = cleaned_banner
-        team.save(update_fields=['banner'])
-    finally:
-        cleaned_banner.close()
-    team.refresh_from_db()
-    logger.info(
-        'Team banner updated',
-        extra={
-            'team_id': pk,
-            'user_id': request.auth.id,
-            'file_name': banner.name,
-            'file_size': banner.size,
-        },
-    )
-    return {'banner': absolute_media_url(team.banner, {'request': request})}
-
-
-@router.patch(
-    '/{int:pk}/banner',
-    operation_id='teamBannerUpdate',
-    url_name='team_banner',
-    response={200: TeamBannerResponse, 400: ErrorResponse, 401: ErrorResponse, 403: ErrorResponse, 404: ErrorResponse},
-)
-def update_team_banner(request, pk: int, banner: UploadedFile = File(...)):
-    return apply_banner_upload(request, pk, banner)
-
-
-@router.delete(
-    '/{int:pk}/banner',
-    operation_id='deleteTeamBanner',
-    url_name='team_banner',
-    response={200: DeleteTeamBannerResponse, 401: ErrorResponse, 403: ErrorResponse, 404: ErrorResponse},
-)
-def delete_team_banner(request, pk: int):
-    team = get_accessible_team(request, pk)
-    if team.captain_id != request.auth.id:
-        logger.warning(
-            'Banner delete rejected, not captain',
-            extra={'team_id': pk, 'user_id': request.auth.id},
-        )
-        raise_api_error(HTTPStatus.FORBIDDEN, 'Only captain can modify this team banner.')
-
-    if team.banner:
-        team.banner.delete(save=False)
-        team.banner = None
-        team.save(update_fields=['banner'])
-        logger.info('Team banner deleted', extra={'team_id': pk, 'user_id': request.auth.id})
-    return _team_response_data(team, request)
 
 
 # --------------------------------------------------------------------------

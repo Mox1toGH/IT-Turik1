@@ -42,6 +42,10 @@
           </div>
         </template>
 
+        <template v-if="canManageTournaments" #jury-progress>
+          <JuryProgress :tournament-id="id" />
+        </template>
+
         <template #schedule>
           <div id="tournament-schedule">
             <TournamentSchedule
@@ -72,6 +76,7 @@ import TournamentRounds from '../components/tournament/tabs/TournamentRounds.vue
 import JuryAssign from '../components/tournament/tabs/tournament-submissions/JuryAssign.vue'
 import TournamentSubmissions from '../components/tournament/tabs/TournamentSubmissions.vue'
 import TournamentLeaderboard from '../components/tournament/tabs/TournamentLeaderboard.vue'
+import JuryProgress from '../components/tournament/tabs/JuryProgress.vue'
 
 import { useGetUserProfile } from '@/api/accounts/accounts'
 import { useGetTournament } from '@/api/tournaments/tournaments'
@@ -96,6 +101,7 @@ const tabItems = computed<TabItem[]>(() => [
   { value: 'information', label: 'Information' },
   { value: 'rounds', label: 'Rounds' },
   { value: 'submissions', label: 'Submissions', disabled: !canViewSubmissions.value },
+  ...(canManageTournaments.value ? [{ value: 'jury-progress', label: 'Jury progress' }] : []),
   { value: 'schedule', label: 'Schedule' },
   { value: 'leaderboard', label: 'Leaderboard' },
   ...(canManageTournaments.value ? [{ value: 'management', label: 'Management' }] : []),

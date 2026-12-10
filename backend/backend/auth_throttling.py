@@ -76,6 +76,9 @@ class LoginIPThrottle(IPRateThrottle):
 class RegisterIPThrottle(IPRateThrottle):
     scope = "register_ip"
 
+class UsernameAvailabilityIPThrottle(IPRateThrottle):
+    scope = "username_availability_ip"
+
 
 class PasswordResetIPThrottle(IPRateThrottle):
     scope = "password_reset_ip"

@@ -223,7 +223,7 @@ const formatRole = (role: string) => roleLabels[role as UserRole] ?? role
 const selectedRoleFilter = ref<string | 'all'>('all') // role
 const generateForm = ref({
   role: 'jury',
-  quantity: '1',
+  quantity: 1,
 })
 
 const { showNotification } = useNotification()
@@ -282,7 +282,7 @@ const handleGenerate = () => {
     {
       data: {
         ...generateForm.value,
-        quantity: parseInt(generateForm.value.quantity, 10),
+        quantity: generateForm.value.quantity,
       } as GenerateRoleActivationCodesMutationBody,
     },
     {

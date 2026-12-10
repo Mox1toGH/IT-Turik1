@@ -10,7 +10,6 @@ export interface Team {
   organization?: string
   contact_telegram?: string
   contact_discord?: string
-  banner?: string | null
   members: TeamMember[]
   members_count?: number
   is_member: boolean

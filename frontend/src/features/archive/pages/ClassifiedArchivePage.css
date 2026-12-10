@@ -3046,15 +3046,9 @@
     height: 46px;
     gap: 7px;
   }
-  .console-prompt {
-    font-size: 11px;
-  }
   .prompt-cursor {
     width: 8px;
     height: 14px;
-  }
-  .console-input input {
-    font-size: 16px;
   }
   .console-input input::placeholder {
     font-size: 13px;

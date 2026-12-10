@@ -282,6 +282,24 @@ a {
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
+  box-sizing: border-box;
+  padding: 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--subtle);
+}
+
+/* So actually inputs in light mode have almost same color as form-item bg
+here we change manually color of "input components" color only for form-item but not globally */
+:root:not([data-theme='dark'])
+  .form-item
+  :is(input, textarea, .number-wrapper, .select-trigger, .datepicker-field, .time-field) {
+  background: #d8dfd0;
+}
+
+.form-item:has(.text-error) {
+  border-color: var(--destructive);
+  box-shadow: 0 0 0 1px var(--destructive);
 }
 
 .form-field-heading {

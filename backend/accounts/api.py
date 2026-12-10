@@ -10,6 +10,7 @@ from django.contrib.auth import authenticate
 from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth.tokens import default_token_generator
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.core.validators import validate_email
 from django.db import transaction
 from django.db.models import Count, Q
 from django.http import JsonResponse
@@ -32,6 +33,7 @@ from backend.auth_throttling import (
     PasswordResetIPThrottle,
     PasswordResetIdentityThrottle,
     RegisterIPThrottle,
+    UsernameAvailabilityIPThrottle,
 )
 from backend.media import absolute_media_url
 from backend.uploads import validate_and_clean_image
@@ -88,6 +90,7 @@ from .schemas import (
     RoleActivationCodeResponse,
     TeamUserListResponse,
     TokenRefreshResponse,
+    UsernameAvailabilityResponse,
     UserAvatarResponse,
     UserListFilters,
     UpdateUserProfileResponse,
@@ -96,6 +99,38 @@ from .schemas import (
 )
 
 router = Router(tags=['accounts'])
+
+GENDER_OPTIONS = {'female', 'male'}
+BENEFIT_OPTIONS = {
+    'none',
+    'large_family',
+    'low_income_family',
+    'single_parent',
+    'child_with_disability',
+    'fallen_service_member_family',
+    'military_combatant_family',
+    'foster_family',
+    'other',
+}
+SCHOOL_GRADES = {'5', '6', '7', '8', '9', '10', '11'}
+REGION_OPTIONS = {
+    'АР Крим', 'Київська', 'Тернопільська', 'Вінницька', 'Кіровоградська', 'Харківська',
+    'Волинська', 'Луганська', 'Херсонська', 'Дніпропетровська', 'Львівська', 'Хмельницька',
+    'Донецька', 'Миколаївська', 'Черкаська', 'Житомирська', 'Одеська', 'Чернівецька',
+    'Закарпатська', 'Полтавська', 'Чернігівська', 'Запорізька', 'Рівненська',
+    'Івано-Франківська', 'Сумська',
+    'Тимчасово перебуваю не за основним місцем проживання (ВПО)',
+    'Проживаю за кордоном',
+}
+DISCOVERY_SOURCE_OPTIONS = {
+    'Від друзів або однокласників',
+    'Від батьків',
+    'Із соціальних мереж Star for Life Ukraine',
+    'Від громадської або благодійної організації',
+    'З інших соціальних мереж або інформаційних ресурсів',
+    'Раніше брав(-ла) участь у програмах Star for Life Ukraine',
+    'Від учителя/представника школи',
+}
 
 
 @router.get('/csrf', auth=None, operation_id='getCsrfToken')
@@ -253,6 +288,27 @@ def _active_counts() -> dict:
 # Registration / activation / auth
 # --------------------------------------------------------------------------
 
+@router.get(
+    '/username-availability',
+    auth=None,
+    throttle=[UsernameAvailabilityIPThrottle(settings.AUTH_USERNAME_CHECK_IP_RATE)],
+    operation_id='checkUsernameAvailability',
+    url_name='username_availability',
+    response={200: UsernameAvailabilityResponse, 400: ErrorResponse},
+)
+def check_username_availability(request, username: str):
+    if not username or len(username) > 150:
+        raise_api_error(
+            HTTPStatus.BAD_REQUEST,
+            'Validation failed.',
+            {'username': 'Username must be between 1 and 150 characters.'},
+        )
+
+    return {
+        'available': not User.objects.filter(username__iexact=username).exists(),
+    }
+
+
 @router.post(
     '/register',
     auth=None,
@@ -261,7 +317,55 @@ def _active_counts() -> dict:
     url_name="register",
     response={201: RegisterResponse, 400: ErrorResponse},
 )
+
+# TODO: split every api validator into separate file
 def register_user(request, payload: RegisterRequest):
+    email = payload.email.strip()
+    region = payload.region.strip()
+    school_name = payload.school_name.strip()
+    contact_discord = payload.contact_discord.strip()
+    contact_telegram = payload.contact_telegram.strip()
+    validation_errors = {}
+
+    if not payload.username or len(payload.username) > 150:
+        validation_errors['username'] = 'Username must be between 1 and 150 characters.'
+    if region not in REGION_OPTIONS:
+        validation_errors['region'] = 'Select one valid region or residence option.'
+    if not school_name or len(school_name) > 255:
+        validation_errors['school_name'] = 'Enter a full school name of at most 255 characters.'
+
+    try:
+        validate_email(email)
+    except DjangoValidationError:
+        validation_errors['email'] = 'Enter a valid email address.'
+
+    if len(contact_discord) > 100:
+        validation_errors['contact_discord'] = 'Discord contact must be at most 100 characters.'
+    if len(contact_telegram) > 100:
+        validation_errors['contact_telegram'] = 'Telegram contact must be at most 100 characters.'
+    if not contact_discord and not contact_telegram:
+        validation_errors['contact_telegram'] = 'Provide at least one Discord or Telegram contact.'
+    if payload.gender not in GENDER_OPTIONS:
+        validation_errors['gender'] = 'Select female or male.'
+    if payload.school_grade not in SCHOOL_GRADES:
+        validation_errors['school_grade'] = 'Select a valid school grade.'
+    benefits = payload.benefits
+    if not benefits or any(benefit not in BENEFIT_OPTIONS for benefit in benefits):
+        validation_errors['benefits'] = 'Select at least one valid benefits option.'
+    elif 'none' in benefits and len(benefits) > 1:
+        validation_errors['benefits'] = 'No benefits cannot be combined with other options.'
+    elif 'other' in benefits and not payload.benefits_other.strip():
+        validation_errors['benefits_other'] = 'Describe the other benefit.'
+    if len(payload.benefits_other) > 500:
+        validation_errors['benefits_other'] = 'Other benefits must be at most 500 characters.'
+    if not payload.discovery_source:
+        validation_errors['discovery_source'] = 'Select at least one way you heard about us.'
+    elif any(source not in DISCOVERY_SOURCE_OPTIONS for source in payload.discovery_source):
+        validation_errors['discovery_source'] = 'Select valid ways you heard about us.'
+
+    if validation_errors:
+        raise_api_error(HTTPStatus.BAD_REQUEST, 'Validation failed.', validation_errors)
+
     if User.objects.filter(username__iexact=payload.username).exists():
         raise_api_error(
             HTTPStatus.BAD_REQUEST,
@@ -271,7 +375,7 @@ def register_user(request, payload: RegisterRequest):
             },
         )
 
-    if User.objects.filter(email__iexact=payload.email).exists():
+    if User.objects.filter(email__iexact=email).exists():
         raise_api_error(
             HTTPStatus.BAD_REQUEST,
             "Validation failed.",
@@ -282,11 +386,19 @@ def register_user(request, payload: RegisterRequest):
 
     user = User(
         username=payload.username,
-        email=payload.email,
+        email=email,
         role=payload.role,
         full_name=payload.full_name,
         phone=payload.phone,
-        city=payload.city,
+        city=region,
+        school_name=school_name,
+        gender=payload.gender,
+        school_grade=payload.school_grade,
+        benefits=payload.benefits,
+        benefits_other=payload.benefits_other.strip(),
+        contact_discord=contact_discord,
+        contact_telegram=contact_telegram,
+        discovery_source=payload.discovery_source,
         is_active=False,
     )
     _check_password_or_400(payload.password, user)

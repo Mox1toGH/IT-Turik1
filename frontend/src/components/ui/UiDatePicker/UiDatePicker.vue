@@ -69,7 +69,7 @@ const dateValue = computed<DateValue | undefined>({
   set: (value) => handleValueChange(value),
 })
 
-const placeholderValue = computed(() => toCalendarDate(props.modelValue || new Date()))
+const placeholderValue = computed(() => toCalendarDate(props.modelValue ?? new Date()))
 
 function handleValueChange(value: DateValue | undefined) {
   emit('update:modelValue', value ? toNativeDate(value) : null)

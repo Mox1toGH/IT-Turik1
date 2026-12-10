@@ -21,7 +21,12 @@ class TeamApiTests(APITestCase):
 
     def _create_team(self, payload):
         authenticate(self.client, self.captain)
-        response = self.client.post(self.teams_url, payload, format='json')
+        response = self.client.post(
+            self.teams_url,
+            {'age_category': 'younger', **payload},
+            format='json',
+        )
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.content)
         return response.json()
 
     def _register_team_in_active_tournament(self, *, team_id, tournament_status, min_team_members=None):
@@ -32,14 +37,28 @@ class TeamApiTests(APITestCase):
 
     def test_create_team_creates_invitations(self):
         authenticate(self.client, self.captain)
-        response = self.client.post(self.teams_url, {'name': 'Alpha', 'email': 'a@e.com', 'is_public': True, 'member_ids': [self.member.id]}, format='json')
+        response = self.client.post(
+            self.teams_url,
+            {
+                'name': 'Alpha',
+                'email': 'a@e.com',
+                'is_public': True,
+                'age_category': 'younger',
+                'member_ids': [self.member.id],
+            },
+            format='json',
+        )
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(TeamInvitation.objects.count(), 1)
 
     def test_create_team_rejects_duplicate_name(self):
         self._create_team({'name': 'Dup', 'email': 'd1@e.com'})
         authenticate(self.client, self.captain)
-        response = self.client.post(self.teams_url, {'name': 'Dup', 'email': 'd2@e.com'}, format='json')
+        response = self.client.post(
+            self.teams_url,
+            {'name': 'Dup', 'email': 'd2@e.com', 'age_category': 'younger'},
+            format='json',
+        )
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_invited_user_can_accept_invitation(self):

@@ -143,6 +143,7 @@ const canManageTournament = computed(
 .teams-header-text .section-subtitle {
   margin: 0;
 }
+
 .count-pill {
   display: inline-flex;
   align-items: center;
